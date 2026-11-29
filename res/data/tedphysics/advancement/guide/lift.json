@@ -8,7 +8,7 @@
       "text": "Going Down"
     },
     "description": {
-      "text": "Hang a Pulley under a beam, a Crank Wheel right beside it, rope straight down, and a Basket on the rope end. Build a floor onto the basket and ride. Right-click the crank to raise, sneak + right-click with an empty hand to lower, again to stop. Pulley: how deep. Crank: how fast. Basket: how much it carries. Wood, stone or iron."
+      "text": "Hang a Pulley under a beam, rope straight down from it, and a Basket on the rope end. Put a Crank Wheel on the side of the basket and build a floor onto it. Ride along: right-click the crank to go up, sneak + right-click with an empty hand to go down, again to stop. Pulley: how deep. Crank: how fast. Basket: how much it carries. Wood, stone or iron."
     },
     "frame": "task",
     "show_toast": true,

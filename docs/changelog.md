@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+- The crank wheel goes on the side of the basket and rides along, so you can raise, lower and stop the lift from
+  inside it, top or bottom. (A crank beside the pulley still works too.)
+
 ## 0.7.0: rope, lifts, rails
 Each is its own module with an on/off switch (off also removes its recipes) and its own settings.
 - **Rope:** grass and ferns drop plant fiber; fiber or string craft into rope; rope hangs, climbs like a vine, and

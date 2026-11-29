@@ -98,5 +98,5 @@ public final class Content {
     public static boolean isPulley(BlockState s) { return s.getBlock() instanceof PulleyBlock; }
     public static boolean isBasket(BlockState s) { return s.getBlock() instanceof BasketBlock; }
     public static boolean isCrank(BlockState s) { return s.getBlock() instanceof CrankBlock; }
-    public static boolean isLiftPart(Block b) { return b instanceof PulleyBlock || b instanceof CrankBlock || b instanceof RopeBlock; }
+    public static boolean isLiftPart(Block b) { return b instanceof PulleyBlock || b instanceof RopeBlock; }
 }

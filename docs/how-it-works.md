@@ -71,9 +71,11 @@ rope or a pulley) and falls if that goes. Climb it like a vine. Right-click hang
 
 ## Lifts
 
-Parts: a **Pulley** hung under a beam, a **Crank Wheel** touching the pulley, rope straight down from the pulley, and a
-**Basket** on the rope end. Build a floor, walls, chests, whatever, onto the basket: everything you built that touches
-it rides along. Right-click the crank to raise, sneak + right-click (empty hand) to lower, right-click again to stop.
+Parts: a **Pulley** hung under a beam, rope straight down from the pulley, a **Basket** on the rope end, and a
+**Crank Wheel** on the side of the basket, so it rides with you. Build a floor, walls, chests, whatever, onto the
+basket: everything you built that touches it rides along. Right-click the crank to raise, sneak + right-click (empty
+hand) to lower, right-click again to stop. (A crank beside the pulley at the top also works, for a lift you send
+down empty.)
 
 - **Pulley tier = depth** (wood 24, stone 64, iron 192 blocks). The pulley pays out its own rope as it lowers and
   winds it back in going up; rope you hung yourself pops back out as items at the top.

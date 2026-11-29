@@ -137,11 +137,36 @@ public final class LiftService {
         if (!Config.LIFT_ENABLED.get()) { say(player, "tedphysics.lift.off"); return; }
         BlockState cs = level.getBlockState(crankPos);
         if (!(cs.getBlock() instanceof CrankBlock crank)) return;
-        BlockPos pulley = null;
-        for (Direction d : Direction.values()) {
-            if (level.getBlockState(crankPos.relative(d)).getBlock() instanceof PulleyBlock) { pulley = crankPos.relative(d); break; }
+        // Moving right now (the crank rides on the carriage, so it's inside the physics object): stop at the next block.
+        if (StressEngine.inSubLevelPlot(level, crankPos)) {
+            Map<BlockPos, Lift> act = ACTIVE.get(level);
+            if (act != null) for (Lift l : act.values()) {
+                if (inPlot(l, crankPos)) { l.stop = true; l.why = "tedphysics.lift.stopped"; return; }
+            }
+            return;
         }
-        if (pulley == null) { say(player, "tedphysics.lift.no_pulley"); return; }
+        // The crank sits on the basket (or, the old way, beside the pulley). Find the pulley, the rope and the basket.
+        BlockPos pulley = null, basket = null;
+        for (Direction d : Direction.values()) {
+            BlockState n = level.getBlockState(crankPos.relative(d));
+            if (n.getBlock() instanceof BasketBlock) { basket = crankPos.relative(d).immutable(); break; }
+        }
+        int rope = 0;
+        if (basket != null) {
+            BlockPos p = basket.above();
+            while (rope < 1024 && level.getBlockState(p).getBlock() instanceof RopeBlock) { rope++; p = p.above(); }
+            if (!(level.getBlockState(p).getBlock() instanceof PulleyBlock)) { say(player, "tedphysics.lift.no_pulley_above", rope); return; }
+            pulley = p.immutable();
+        } else {
+            for (Direction d : Direction.values()) {
+                if (level.getBlockState(crankPos.relative(d)).getBlock() instanceof PulleyBlock) { pulley = crankPos.relative(d).immutable(); break; }
+            }
+            if (pulley == null) { say(player, "tedphysics.lift.no_pulley"); return; }
+            BlockPos p = pulley.below();
+            while (rope < 1024 && level.getBlockState(p).getBlock() instanceof RopeBlock) { rope++; p = p.below(); }
+            if (!(level.getBlockState(p).getBlock() instanceof BasketBlock)) { say(player, "tedphysics.lift.no_basket", rope); return; }
+            basket = p.immutable();
+        }
         Map<BlockPos, Lift> active = ACTIVE.computeIfAbsent(level, l -> new HashMap<>());
         Lift running = active.get(pulley);
         if (running != null) {
@@ -150,12 +175,7 @@ public final class LiftService {
             return;
         }
         Tier pt = ((PulleyBlock) level.getBlockState(pulley).getBlock()).tier;
-        int rope = 0;
-        BlockPos p = pulley.below();
-        while (rope < 1024 && level.getBlockState(p).getBlock() instanceof RopeBlock) { rope++; p = p.below(); }
-        BlockState bs = level.getBlockState(p);
-        if (!(bs.getBlock() instanceof BasketBlock basketBlock)) { say(player, "tedphysics.lift.no_basket", rope); return; }
-        BlockPos basket = p.immutable();
+        BasketBlock basketBlock = (BasketBlock) level.getBlockState(basket).getBlock();
         int dir = down ? -1 : 1;
         if (dir > 0 && rope == 0) { say(player, "tedphysics.lift.at_top"); return; }
         if (dir < 0 && rope >= pt.depth()) { say(player, "tedphysics.lift.out_of_rope", pt.title(), pt.depth()); return; }
@@ -292,7 +312,7 @@ public final class LiftService {
         Wake.setVelocity(rb, new Vector3d(0, moving ? Math.signum(l.offset - before) * l.crankTier.speed() : 0, 0), new Vector3d());
 
         if (moving && l.ticks % 8 == 0) {
-            level.playSound(null, l.crank, crankSound(l.crankTier), SoundSource.BLOCKS, 0.35f, 0.7f + level.random.nextFloat() * 0.2f);
+            level.playSound(null, l.basket.above(l.step), crankSound(l.crankTier), SoundSource.BLOCKS, 0.35f, 0.7f + level.random.nextFloat() * 0.2f);
         }
         if (l.offset != l.target) return;
         // Reached a whole block.
@@ -378,6 +398,24 @@ public final class LiftService {
         } else if (!clearAt(l.level, l.blocks, l.target, null)) {
             // (checked before lifting off for the first step; cells can't fill in between)
         }
+    }
+
+    private static boolean inPlot(Lift l, BlockPos p) {
+        try {
+            var bb = l.sub.getPlot().getBoundingBox();
+            return p.getX() >= bb.minX() && p.getX() <= bb.maxX() && p.getY() >= bb.minY() && p.getY() <= bb.maxY()
+                    && p.getZ() >= bb.minZ() && p.getZ() <= bb.maxZ();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Test hook: the plot position a carried block (by its start position) is at right now, or null. */
+    static BlockPos plotPosOf(ServerLevel level, BlockPos start) {
+        Map<BlockPos, Lift> act = ACTIVE.get(level);
+        if (act == null) return null;
+        for (Lift l : act.values()) for (long[] e : l.map) if (e[1] == start.asLong()) return BlockPos.of(e[0]);
+        return null;
     }
 
     private static SoundEvent crankSound(Tier t) {

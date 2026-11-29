@@ -48,6 +48,14 @@ final class ModuleTests {
         root.then(Commands.literal("crank").then(Commands.argument("pos", BlockPosArgument.blockPos())
                 .then(Commands.literal("up").executes(c -> crank(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"), false)))
                 .then(Commands.literal("down").executes(c -> crank(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"), true)))));
+        root.then(Commands.literal("crankplot").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .executes(c -> {
+                    BlockPos plot = LiftService.plotPosOf(c.getSource().getLevel(), BlockPosArgument.getBlockPos(c, "pos"));
+                    if (plot == null) { log("crankplot: not moving"); return 0; }
+                    LiftService.crank(c.getSource().getLevel(), plot, null, false);
+                    log("crankplot " + BlockPosArgument.getBlockPos(c, "pos").toShortString() + " -> stop requested");
+                    return 1;
+                })));
         root.then(Commands.literal("liftcheck").then(Commands.argument("label", StringArgumentType.word())
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(c -> liftCheck(c.getSource(), StringArgumentType.getString(c, "label"), BlockPosArgument.getLoadedBlockPos(c, "pos"))))));
@@ -86,11 +94,14 @@ final class ModuleTests {
         level.setBlock(top.east(), Blocks.STONE.defaultBlockState(), 3);
         BlockPos pulley = top.below();
         level.setBlock(pulley, Content.PULLEYS.get(tier(p).ordinal()).get().defaultBlockState(), 3);
-        level.setBlock(top.east().below(), Content.CRANKS.get(tier(c).ordinal()).get().defaultBlockState(), 3);
         for (int i = 1; i <= rope; i++) level.setBlock(pulley.below(i), Content.ROPE.get().defaultBlockState(), 3);
         BlockPos basket = pulley.below(rope + 1);
         level.setBlock(basket, Content.BASKETS.get(tier(b).ordinal()).get().defaultBlockState(), 3);
         placed.add(basket);
+        BlockPos crankPos = basket.south();
+        level.setBlock(crankPos, Content.CRANKS.get(tier(c).ordinal()).get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.SOUTH), 3);
+        placed.add(crankPos);
         if (floor > 0) {
             for (int dx = -floor; dx <= floor; dx++) for (int dz = -floor; dz <= floor; dz++) {
                 BlockPos f = basket.offset(dx, -1, dz);
@@ -105,7 +116,7 @@ final class ModuleTests {
             rider.setCustomName(net.minecraft.network.chat.Component.literal("rider"));
             level.addFreshEntity(rider);
         }
-        log("lift built pulley " + pulley.toShortString() + " crank " + top.east().below().toShortString() + " basket " + basket.toShortString()
+        log("lift built pulley " + pulley.toShortString() + " crank " + basket.south().toShortString() + " basket " + basket.toShortString()
                 + " " + p + "/" + c + "/" + b + " rope " + rope);
         return 1;
     }
@@ -135,8 +146,9 @@ final class ModuleTests {
         for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, new AABB(pulley).inflate(8, 250, 8)))
             rider = String.format("y=%.2f (basket y %d)", a.getY(), p.getY());
         boolean moving = LiftService.moving(level, pulley);
+        String crankAt = Content.isCrank(level.getBlockState(p.south())) ? "on basket" : "MISSING";
         log("liftcheck " + label + " rope " + rope + " (spooled " + spooled + ") basket " + (basket ? "at " + p.toShortString() : "MISSING")
-                + " floor " + floor + " chest " + chest + " rider " + rider + (moving ? " STILL MOVING" : "")
+                + " crank " + crankAt + " floor " + floor + " chest " + chest + " rider " + rider + (moving ? " STILL MOVING" : "")
                 + " placedBasket " + PlacedBlocks.get(level).isPlaced(p) + " stress " + StressEngine.stressAt(level, p));
         return 1;
     }
