@@ -1,0 +1,17 @@
+forceload add -48 -16 16 48
+sleep 3
+fill -40 150 -5 10 150 45 minecraft:grass_block
+fill -40 151 7 -8 152 13 minecraft:air
+fill -8 151 17 10 152 23 minecraft:stone
+fill -14 151 26 -12 154 34 minecraft:oak_leaves[persistent=false]
+fill -20 151 0 -20 156 0 minecraft:oak_log
+tedphysics test log 0 151 0 6
+tedphysics test log 0 153 20 6
+tedphysics test log 0 151 30 6
+tedphysics test log 0 151 40 6
+tedphysics test log -6 151 31 4
+sleep 3
+tedphysics test drag tree -2 151 0 west 200
+tedphysics test drag downhill -2 153 20 west 200
+tedphysics test drag leaves -2 151 30 west 200
+sleep 14

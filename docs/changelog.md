@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0: tested on a headless server
+Found and fixed with automated tests (about 40 trees, 8 span cases, 9 drag cases):
+- Trees: no more launches on landing. The tree is held at the last position checked clear (not where the engine drifted
+  it, partly sunk into the ground), and the engine's speed is set exactly rather than "cancelled", which fed back on itself.
+- Trees: every corner of every log is checked, not just the middle, so branches can't sink into the ground.
+- Trees: control waits a tick or two for the engine to finish setting up the new body (no jolt at the start).
+- Trees: 2x2 trunks (dark oak, big spruce) fall only when the last base log is cut.
+- Trees: a branch that comes loose as its own piece snaps off instead of tumbling.
+- Trees land on earlier trunks and other physics objects instead of being pushed into them.
+- Log Hook: the whole log's shape is checked before it's moved; it lifts over steps up to 2 blocks, slides off ledges
+  (level until its middle passes the edge, then tips), stops at 3-block walls and trunks, breaks through leaves.
+- Log Hook: holding still is done by placing it, not by cancelling speed (which could run away).
+- Operator test commands: `/tedphysics test fell|span|log|drag|probe` (see tests/README.md).
+
 ## 0.4.2
 - Leaves drift down off a falling tree's crown, with a burst when it lands (particles only).
 

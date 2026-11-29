@@ -1,0 +1,18 @@
+forceload add -48 -16 16 48
+sleep 3
+fill -40 150 -5 10 150 45 minecraft:grass_block
+fill -30 151 7 -8 151 13 minecraft:stone
+fill -30 151 17 -8 152 23 minecraft:stone
+fill -30 151 27 -8 153 33 minecraft:stone
+tedphysics test log 0 151 0 6
+tedphysics test log 0 151 10 6
+tedphysics test log 0 151 20 6
+tedphysics test log 0 151 30 6
+tedphysics test log 0 151 40 6
+sleep 3
+tedphysics test drag flat -2 151 0 west 200
+tedphysics test drag step1 -2 151 10 west 200
+tedphysics test drag step2 -2 151 20 west 200
+tedphysics test drag wall3 -2 151 30 west 200
+tedphysics test drag middle 2 151 38 north 200
+sleep 14

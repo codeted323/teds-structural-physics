@@ -26,8 +26,12 @@ public final class Runaway {
         if (c == null) return;
         for (SubLevel s : c.getAllSubLevels()) {
             if (!(s instanceof ServerSubLevel sub) || s.isRemoved()) continue;
-            Vector3dc v = sub.latestLinearVelocity;
-            Vector3dc w = sub.latestAngularVelocity;
+            if (TreeService.isFalling(sub) || HookService.isHooked(sub)) continue; // steered directly, not by the engine
+            RigidBodyHandle rb0;
+            try { rb0 = RigidBodyHandle.of(sub); } catch (Throwable t) { continue; }
+            if (rb0 == null || !rb0.isValid()) continue;
+            Vector3dc v = Wake.linear(rb0, sub.latestLinearVelocity);
+            Vector3dc w = Wake.angular(rb0, sub.latestAngularVelocity);
             double horiz = Math.sqrt(v.x() * v.x() + v.z() * v.z());
             double spin = w.length();
             // Something on a rope is only ever walked along: much tighter limits.
@@ -44,8 +48,7 @@ public final class Runaway {
             Vector3d dw = new Vector3d();
             if (spin > maxSpin) dw.set(w).mul(maxSpin / spin - 1);
             try {
-                RigidBodyHandle rb = RigidBodyHandle.of(sub);
-                if (rb != null && rb.isValid()) Wake.addVelocity(rb, dv, dw);
+                Wake.setVelocity(rb0, new Vector3d(v).add(dv), new Vector3d(w).add(dw));
             } catch (Throwable ignored) {}
         }
     }

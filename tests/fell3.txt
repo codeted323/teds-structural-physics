@@ -1,0 +1,26 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -44 150 -44 44 150 44 minecraft:grass_block
+place feature minecraft:fancy_oak -30 151 -30
+place feature minecraft:fancy_oak -10 151 -30
+place feature minecraft:fancy_oak 10 151 -30
+place feature minecraft:fancy_oak 30 151 -30
+place feature minecraft:fancy_oak -30 151 -10
+place feature minecraft:fancy_oak -10 151 -10
+place feature minecraft:oak 10 151 -10
+place feature minecraft:oak 13 151 -10
+place feature minecraft:oak 30 151 -10
+place feature minecraft:oak 30 151 -7
+place feature minecraft:birch -30 151 10
+place feature minecraft:birch -29 151 12
+sleep 2
+tedphysics test fell -30 151 -30 east
+tedphysics test fell -10 151 -30 south
+tedphysics test fell 10 151 -30 west
+tedphysics test fell 30 151 -30 north
+tedphysics test fell -30 151 -10 east
+tedphysics test fell -10 151 -10 north
+tedphysics test fell 10 151 -10 north
+tedphysics test fell 30 151 -10 west
+tedphysics test fell -30 151 10 west
+sleep 34

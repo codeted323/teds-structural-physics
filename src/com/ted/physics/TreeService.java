@@ -66,6 +66,17 @@ public final class TreeService {
     public static void onLogBroken(ServerLevel level, ServerPlayer player, BlockPos pos, PlacedBlocks placed, Vector3d forcedDir) {
         if (Config.FELLING_MODE.get() == Config.FellingMode.VANILLA && !Config.TREE_BREAKUP.get()) return;
         ensureObserver(level);
+        // A thick (2x2) trunk is still standing on its other base logs: nothing falls until the last one is cut.
+        if (Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                BlockPos side = pos.offset(dx, 0, dz);
+                if (isLog(level, placed, side) && isLog(level, placed, side.above())) {
+                    if (TestTools.active()) TestTools.log("thick trunk: " + pos.toShortString() + " cut, still standing on " + side.toShortString());
+                    return;
+                }
+            }
+        }
         // Snapshot the tree above the cut: logs (with diagonal branches) and nearby leaves.
         LongOpenHashSet logs = new LongOpenHashSet();
         LongArrayFIFOQueue q = new LongArrayFIFOQueue();
@@ -240,9 +251,14 @@ public final class TreeService {
     }
 
     public static void tick(ServerLevel level) {
+        for (Fell f : new ArrayList<>(PENDING)) {
+            if (f.level == level && f.tree && level.getGameTime() - f.tick >= 3) assembleIfStuck(level, f);
+        }
         long now = level.getGameTime();
         // Match newly created physics objects to recently cut trees.
         if (!NEW_SUBS.isEmpty()) {
+            // (trees nobody else turned into physics objects are assembled first, so they're controlled this same tick)
+            Map<Fell, List<ServerSubLevel>> byFell = new java.util.IdentityHashMap<>();
             for (Iterator<ServerSubLevel> it = NEW_SUBS.iterator(); it.hasNext(); ) {
                 ServerSubLevel s = it.next();
                 if (s.getLevel() != level) continue;
@@ -255,22 +271,34 @@ public final class TreeService {
                     double d = f.center.distanceToSqr(pos.x(), pos.y(), pos.z());
                     if (d < bestD) { bestD = d; best = f; }
                 }
-                if (best != null) {
-                    if (!best.tree && !tallAndThin(s)) continue; // only columns and posts tip; slabs just drop
-                    PENDING.remove(best);
-                    SELF_ASSEMBLED.remove(best);
-                    Tracked tr = new Tracked(s, best.drops, best.dir, now, best.tree);
-                    if (best.tree && best.cut != null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
-                        tr.fall = TreeFall.create(level, s, best.cut, best.dir);
-                        if (TestTools.active()) TestTools.log("treefall start " + (tr.fall != null ? "controlled" : "NOT controlled (setup failed)"));
-                        if (tr.fall != null) tr.fall.leaf = best.leaf;
+                if (best == null) {
+                    // A piece split off a tree that was just matched (a diagonally attached branch): it snaps off.
+                    for (Tracked t : TRACKED) {
+                        if (t.tree && now - t.startTick <= 5 && t.sub != s
+                                && t.sub.logicalPose().position().distance(pos) < 14) { snapBranch(level, s); break; }
                     }
-                    TRACKED.add(tr);
+                    continue;
                 }
+                byFell.computeIfAbsent(best, k -> new ArrayList<>()).add(s);
             }
-        }
-        for (Fell f : new ArrayList<>(PENDING)) {
-            if (f.level == level && f.tree && now - f.tick >= 3) assembleIfStuck(level, f);
+            for (Map.Entry<Fell, List<ServerSubLevel>> e : byFell.entrySet()) {
+                Fell best = e.getKey();
+                List<ServerSubLevel> pieces = e.getValue();
+                ServerSubLevel s = pieces.get(0);
+                for (ServerSubLevel p : pieces) if (blockVolume(p) > blockVolume(s)) s = p;
+                if (!best.tree && !tallAndThin(s)) continue; // only columns and posts tip; slabs just drop
+                PENDING.remove(best);
+                SELF_ASSEMBLED.remove(best);
+                if (best.tree) for (ServerSubLevel p : pieces) if (p != s) snapBranch(level, p);
+                Tracked tr = new Tracked(s, best.drops, best.dir, now, best.tree);
+                if (best.tree && best.cut != null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
+                    tr.fall = TreeFall.create(level, s, best.cut, best.dir);
+                    if (TestTools.active()) TestTools.log("treefall start " + (tr.fall != null ? "controlled" : "NOT controlled (setup failed)")
+                            + (pieces.size() > 1 ? ", " + (pieces.size() - 1) + " branch piece(s) snapped off" : ""));
+                    if (tr.fall != null) tr.fall.leaf = best.leaf;
+                }
+                TRACKED.add(tr);
+            }
         }
         PENDING.removeIf(f -> {
             boolean old = now - f.tick > 300;
@@ -373,6 +401,27 @@ public final class TreeService {
             }
         } catch (Throwable e) {
             TedPhysics.LOG.debug("Brittle canopy failed", e);
+        }
+    }
+
+    private static long blockVolume(ServerSubLevel s) {
+        try {
+            var bb = s.getPlot().getBoundingBox();
+            return (long) (bb.maxX() - bb.minX() + 1) * (bb.maxY() - bb.minY() + 1) * (bb.maxZ() - bb.minZ() + 1);
+        } catch (Throwable t) { return 0; }
+    }
+
+    /** A branch that came loose as its own piece: it snaps off (its wood is already in the tree's drops). */
+    private static void snapBranch(ServerLevel level, ServerSubLevel s) {
+        try {
+            Vector3dc p = s.logicalPose().position();
+            OWN_REMOVALS.add(s);
+            SubLevelContainer.getContainer(level).removeSubLevel(s, SubLevelRemovalReason.REMOVED);
+            level.sendParticles(ParticleTypes.POOF, p.x(), p.y(), p.z(), 12, 0.8, 0.5, 0.8, 0.02);
+            level.playSound(null, BlockPos.containing(p.x(), p.y(), p.z()), SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0f, 0.9f);
+            if (TestTools.active()) TestTools.log("branch piece snapped off");
+        } catch (Throwable t) {
+            TedPhysics.LOG.debug("Could not snap branch", t);
         }
     }
 

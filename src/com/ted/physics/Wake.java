@@ -35,6 +35,49 @@ final class Wake {
         }
     }
 
+    private static PhysicsPipelineBody body(RigidBodyHandle rb) throws Exception {
+        if (!tried) wake(rb);
+        return bodyField == null ? null : (PhysicsPipelineBody) bodyField.get(rb);
+    }
+
+    private static dev.ryanhcode.sable.api.physics.PhysicsPipeline pipeline(RigidBodyHandle rb) throws Exception {
+        if (!tried) wake(rb);
+        if (systemField == null) return null;
+        SubLevelPhysicsSystem sys = (SubLevelPhysicsSystem) systemField.get(rb);
+        return sys == null ? null : sys.getPipeline();
+    }
+
+    /** Set the body's speed to exactly zero (no feedback from readings that include our own moves). */
+    static void stop(RigidBodyHandle rb) {
+        try {
+            var pl = pipeline(rb); var b = body(rb);
+            if (pl != null && b != null) { pl.wakeUp(b); pl.resetVelocity(b); return; }
+        } catch (Throwable ignored) {}
+    }
+
+    /** Set the body's speed to exactly these values. */
+    static void setVelocity(RigidBodyHandle rb, org.joml.Vector3dc v, org.joml.Vector3dc w) {
+        stop(rb);
+        if (v.lengthSquared() > 1e-9 || w.lengthSquared() > 1e-9) rb.addLinearAndAngularVelocity(v, w);
+    }
+
+    /** The engine's own current velocity (not one worked out from how far the body moved). */
+    static org.joml.Vector3d linear(RigidBodyHandle rb, org.joml.Vector3dc fallback) {
+        try {
+            var pl = pipeline(rb); var b = body(rb);
+            if (pl != null && b != null) return pl.getLinearVelocity(b, new org.joml.Vector3d());
+        } catch (Throwable ignored) {}
+        return new org.joml.Vector3d(fallback);
+    }
+
+    static org.joml.Vector3d angular(RigidBodyHandle rb, org.joml.Vector3dc fallback) {
+        try {
+            var pl = pipeline(rb); var b = body(rb);
+            if (pl != null && b != null) return pl.getAngularVelocity(b, new org.joml.Vector3d());
+        } catch (Throwable ignored) {}
+        return new org.joml.Vector3d(fallback);
+    }
+
     /** Wake, then add velocity (only if it's a real change). */
     static void addVelocity(RigidBodyHandle rb, org.joml.Vector3dc dv, org.joml.Vector3dc dw) {
         if (rb == null) return;

@@ -1,0 +1,14 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -40 150 -40 40 150 40 minecraft:stone
+tedphysics test span -30 151 -30 4 minecraft:oak_planks
+tedphysics test span -30 151 -20 6 minecraft:oak_planks
+tedphysics test span -30 151 -10 7 minecraft:oak_planks
+tedphysics test span -30 151 0 10 minecraft:oak_planks
+tedphysics test span 0 151 -30 7 minecraft:stone_bricks
+tedphysics test span 0 151 -20 9 minecraft:stone_bricks
+tedphysics test span 0 151 -10 8 minecraft:oak_log
+tedphysics test span 0 151 0 12 minecraft:oak_log
+tedphysics test span 0 151 10 14 minecraft:iron_block
+tedphysics test span 0 151 20 16 minecraft:iron_block
+sleep 14

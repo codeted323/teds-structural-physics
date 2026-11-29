@@ -41,6 +41,9 @@ final class TreeFall {
     final double height;
     final BlockPos stump;
     double theta = 0, omega = 0.35;
+    double drop = -1;   // first ticks: the trunk settles down onto the stump gradually instead of snapping
+    String hitWhat = "";
+    Vector3d lastRp; int rpStable = 0; int waited = 0; // wait for the engine to finish working out the new body
     int ticks = 0;
     boolean done = false;
     int hold = -1;      // ticks left holding the landed trunk still (engine catches up), then
@@ -104,7 +107,7 @@ final class TreeFall {
         Vector3dc rp = sub.logicalPose().rotationPoint();
         Vector3d off = new Vector3d(anchor).sub(rp);
         q.transform(off);
-        return new Vector3d(hinge).sub(off);
+        return new Vector3d(hinge).sub(off).add(0, Math.max(0, drop), 0);
     }
 
     private static Vector3d toWorld(Quaterniond q, Vector3d pos, Vector3dc rp, Vector3dc local) {
@@ -124,6 +127,21 @@ final class TreeFall {
         if (done) return false;
         if (sub.isRemoved()) { done = true; return false; }
         if (hold >= 0 || settle >= 0) return afterLanding();
+        if (rpStable < 2 && waited < 10) {
+            // The engine computes a new body's centre of mass over its first tick or two. Placing it before that
+            // settles makes it jump, so let it sit (it just settles onto the stump) until the numbers stop moving.
+            waited++;
+            Vector3d rpNow = new Vector3d(sub.logicalPose().rotationPoint());
+            if (lastRp != null && lastRp.distance(rpNow) < 1e-4) rpStable++; else rpStable = 0;
+            lastRp = rpNow;
+            if (rpStable < 2) return true;
+        }
+        if (drop < 0) {
+            Vector3d a = sub.logicalPose().transformPosition(new Vector3d(anchor), new Vector3d());
+            drop = Math.max(0, Math.min(2, a.y - hinge.y));
+        } else {
+            drop = Math.max(0, drop - 0.2);
+        }
         ticks++;
         double alpha = (3 * G / (2 * height)) * Math.sin(Math.max(theta, 0.03));
         omega = Math.min(3.2, omega + alpha * DT);
@@ -134,22 +152,30 @@ final class TreeFall {
         Vector3dc rp = sub.logicalPose().rotationPoint();
         PlacedBlocks placed = PlacedBlocks.get(level);
 
-        // Would any log hit something solid? Leaves in the way just break.
+        // Would any log hit something solid (the world, or another fallen trunk)? Leaves in the way just break.
         boolean hit = false;
+        java.util.List<ServerSubLevel> others = Bodies.around(level, sub, hinge, height + 6);
         int brokeLeaves = 0;
         for (Vector3d l : logs) {
             Vector3d c = toWorld(q, pos, rp, l);
             if (c.distance(hinge) < 1.3) continue; // the butt end grinds on the stump; ignore it
-            Vector3d motion = new Vector3d(axis).cross(new Vector3d(c).sub(hinge));
-            if (motion.lengthSquared() > 1e-9) motion.normalize();
-            for (double reach : new double[]{0.0, 0.5}) {
-                BlockPos p = BlockPos.containing(c.x + motion.x * reach, c.y + motion.y * reach, c.z + motion.z * reach);
+            // Every corner of the log (and its centre): none may end up inside anything solid.
+            for (int k = 0; k < 9; k++) {
+                Vector3d pt = k == 8 ? c : toWorld(q, pos, rp, new Vector3d(l).add(
+                        ((k & 1) == 0 ? -0.49 : 0.49), ((k & 2) == 0 ? -0.49 : 0.49), ((k & 4) == 0 ? -0.49 : 0.49)));
+                BlockPos p = BlockPos.containing(pt.x, pt.y, pt.z);
                 if (p.equals(stump)) continue;
+                if (k < 8 && Bodies.inside(level, others, pt.x, pt.y, pt.z)) {
+                    hit = true;
+                    hitWhat = "another physics object at " + String.format("%.1f,%.1f,%.1f", pt.x, pt.y, pt.z);
+                    break;
+                }
                 BlockState ws = level.getBlockState(p);
                 if (ws.is(BlockTags.LEAVES)) {
                     if (brokeLeaves < 40 && !placed.isPlaced(p)) { level.destroyBlock(p, level.random.nextFloat() < 0.2f); brokeLeaves++; }
                 } else if (solid(level, p)) {
                     hit = true;
+                    hitWhat = p.toShortString() + " " + ws.getBlock().getName().getString() + " (log at " + String.format("%.1f,%.1f,%.1f", c.x, c.y, c.z) + ")";
                 }
             }
             if (hit) break;
@@ -168,9 +194,7 @@ final class TreeFall {
             // Match the engine's velocity to the swing so whatever it hits gets hurt and pushed properly.
             Vector3d w = new Vector3d(axis).mul(omega);
             Vector3d v = new Vector3d(w).cross(new Vector3d(pos).sub(hinge));
-            Vector3d dv = v.sub(sub.latestLinearVelocity);
-            Vector3d dw = new Vector3d(w).sub(sub.latestAngularVelocity);
-            Wake.addVelocity(rb, dv, dw);
+            Wake.setVelocity(rb, v, w);
         } catch (Throwable e) {
             TedPhysics.LOG.debug("TreeFall teleport failed", e);
             done = true;
@@ -193,21 +217,25 @@ final class TreeFall {
 
     /** Hit the ground (or something solid). */
     private void land(ServerLevel level, boolean hit) {
-        if (TestTools.active()) TestTools.log(String.format("treefall landed theta=%.2f ticks=%d hit=%b omega=%.2f height=%.1f logs=%d",
-                theta, ticks, hit, omega, height, logs.size()));
+        if (TestTools.active()) TestTools.log(String.format("treefall landed theta=%.2f ticks=%d hit=%b omega=%.2f height=%.1f logs=%d on=%s",
+                theta, ticks, hit, omega, height, logs.size(), hitWhat));
         Pose3dc pose = sub.logicalPose();
         RigidBodyHandle rb = null;
         try { rb = RigidBodyHandle.of(sub); } catch (Throwable ignored) {}
         if (rb == null || !rb.isValid()) { done = true; return; }
         if (hit && theta < 0.9) {
-            // Caught early on something low (a slope, a rock): let the engine keep tipping it from here, gently.
-            Vector3d dw = new Vector3d(axis).mul(Math.min(omega, 0.8)).sub(sub.latestAngularVelocity);
-            Wake.addVelocity(rb, new Vector3d(sub.latestLinearVelocity).mul(-0.5), dw);
+            // Caught early on something low (a slope, a rock, a branch touching down): put it back at the last
+            // position checked clear, then let the engine keep tipping it from there, gently. (Handing it over
+            // where the engine had already pushed it, partly sunk into the ground, is what launched trees.)
+            Quaterniond q = orientationAt(theta);
+            Wake.teleport(rb, positionFor(q), q);
+            Wake.setVelocity(rb, new Vector3d(), new Vector3d(axis).mul(Math.min(omega, 0.8)));
             settle = 80;
         } else {
-            // Down. Hold it exactly here for a moment with no speed, then let go: a thud, not a bounce.
-            restPos = new Vector3d(pose.position());
-            restQ = new Quaterniond(pose.orientation());
+            // Down. Hold it at the last swing position that was checked clear (not where the engine drifted it
+            // to, which can be partly sunk into the ground) with no speed, then let go: a thud, not a bounce.
+            restQ = orientationAt(theta);
+            restPos = positionFor(restQ);
             hold = 6;
         }
         if (leaf != null) shedLeaves(level, new Quaterniond(pose.orientation()), new Vector3d(pose.position()), 12);
@@ -230,10 +258,10 @@ final class TreeFall {
         RigidBodyHandle rb;
         try { rb = RigidBodyHandle.of(sub); } catch (Throwable t) { done = true; return false; }
         if (rb == null || !rb.isValid()) { done = true; return false; }
-        Vector3dc v = sub.latestLinearVelocity, w = sub.latestAngularVelocity;
+        Vector3dc v = Wake.linear(rb, sub.latestLinearVelocity), w = Wake.angular(rb, sub.latestAngularVelocity);
         if (hold >= 0) {
             Wake.teleport(rb, restPos, restQ);
-            Wake.addVelocity(rb, new Vector3d(v).negate(), new Vector3d(w).negate());
+            Wake.stop(rb);
             if (--hold < 0) settle = 60;
             return true;
         }
@@ -242,7 +270,7 @@ final class TreeFall {
         if (sp > 3.0) dv.set(v).mul(3.0 / sp - 1);
         if (v.y() > 1.0) dv.y += 1.0 - v.y() - (sp > 3.0 ? v.y() * (3.0 / sp - 1) : 0);
         if (spin > 1.2) dw.set(w).mul(1.2 / spin - 1);
-        Wake.addVelocity(rb, dv, dw);
+        if (dv.lengthSquared() > 1e-6 || dw.lengthSquared() > 1e-6) Wake.setVelocity(rb, new Vector3d(v).add(dv), new Vector3d(w).add(dw));
         if (--settle < 0) { done = true; return false; }
         return true;
     }

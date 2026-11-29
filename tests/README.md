@@ -10,3 +10,13 @@ Every result line in the log starts with `TEDTEST`.
   Flags `LAUNCHED`, `TOO_FAST`, `SPINNING`, `DID_NOT_FALL`, `WRONG_DIRECTION`.
 
 The `/tedphysics test ...` commands are for operators only.
+
+## Files
+- `fell*.txt`: felling batches (mixed species, big branching oaks, dark oak, neighbours, hillsides, trunks falling across trunks).
+- `span.txt`: beams of planks, stone bricks, logs and iron at and past their limits.
+- `drag*.txt`: Log Hook on flat ground, 1- and 2-block steps, a 3-block wall, hooked in the middle, down a 2-block drop,
+  through leaves, into a standing trunk, over another log.
+- `t.sh <file>`: fresh world, latest test jar, run, print the TEDTEST lines.
+
+## Last results (0.5.0)
+All felling, span and drag cases pass except: dragging a log over another loose log gets onto it but stops on top.
