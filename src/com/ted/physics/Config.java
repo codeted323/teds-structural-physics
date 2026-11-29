@@ -1,0 +1,82 @@
+package com.ted.physics;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.List;
+
+public final class Config {
+    public static final ModConfigSpec COMMON_SPEC;
+    public static final ModConfigSpec.BooleanValue SPAN_ENABLED;
+    public static final ModConfigSpec.DoubleValue SPAN_MULTIPLIER;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SPAN_OVERRIDES;
+    public static final ModConfigSpec.IntValue MAX_COMPONENT_BLOCKS;
+    public static final ModConfigSpec.BooleanValue COLLAPSE_WHOLE_SPAN;
+    public static final ModConfigSpec.IntValue HANGING_COST;
+    public static final ModConfigSpec.BooleanValue IMPACT_DAMAGE;
+    public static final ModConfigSpec.DoubleValue IMPACT_MIN_SPEED;
+    public static final ModConfigSpec.DoubleValue IMPACT_DAMAGE_MULT;
+    public enum FellingMode { VANILLA, FALL_AWAY, LUMBERJACK }
+    public static final ModConfigSpec.EnumValue<FellingMode> FELLING_MODE;
+    public static final ModConfigSpec.DoubleValue TREE_TIP_STRENGTH;
+    public static final ModConfigSpec.BooleanValue TREE_BREAKUP;
+    public static final ModConfigSpec.IntValue TREE_SETTLE_SECONDS;
+    public static final ModConfigSpec.IntValue TREE_MAX_SECONDS;
+
+    public static final ModConfigSpec CLIENT_SPEC;
+    public static final ModConfigSpec.IntValue INDICATOR_LEVEL;
+    public static final ModConfigSpec.IntValue INDICATOR_RANGE;
+
+    static {
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        b.push("span");
+        SPAN_ENABLED = b.comment("Player-placed blocks have span limits and snap when overextended.")
+                .define("enabled", true);
+        SPAN_MULTIPLIER = b.comment("Multiplies every material's span limit. 2.0 = everything spans twice as far.")
+                .defineInRange("limitMultiplier", 1.2, 0.25, 10.0);
+        SPAN_OVERRIDES = b.comment("Per-block span limits, e.g. \"minecraft:oak_planks=8\" or \"create:metal_girder=20\".")
+                .defineListAllowEmpty("overrides", List.of(), () -> "minecraft:stone=6", o -> o instanceof String s && s.contains("="));
+        MAX_COMPONENT_BLOCKS = b.comment("Largest connected build checked at once (performance cap).")
+                .defineInRange("maxComponentBlocks", 8000, 256, 100000);
+        COLLAPSE_WHOLE_SPAN = b.comment("true: an overloaded span breaks at its last vertical support and the whole overhang falls as one piece.",
+                        "false: only the blocks past their limit fall.")
+                .define("collapseWholeSpan", true);
+        HANGING_COST = b.comment("Strain added for each block hanging straight down from something (sideways reach adds 1).")
+                .defineInRange("hangingCost", 2, 1, 10);
+        b.pop();
+        b.push("impacts");
+        IMPACT_DAMAGE = b.comment("Moving physics objects (falling trees, collapsing builds) hurt players and mobs they hit.")
+                .define("enabled", true);
+        IMPACT_MIN_SPEED = b.comment("Hit speed (blocks per second) below which nothing gets hurt.")
+                .defineInRange("minSpeed", 4.0, 0.5, 50.0);
+        IMPACT_DAMAGE_MULT = b.comment("Damage per block-per-second above minSpeed (2 = one heart).")
+                .defineInRange("damagePerSpeed", 2.0, 0.0, 20.0);
+        b.pop();
+        b.push("trees");
+        FELLING_MODE = b.comment("How trees fall when you chop the base.",
+                        "VANILLA: this mod leaves trees alone.",
+                        "FALL_AWAY: trees tip over away from you.",
+                        "LUMBERJACK: stop chopping partway and the cut stays. The tree falls toward the side cut most",
+                        "  (notch one side, finish from the other). Cut from one side only and it falls toward you.")
+                .defineEnum("fellingMode", FellingMode.LUMBERJACK);
+        TREE_TIP_STRENGTH = b.comment("How hard felled trees are pushed over.")
+                .defineInRange("tipStrength", 1.0, 0.0, 5.0);
+        TREE_BREAKUP = b.comment("After a felled tree stops moving, it breaks into item drops.")
+                .define("breakIntoItems", true);
+        TREE_SETTLE_SECONDS = b.comment("Seconds a fallen tree must lie still before breaking into items.")
+                .defineInRange("settleSeconds", 15, 0, 300);
+        TREE_MAX_SECONDS = b.comment("Break the tree into items after this many seconds even if it is still moving.")
+                .defineInRange("maxSeconds", 90, 5, 600);
+        b.pop();
+        COMMON_SPEC = b.build();
+
+        ModConfigSpec.Builder c = new ModConfigSpec.Builder();
+        INDICATOR_LEVEL = c.comment("Stress indicators. 0 = none, 1 = creaks, cracks, dust and smoke (default), 2 = also start with the heatmap on.",
+                        "Press the Stress View key (H by default) to toggle the green/yellow/red heatmap any time.")
+                .defineInRange("indicatorLevel", 1, 0, 2);
+        INDICATOR_RANGE = c.comment("How far away (blocks) stress effects and the heatmap are shown.")
+                .defineInRange("range", 48, 8, 128);
+        CLIENT_SPEC = c.build();
+    }
+
+    private Config() {}
+}

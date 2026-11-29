@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="tedphysics"
+version="0.3.6"
+displayName="Ted's Structural Physics"
+logoFile="tedphysics_logo.png"
+authors="Ted + Claude"
+description='''
+Span limits for player-built structures (they snap and fall as one piece when overextended),
+stress indicators (creaks, cracks, dust, smoke, and an H-key heatmap), felled trees that tip over
+and break into items once they settle, and a Log Hook for dragging fallen trunks.
+'''
+
+[[dependencies.tedphysics]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tedphysics]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tedphysics]]
+modId="sable"
+type="required"
+versionRange="[1.2.0,2.0.0)"
+ordering="AFTER"
+side="BOTH"

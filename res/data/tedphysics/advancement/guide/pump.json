@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/belt",
+  "display": {
+    "icon": {
+      "id": "create:mechanical_pump"
+    },
+    "title": {
+      "text": "Plumbing"
+    },
+    "description": {
+      "text": "Pumps and pipes move water. In this world they never run dry: a pipe from any water source works forever. The easy way to water big farms."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:mechanical_pump"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

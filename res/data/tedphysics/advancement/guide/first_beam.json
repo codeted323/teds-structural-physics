@@ -1,0 +1,38 @@
+{
+  "parent": "tedphysics:guide/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_planks"
+    },
+    "title": {
+      "text": "Mind the Gap"
+    },
+    "description": {
+      "text": "Place planks. Anything you build needs a path down to solid ground (rock, dirt or logs; leaves and moss don't count). Wood reaches about 6 blocks sideways from a support before it snaps. Press H to see stress: green is fine, red is about to go."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "#minecraft:planks"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

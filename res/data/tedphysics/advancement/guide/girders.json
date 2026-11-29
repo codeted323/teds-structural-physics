@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/iron_frame",
+  "display": {
+    "icon": {
+      "id": "create:metal_girder"
+    },
+    "title": {
+      "text": "Steel Skeleton"
+    },
+    "description": {
+      "text": "Make Create metal girders (iron sheets + andesite alloy). They reach about 19: the longest spans in the game."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:metal_girder"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 30
+  }
+}

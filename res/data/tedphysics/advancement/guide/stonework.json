@@ -1,0 +1,38 @@
+{
+  "parent": "tedphysics:guide/columns",
+  "display": {
+    "icon": {
+      "id": "minecraft:stone_bricks"
+    },
+    "title": {
+      "text": "Load-Bearing"
+    },
+    "description": {
+      "text": "Place stone bricks. Stone reaches about 7, deepslate and concrete about 8. Hanging blocks straight down costs double, so hang lanterns, not walls."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "#minecraft:stone_bricks"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 15
+  }
+}

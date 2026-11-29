@@ -1,0 +1,26 @@
+{
+  "parent": "tedphysics:guide/hoe",
+  "display": {
+    "icon": {
+      "id": "minecraft:wheat_seeds"
+    },
+    "title": {
+      "text": "Animal Husbandry"
+    },
+    "description": {
+      "text": "Breed two animals: hold their food (wheat for cows and sheep, seeds for chickens, carrots for pigs) and right-click both. Fence them in first."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

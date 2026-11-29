@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/drill",
+  "display": {
+    "icon": {
+      "id": "create:mechanical_saw"
+    },
+    "title": {
+      "text": "Sawmill"
+    },
+    "description": {
+      "text": "A mechanical saw, facing up, cuts logs into planks. Drop fallen-tree logs on a belt feeding it for a real sawmill."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:mechanical_saw"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

@@ -1,0 +1,306 @@
+package com.ted.physics;
+
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelObserver;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
+import org.joml.Vector3dc;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/** Makes felled trees tip away from the player, then breaks them into items once they settle. */
+public final class TreeService {
+    private TreeService() {}
+
+    record Fell(ServerLevel level, Vec3 center, Vector3d dir, long tick, List<ItemStack> drops, boolean tree) {}
+
+    static final class Tracked {
+        final ServerSubLevel sub;
+        final List<ItemStack> drops;
+        final Vector3d dir;
+        final long startTick;
+        final boolean tree;
+        int stillTicks;
+        int kicks;
+        Tracked(ServerSubLevel sub, List<ItemStack> drops, Vector3d dir, long startTick, boolean tree) {
+            this.sub = sub; this.drops = drops; this.dir = dir; this.startTick = startTick; this.tree = tree;
+        }
+    }
+
+    private static final List<Fell> PENDING = new ArrayList<>();
+    private static final List<Tracked> TRACKED = new ArrayList<>();
+    private static final List<ServerSubLevel> NEW_SUBS = new ArrayList<>();
+    private static final Set<ServerSubLevel> OWN_REMOVALS = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<SubLevelContainer> OBSERVED = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** Called when a player breaks a natural log: remember the tree so we can catch it when it starts to fall. */
+    public static void onLogBroken(ServerLevel level, ServerPlayer player, BlockPos pos, PlacedBlocks placed) {
+        onLogBroken(level, player, pos, placed, null);
+    }
+
+    public static void onLogBroken(ServerLevel level, ServerPlayer player, BlockPos pos, PlacedBlocks placed, Vector3d forcedDir) {
+        if (Config.FELLING_MODE.get() == Config.FellingMode.VANILLA && !Config.TREE_BREAKUP.get()) return;
+        ensureObserver(level);
+        // Snapshot the tree above the cut: logs (with diagonal branches) and nearby leaves.
+        LongOpenHashSet logs = new LongOpenHashSet();
+        LongArrayFIFOQueue q = new LongArrayFIFOQueue();
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            BlockPos p = pos.offset(dx, 1, dz);
+            if (isLog(level, placed, p) && logs.add(p.asLong())) q.enqueue(p.asLong());
+        }
+        while (!q.isEmpty() && logs.size() < 1024) {
+            BlockPos p = BlockPos.of(q.dequeueLong());
+            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
+                m.set(p.getX() + dx, p.getY() + dy, p.getZ() + dz);
+                if (m.getY() <= pos.getY()) continue;
+                long k = m.asLong();
+                if (!logs.contains(k) && isLog(level, placed, m)) { logs.add(k); q.enqueue(k); }
+            }
+        }
+        if (logs.isEmpty()) return;
+        // Leaves: flood outward from the logs through connected leaves only (cheap, bounded).
+        LongOpenHashSet leaves = new LongOpenHashSet();
+        LongArrayFIFOQueue lq = new LongArrayFIFOQueue();
+        double cx = 0, cy = 0, cz = 0;
+        for (long l : logs) {
+            BlockPos lp = BlockPos.of(l);
+            cx += lp.getX(); cy += lp.getY(); cz += lp.getZ();
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                m.setWithOffset(lp, d);
+                if (level.getBlockState(m).is(BlockTags.LEAVES) && leaves.add(m.asLong())) lq.enqueue(m.asLong());
+            }
+        }
+        while (!lq.isEmpty() && leaves.size() < 1500) {
+            BlockPos lp = BlockPos.of(lq.dequeueLong());
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                m.setWithOffset(lp, d);
+                long k = m.asLong();
+                if (!leaves.contains(k) && level.getBlockState(m).is(BlockTags.LEAVES)) { leaves.add(k); lq.enqueue(k); }
+            }
+        }
+        cx /= logs.size(); cy /= logs.size(); cz /= logs.size();
+        List<ItemStack> drops = new ArrayList<>();
+        for (long l : logs) addDrops(level, BlockPos.of(l), drops);
+        for (long l : leaves) addDrops(level, BlockPos.of(l), drops);
+
+        Vector3d dir;
+        if (forcedDir != null) {
+            dir = new Vector3d(forcedDir);
+        } else {
+            Vec3 look = player.getLookAngle();
+            dir = new Vector3d(look.x, 0, look.z);
+            if (dir.lengthSquared() < 1e-6) dir.set(1, 0, 0);
+        }
+        dir.normalize();
+        PENDING.add(new Fell(level, new Vec3(cx + 0.5, cy + 0.5, cz + 0.5), dir, level.getGameTime(), drops, true));
+    }
+
+    /** A player broke some other block: if a tall, thin piece breaks loose above it, tip it over too. */
+    public static void onBlockBroken(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        if (Config.FELLING_MODE.get() == Config.FellingMode.VANILLA) return;
+        ensureObserver(level);
+        Vec3 look = player.getLookAngle();
+        Vector3d dir = new Vector3d(look.x, 0, look.z);
+        if (dir.lengthSquared() < 1e-6) dir.set(1, 0, 0);
+        dir.normalize();
+        PENDING.add(new Fell(level, new Vec3(pos.getX() + 0.5, pos.getY() + 2.5, pos.getZ() + 0.5), dir,
+                level.getGameTime(), new ArrayList<>(), false));
+    }
+
+    private static boolean isLog(ServerLevel level, PlacedBlocks placed, BlockPos p) {
+        return level.getBlockState(p).is(BlockTags.LOGS) && !placed.isPlaced(p);
+    }
+
+    private static void addDrops(ServerLevel level, BlockPos p, List<ItemStack> out) {
+        BlockState s = level.getBlockState(p);
+        if (s.isAir()) return;
+        for (ItemStack st : Block.getDrops(s, level, p, null)) {
+            if (st.isEmpty()) continue;
+            boolean merged = false;
+            for (ItemStack e : out) {
+                if (ItemStack.isSameItemSameComponents(e, st) && e.getCount() < e.getMaxStackSize()) {
+                    int move = Math.min(st.getCount(), e.getMaxStackSize() - e.getCount());
+                    e.grow(move);
+                    st.shrink(move);
+                    if (st.isEmpty()) { merged = true; break; }
+                }
+            }
+            if (!merged && !st.isEmpty()) out.add(st.copy());
+        }
+    }
+
+    static void ensureObserver(ServerLevel level) {
+        SubLevelContainer c;
+        try {
+            c = SubLevelContainer.getContainer(level);
+        } catch (Throwable t) {
+            return;
+        }
+        if (c == null || OBSERVED.contains(c)) return;
+        OBSERVED.add(c);
+        c.addObserver(new SubLevelObserver() {
+            @Override
+            public void onSubLevelAdded(SubLevel subLevel) {
+                if (subLevel instanceof ServerSubLevel s) {
+                    NEW_SUBS.add(s);
+                    ImpactDamage.born(s);
+                }
+            }
+
+            @Override
+            public void onSubLevelRemoved(SubLevel subLevel, SubLevelRemovalReason reason) {
+                if (reason != SubLevelRemovalReason.REMOVED || !(subLevel instanceof ServerSubLevel s)) return;
+                if (OWN_REMOVALS.remove(s)) return;
+                if (!(s.getLevel() instanceof ServerLevel sl)) return;
+                try {
+                    var bb = s.boundingBox();
+                    StressEngine.addRestoreZone(sl, new net.minecraft.world.phys.AABB(
+                            bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ()).inflate(2));
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+    }
+
+    public static void tick(ServerLevel level) {
+        long now = level.getGameTime();
+        // Match newly created physics objects to recently cut trees.
+        if (!NEW_SUBS.isEmpty()) {
+            for (Iterator<ServerSubLevel> it = NEW_SUBS.iterator(); it.hasNext(); ) {
+                ServerSubLevel s = it.next();
+                if (s.getLevel() != level) continue;
+                it.remove();
+                Vector3dc pos = s.logicalPose().position();
+                Fell best = null;
+                double bestD = 18 * 18;
+                for (Fell f : PENDING) {
+                    if (f.level != level) continue;
+                    double d = f.center.distanceToSqr(pos.x(), pos.y(), pos.z());
+                    if (d < bestD) { bestD = d; best = f; }
+                }
+                if (best != null) {
+                    if (!best.tree && !tallAndThin(s)) continue; // only columns and posts tip; slabs just drop
+                    PENDING.remove(best);
+                    TRACKED.add(new Tracked(s, best.drops, best.dir, now, best.tree));
+                }
+            }
+        }
+        PENDING.removeIf(f -> now - f.tick > 300);
+
+        for (Iterator<Tracked> it = TRACKED.iterator(); it.hasNext(); ) {
+            Tracked t = it.next();
+            if (t.sub.getLevel() != level) continue;
+            if (t.sub.isRemoved()) { it.remove(); continue; }
+            long age = now - t.startTick;
+            // Tip it over: a few gentle pushes in the first second.
+            if (Config.FELLING_MODE.get() != Config.FellingMode.VANILLA && t.kicks < 3 && age >= 3 && age <= 80 && age % 3 == 0) {
+                if (kick(t)) t.kicks++;
+            }
+            if (!t.tree || !Config.TREE_BREAKUP.get()) {
+                if (age > 100) it.remove();
+                continue;
+            }
+            if (age % 10 == 0 && age > 40) {
+                double lin = t.sub.latestLinearVelocity.length();
+                double ang = t.sub.latestAngularVelocity.length();
+                boolean hooked = HookService.isHooked(t.sub);
+                t.stillTicks = (!hooked && lin < 0.3 && ang < 0.3) ? t.stillTicks + 10 : 0;
+                if (hooked) continue;
+                boolean settled = t.stillTicks >= Config.TREE_SETTLE_SECONDS.get() * 20;
+                if (settled || age > Config.TREE_MAX_SECONDS.get() * 20L) {
+                    breakUp(level, t);
+                    it.remove();
+                }
+            }
+        }
+    }
+
+    /** Rotate the top over in the direction the player faced. Pure rotation: pushing the base
+     *  sideways made trees topple back toward the player. Returns true if the push was applied. */
+    private static boolean kick(Tracked t) {
+        try {
+            RigidBodyHandle h = RigidBodyHandle.of(t.sub);
+            if (h == null || !h.isValid()) return false;
+            double s = Config.TREE_TIP_STRENGTH.get();
+            Vector3d up = new Vector3d(0, 1, 0);
+            Vector3d axis = up.cross(t.dir, new Vector3d()); // top swings along dir (away from the player)
+            h.addLinearAndAngularVelocity(new Vector3d(), axis.mul(0.18 * s));
+            return true;
+        } catch (Throwable e) {
+            TedPhysics.LOG.debug("Tree kick failed", e);
+            return false;
+        }
+    }
+
+    private static boolean tallAndThin(ServerSubLevel s) {
+        try {
+            var bb = s.boundingBox();
+            double h = bb.maxY() - bb.minY();
+            double w = Math.max(bb.maxX() - bb.minX(), bb.maxZ() - bb.minZ());
+            return h >= 2.5 && h >= 1.5 * w;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static void breakUp(ServerLevel level, Tracked t) {
+        Vector3dc p = t.sub.logicalPose().position();
+        double x = p.x(), y = p.y(), z = p.z();
+        try {
+            OWN_REMOVALS.add(t.sub);
+            SubLevelContainer.getContainer(level).removeSubLevel(t.sub, SubLevelRemovalReason.REMOVED);
+        } catch (Throwable e) {
+            TedPhysics.LOG.warn("Could not remove settled tree", e);
+            return;
+        }
+        for (ItemStack st : t.drops) {
+            ItemEntity e = new ItemEntity(level,
+                    x + (level.random.nextDouble() - 0.5) * 3, y + 0.5, z + (level.random.nextDouble() - 0.5) * 3, st.copy());
+            e.setDefaultPickUpDelay();
+            level.addFreshEntity(e);
+        }
+        level.sendParticles(ParticleTypes.POOF, x, y + 0.5, z, 30, 1.5, 1.0, 1.5, 0.02);
+        level.playSound(null, BlockPos.containing(x, y, z), SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.2f, 0.7f);
+    }
+
+    /** Nearby physics objects for the log hook. */
+    public static List<ServerSubLevel> nearby(ServerLevel level, Vec3 at, double radius) {
+        List<ServerSubLevel> out = new ArrayList<>();
+        try {
+            for (SubLevel s : SubLevelContainer.getContainer(level).getAllSubLevels()) {
+                if (!(s instanceof ServerSubLevel ss) || s.isRemoved()) continue;
+                Vector3dc p = s.logicalPose().position();
+                if (at.distanceToSqr(p.x(), p.y(), p.z()) <= radius * radius) out.add(ss);
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    @SuppressWarnings("unused")
+    private static final Map<Object, Object> UNUSED = null;
+}

@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/belt",
+  "display": {
+    "icon": {
+      "id": "create:brass_ingot"
+    },
+    "title": {
+      "text": "Brass Brain"
+    },
+    "description": {
+      "text": "Mix copper + zinc in a heated mixer (basin + mixer over a blaze burner) for brass. It unlocks smart machines like the mechanical arm."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:brass_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

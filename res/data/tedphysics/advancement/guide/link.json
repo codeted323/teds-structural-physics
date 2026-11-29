@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/comparator",
+  "display": {
+    "icon": {
+      "id": "create:redstone_link"
+    },
+    "title": {
+      "text": "Wireless"
+    },
+    "description": {
+      "text": "Create redstone links send signals wirelessly. Put two items in the slots to set a frequency; matching links talk to each other."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:redstone_link"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 20
+  }
+}

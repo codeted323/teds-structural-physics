@@ -1,0 +1,33 @@
+{
+  "parent": "tedphysics:guide/repeater",
+  "display": {
+    "icon": {
+      "id": "minecraft:observer"
+    },
+    "title": {
+      "text": "Watching You"
+    },
+    "description": {
+      "text": "Observers pulse when the block in front changes. Point one at a crop: when it's grown, fire a piston or Create deployer to harvest it."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:observer"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

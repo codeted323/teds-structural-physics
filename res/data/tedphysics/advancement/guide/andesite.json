@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/root",
+  "display": {
+    "icon": {
+      "id": "create:andesite_alloy"
+    },
+    "title": {
+      "text": "Andesite Age"
+    },
+    "description": {
+      "text": "Make andesite alloy: andesite + iron nugget (or zinc nugget). Hold W while hovering any Create item to watch a Ponder demo of how it works."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:andesite_alloy"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

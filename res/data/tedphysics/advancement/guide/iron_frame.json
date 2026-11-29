@@ -1,0 +1,33 @@
+{
+  "parent": "tedphysics:guide/stonework",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_block"
+    },
+    "title": {
+      "text": "Iron Bones"
+    },
+    "description": {
+      "text": "Get an iron block. Metal reaches about 14, the strongest vanilla material. Save it for long beams and bridges."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_block"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 25
+  }
+}

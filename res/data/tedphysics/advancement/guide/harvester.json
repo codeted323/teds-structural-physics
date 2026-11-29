@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/water_wheel",
+  "display": {
+    "icon": {
+      "id": "create:mechanical_harvester"
+    },
+    "title": {
+      "text": "Robot Farmhand"
+    },
+    "description": {
+      "text": "Put mechanical harvesters on a moving contraption (mechanical bearing or piston) that sweeps over crops. They harvest grown crops and leave the plant to regrow. A chest on the contraption collects the crops."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:mechanical_harvester"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 30
+  }
+}

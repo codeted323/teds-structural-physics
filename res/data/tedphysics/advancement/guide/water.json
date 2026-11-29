@@ -1,0 +1,33 @@
+{
+  "parent": "tedphysics:guide/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "text": "Every Drop Counts"
+    },
+    "description": {
+      "text": "Fill a bucket. Water is finite: it flows downhill and runs out. Two buckets no longer make an endless pool. Oceans, rivers and swamps slowly refill, so build near them."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:water_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

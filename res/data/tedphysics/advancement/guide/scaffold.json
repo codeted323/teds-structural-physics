@@ -1,0 +1,33 @@
+{
+  "parent": "tedphysics:guide/first_beam",
+  "display": {
+    "icon": {
+      "id": "minecraft:scaffolding"
+    },
+    "title": {
+      "text": "Temporary Works"
+    },
+    "description": {
+      "text": "Get scaffolding (bamboo + string). Use it to reach high spots while you build. Take it down after: it can't hold your build up."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:scaffolding"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

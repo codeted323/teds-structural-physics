@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/water_wheel",
+  "display": {
+    "icon": {
+      "id": "create:windmill_bearing"
+    },
+    "title": {
+      "text": "Wind Power"
+    },
+    "description": {
+      "text": "Make a windmill: place sails on the front of a windmill bearing, then right-click the bearing. More sails, more power, no water needed. Mount it on something solid."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:windmill_bearing"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

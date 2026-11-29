@@ -1,0 +1,33 @@
+{
+  "parent": "tedphysics:guide/wheat",
+  "display": {
+    "icon": {
+      "id": "minecraft:carrot"
+    },
+    "title": {
+      "text": "Crop Rotation"
+    },
+    "description": {
+      "text": "Grow carrots or potatoes (village farms or zombie drops). Variety matters once seasons are on."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:carrot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

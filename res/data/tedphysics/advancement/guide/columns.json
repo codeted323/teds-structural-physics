@@ -1,0 +1,38 @@
+{
+  "parent": "tedphysics:guide/first_beam",
+  "display": {
+    "icon": {
+      "id": "minecraft:stripped_oak_log"
+    },
+    "title": {
+      "text": "Pillars of Society"
+    },
+    "description": {
+      "text": "Place logs as columns. Blocks stacked straight up carry load down for free, so a column every few blocks lets a floor or bridge go as far as you like. Logs reach a little farther than planks."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "#minecraft:logs"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

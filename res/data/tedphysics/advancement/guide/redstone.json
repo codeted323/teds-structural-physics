@@ -1,0 +1,33 @@
+{
+  "parent": "tedphysics:guide/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone"
+    },
+    "title": {
+      "text": "Signal Fire"
+    },
+    "description": {
+      "text": "Mine redstone (deep, near diamond level). Dust carries a signal 15 blocks; levers, buttons and pressure plates make one."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:redstone"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

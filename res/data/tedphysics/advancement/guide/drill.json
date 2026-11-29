@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "tedphysics:guide/water_wheel",
+  "display": {
+    "icon": {
+      "id": "create:mechanical_drill"
+    },
+    "title": {
+      "text": "Strip Mine"
+    },
+    "description": {
+      "text": "Mechanical drills on a piston or gantry mine automatically. Careful: drilling under your own builds can take away their support."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:mechanical_drill"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

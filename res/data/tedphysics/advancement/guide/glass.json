@@ -1,0 +1,38 @@
+{
+  "parent": "tedphysics:guide/first_beam",
+  "display": {
+    "icon": {
+      "id": "minecraft:glass"
+    },
+    "title": {
+      "text": "Glass House"
+    },
+    "description": {
+      "text": "Place glass. Glass, leaves, dirt and sand only reach 1, so frame windows in wood or stone."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "#c:glass_blocks"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}
