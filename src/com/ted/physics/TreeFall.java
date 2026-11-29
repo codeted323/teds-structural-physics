@@ -46,6 +46,7 @@ final class TreeFall {
     int hold = -1;      // ticks left holding the landed trunk still (engine catches up), then
     int settle = -1;    // ticks left of gentle speed limits after release
     Vector3d restPos; Quaterniond restQ;
+    BlockState leaf;    // the canopy's leaf block, for the leaves drifting off as it falls (visual only)
 
     private TreeFall(ServerSubLevel sub, Vector3d hinge, Vector3d axis, Quaterniond q0, Vector3d anchor, double height, BlockPos stump) {
         this.sub = sub; this.hinge = hinge; this.axis = axis; this.q0 = q0; this.anchor = anchor; this.height = height; this.stump = stump;
@@ -159,6 +160,7 @@ final class TreeFall {
         }
 
         theta = next;
+        if (leaf != null && ticks % 2 == 0) shedLeaves(level, q, pos, 3);
         try {
             RigidBodyHandle rb = RigidBodyHandle.of(sub);
             if (rb == null || !rb.isValid()) { done = true; return false; }
@@ -175,6 +177,18 @@ final class TreeFall {
             return false;
         }
         return true;
+    }
+
+    /** Leaves drifting down off the upper trunk as it falls. Particles only: no blocks, no collisions. */
+    private void shedLeaves(ServerLevel level, Quaterniond q, Vector3d pos, int spots) {
+        Vector3dc rp = sub.logicalPose().rotationPoint();
+        var particle = new BlockParticleOption(ParticleTypes.FALLING_DUST, leaf);
+        for (int i = 0; i < spots; i++) {
+            Vector3d l = logs.get(level.random.nextInt(logs.size()));
+            if (l.distance(anchor) < height * 0.45) continue; // only from the crown half
+            Vector3d c = toWorld(q, pos, rp, l);
+            level.sendParticles(particle, c.x, c.y, c.z, 4, 1.6, 0.8, 1.6, 0.0);
+        }
     }
 
     /** Hit the ground (or something solid). */
@@ -194,6 +208,7 @@ final class TreeFall {
             restQ = new Quaterniond(pose.orientation());
             hold = 6;
         }
+        if (leaf != null) shedLeaves(level, new Quaterniond(pose.orientation()), new Vector3d(pose.position()), 12);
         if (hit && !logs.isEmpty()) {
             Vector3d mid = pose.transformPosition(new Vector3d(logs.get(logs.size() / 2)), new Vector3d());
             BlockState logState = level.getBlockState(BlockPos.containing(logs.get(0).x, logs.get(0).y, logs.get(0).z));

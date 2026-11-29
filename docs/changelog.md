@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2
+- Leaves drift down off a falling tree's crown, with a burst when it lands (particles only).
+
 ## 0.4.1
 - The canopy shatters at the final chop; only the trunk falls. (Leaves on a falling body were launching trees like
   cannons, and made big trees too large to fall.)

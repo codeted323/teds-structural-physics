@@ -35,7 +35,7 @@ import java.util.WeakHashMap;
 public final class TreeService {
     private TreeService() {}
 
-    record Fell(ServerLevel level, Vec3 center, Vector3d dir, long tick, List<ItemStack> drops, boolean tree, BlockPos cut, LongOpenHashSet logs) {}
+    record Fell(ServerLevel level, Vec3 center, Vector3d dir, long tick, List<ItemStack> drops, boolean tree, BlockPos cut, LongOpenHashSet logs, BlockState leaf) {}
     private static final Set<Fell> SELF_ASSEMBLED = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     static final class Tracked {
@@ -118,8 +118,8 @@ public final class TreeService {
             if (dir.lengthSquared() < 1e-6) dir.set(1, 0, 0);
         }
         dir.normalize();
-        if (Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) shatterCanopy(level, logs, leaves);
-        PENDING.add(new Fell(level, new Vec3(cx + 0.5, cy + 0.5, cz + 0.5), dir, level.getGameTime(), drops, true, pos.immutable(), logs));
+        BlockState leaf = Config.FELLING_MODE.get() != Config.FellingMode.VANILLA ? shatterCanopy(level, logs, leaves) : null;
+        PENDING.add(new Fell(level, new Vec3(cx + 0.5, cy + 0.5, cz + 0.5), dir, level.getGameTime(), drops, true, pos.immutable(), logs, leaf));
     }
 
     /**
@@ -127,9 +127,10 @@ public final class TreeService {
      * so only the trunk falls. Leaves on a moving physics body are what got trees launched like cannons, and they
      * made big trees too large to fall at all. Their drops are already counted in the tree's drops.
      */
-    private static void shatterCanopy(ServerLevel level, LongOpenHashSet logs, LongOpenHashSet leaves) {
+    private static BlockState shatterCanopy(ServerLevel level, LongOpenHashSet logs, LongOpenHashSet leaves) {
         long[] logArr = logs.toLongArray();
         int n = 0;
+        BlockState sample = null;
         for (long l : leaves) {
             int lx = BlockPos.getX(l), ly = BlockPos.getY(l), lz = BlockPos.getZ(l);
             boolean near = false;
@@ -140,9 +141,11 @@ public final class TreeService {
             BlockPos p = BlockPos.of(l);
             BlockState s = level.getBlockState(p);
             if (!s.is(BlockTags.LEAVES)) continue;
+            if (sample == null) sample = s;
             level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
             if (n++ % 3 == 0) level.levelEvent(2001, p, Block.getId(s));
         }
+        return sample;
     }
 
     /** If nothing turned the cut trunk into a physics object (too big, or the other mod skipped it), do it here. */
@@ -177,7 +180,7 @@ public final class TreeService {
         if (dir.lengthSquared() < 1e-6) dir.set(1, 0, 0);
         dir.normalize();
         PENDING.add(new Fell(level, new Vec3(pos.getX() + 0.5, pos.getY() + 2.5, pos.getZ() + 0.5), dir,
-                level.getGameTime(), new ArrayList<>(), false, null, null));
+                level.getGameTime(), new ArrayList<>(), false, null, null, null));
     }
 
     private static boolean isLog(ServerLevel level, PlacedBlocks placed, BlockPos p) {
@@ -258,6 +261,7 @@ public final class TreeService {
                     Tracked tr = new Tracked(s, best.drops, best.dir, now, best.tree);
                     if (best.tree && best.cut != null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
                         tr.fall = TreeFall.create(level, s, best.cut, best.dir);
+                        if (tr.fall != null) tr.fall.leaf = best.leaf;
                     }
                     TRACKED.add(tr);
                 }
