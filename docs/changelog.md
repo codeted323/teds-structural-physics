@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.2
+- Rope pays out 10 at a time (or what you carry) straight down to the bottom with each right-click, and can be tied to
+  the side of a block, so you can drop it over a cliff edge or down a cenote.
+- Look at a rope or pulley: it shows how long the rope is and how far it is to the bottom.
+- Right-click a pulley with a basket to hook it on; hanging rope winds up and comes back to you.
+- Cranks on a carriage always ride along.
+- Everything is in its own "Ted's Structural Physics" creative tab.
+- Shorter Field Guide entries (long ones ran off the screen in narrow windows); removed the Seasons entry (that mod
+  isn't in the pack).
+- New rope icon, pulley model with a proper wheel.
+
 ## 0.7.1
 - The crank wheel goes on the side of the basket and rides along, so you can raise, lower and stop the lift from
   inside it, top or bottom. (A crank beside the pulley still works too.)

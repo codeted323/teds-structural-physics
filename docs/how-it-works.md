@@ -66,13 +66,18 @@ Sand and gravel already fall in vanilla the moment you dig under them, so they'r
 ## Rope
 
 Breaking short grass, tall grass or ferns by hand drops Plant Fiber about a third of the time. Recipes: 3 fiber in a
-column = 2 rope, 3 string in a column = 3 rope, 4 fiber = 1 string. Rope hangs from the underside of a block (or from
-rope or a pulley) and falls if that goes. Climb it like a vine. Right-click hanging rope with rope to add to the bottom.
+column = 2 rope, 3 string in a column = 3 rope, 4 fiber = 1 string. Rope hangs from the underside of a block, from
+rope or a pulley, or tied to the side of a block (a cliff edge), and falls if that goes. Climb it like a vine.
+
+Each right-click pays out up to 10 rope downward (fewer if that's all you carry) and stops at the bottom. Click the
+hanging rope again for 10 more, until it reaches the ground. Look at a rope or pulley to see how long it is and how far
+it is to the bottom.
 
 ## Lifts
 
-Parts: a **Pulley** hung under a beam, rope straight down from the pulley, a **Basket** on the rope end, and a
-**Crank Wheel** on the side of the basket, so it rides with you. Build a floor, walls, chests, whatever, onto the
+Parts: a **Pulley** hung under a beam, a **Basket** hooked onto it (right-click the pulley with the basket: any rope
+hanging there winds up and comes back to you, and the basket hangs right under the pulley), and a **Crank Wheel** on
+the side of the basket, so it rides with you. The pulley pays out its own rope as you go down. Build a floor, walls, chests, whatever, onto the
 basket: everything you built that touches it rides along. Right-click the crank to raise, sneak + right-click (empty
 hand) to lower, right-click again to stop. (A crank beside the pulley at the top also works, for a lift you send
 down empty.)
