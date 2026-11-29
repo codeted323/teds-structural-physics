@@ -46,6 +46,12 @@ public final class HookService {
 
     private HookService() {}
 
+    /** Is this player the one dragging this object? */
+    public static boolean isHookedBy(ServerSubLevel sub, java.util.UUID player) {
+        Hook h = HOOKS.get(player);
+        return h != null && h.sub == sub;
+    }
+
     public static boolean isHooked(ServerSubLevel sub) {
         for (Hook h : HOOKS.values()) if (h.sub == sub) return true;
         return false;

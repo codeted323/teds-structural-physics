@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.9
+- The object you're dragging with the Log Hook can no longer hurt you (it swings around behind you).
+- A single physics impact does at most 7 hearts of damage.
+
 ## 0.3.8
 - Log Hook aims at whatever block of a loose object your crosshair is on (within 6 blocks), so long trunks and leaning logs can be hooked from either end.
 - A dragged log breaks neighboring trees' leaves it pushes into, including when it's hung up and not moving.

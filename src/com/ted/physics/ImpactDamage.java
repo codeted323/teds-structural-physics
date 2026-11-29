@@ -52,6 +52,8 @@ public final class ImpactDamage {
             Vector3dc com = pose.position();
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
                 if (e.isSpectator() || !e.isAlive()) continue;
+                // The log you're dragging can't hurt you (it swings around behind you all the time).
+                if (e instanceof net.minecraft.world.entity.player.Player pl && HookService.isHookedBy(sub, pl.getUUID())) continue;
                 if (now - LAST_HIT.getOrDefault(e.getId(), -100L) < 10) continue;
                 Vec3 hit = contactPoint(level, pose, e);
                 if (hit == null) continue;
@@ -62,7 +64,7 @@ public final class ImpactDamage {
                 pv.sub(em.x, em.y, em.z);
                 double speed = pv.length();
                 if (speed < minSpeed) continue;
-                float dmg = (float) Math.min(40, (speed - minSpeed) * Config.IMPACT_DAMAGE_MULT.get() + 1);
+                float dmg = (float) Math.min(14, (speed - minSpeed) * Config.IMPACT_DAMAGE_MULT.get() + 1);
                 if (e.hurt(level.damageSources().fallingBlock(null), dmg)) {
                     LAST_HIT.put(e.getId(), now);
                     Vector3d push = new Vector3d(pv).normalize().mul(Math.min(0.6, speed * 0.05));

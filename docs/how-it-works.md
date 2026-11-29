@@ -102,7 +102,8 @@ I I
 
 Moving physics objects (falling trees, collapsing builds, things you're dragging) hurt players and mobs
 they hit. Damage depends on how fast the object is moving at the point of contact. Below 4 blocks per
-second nothing gets hurt, and above that it's 1 heart per block-per-second. A newly created object
+second nothing gets hurt, and above that it's 1 heart per block-per-second, up to 7 hearts per hit.
+The object you're dragging with the Log Hook can't hurt you. A newly created object
 can't hurt anyone during its first second, so a tree can't hit you the instant it breaks free.
 
 ## Safety limits
