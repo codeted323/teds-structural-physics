@@ -92,6 +92,7 @@ public class ServerEvents {
         TreeService.tick(level);
         HookService.tick(level);
         Runaway.tick(level);
+        TestTools.tick(level);
         ImpactDamage.tick(level);
     }
 
@@ -106,6 +107,11 @@ public class ServerEvents {
         } else if (action == net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.ABORT) {
             Notches.abortMining(sp, e.getPos());
         }
+    }
+
+    @SubscribeEvent
+    public void onCommands(net.neoforged.neoforge.event.RegisterCommandsEvent e) {
+        TestTools.register(e.getDispatcher(), e.getBuildContext());
     }
 
     @SubscribeEvent

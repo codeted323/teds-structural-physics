@@ -163,6 +163,7 @@ public final class TreeService {
             maxX = Math.max(maxX, p.getX()); maxY = Math.max(maxY, p.getY()); maxZ = Math.max(maxZ, p.getZ());
         }
         if (still.size() < Math.max(2, f.logs.size() / 2)) return; // already taken by the other mod
+        if (TestTools.active()) TestTools.log("tree self-assembly: " + still.size() + " logs");
         try {
             dev.ryanhcode.sable.api.SubLevelAssemblyHelper.assembleBlocks(level, still.get(0), still,
                     new dev.ryanhcode.sable.companion.math.BoundingBox3i(minX, minY, minZ, maxX, maxY, maxZ));
@@ -261,6 +262,7 @@ public final class TreeService {
                     Tracked tr = new Tracked(s, best.drops, best.dir, now, best.tree);
                     if (best.tree && best.cut != null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
                         tr.fall = TreeFall.create(level, s, best.cut, best.dir);
+                        if (TestTools.active()) TestTools.log("treefall start " + (tr.fall != null ? "controlled" : "NOT controlled (setup failed)"));
                         if (tr.fall != null) tr.fall.leaf = best.leaf;
                     }
                     TRACKED.add(tr);

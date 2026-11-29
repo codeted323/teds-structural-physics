@@ -90,6 +90,15 @@ public final class Notches extends SavedData {
         sync(level, pos, c);
     }
 
+    /** Tests: put a cut of the given size on one side of a log. */
+    public static void testCut(ServerLevel level, BlockPos pos, Direction face, float amount) {
+        Notches n = get(level);
+        float[] c = n.cuts.computeIfAbsent(pos.asLong(), k -> new float[4]);
+        c[face.get2DDataValue()] = amount;
+        n.setDirty();
+        sync(level, pos, c);
+    }
+
     /** Speed multiplier so the remaining cut takes the remaining time. */
     public static float speedFactor(float total) {
         return total <= 0 ? 1f : 1f / Math.max(0.03f, 1f - total);

@@ -193,6 +193,8 @@ final class TreeFall {
 
     /** Hit the ground (or something solid). */
     private void land(ServerLevel level, boolean hit) {
+        if (TestTools.active()) TestTools.log(String.format("treefall landed theta=%.2f ticks=%d hit=%b omega=%.2f height=%.1f logs=%d",
+                theta, ticks, hit, omega, height, logs.size()));
         Pose3dc pose = sub.logicalPose();
         RigidBodyHandle rb = null;
         try { rb = RigidBodyHandle.of(sub); } catch (Throwable ignored) {}
