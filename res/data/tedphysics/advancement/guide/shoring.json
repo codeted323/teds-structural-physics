@@ -8,7 +8,7 @@
       "text": "Mind the Ceiling"
     },
     "description": {
-      "text": "Dirt you dig out from under needs props. Keep open dirt ceilings short and narrow (about 6 blocks of 1-wide tunnel, 2 wide at most), and put wood or stone in the ceiling, or a post in the wall, every few blocks. A ceiling that dusts and creaks (red in Stress View, H) caves in after a few seconds unless you prop it. Stone ceilings are fine."
+      "text": "Dug-out dirt ceilings need wood or stone props every few blocks. Red in Stress View (H) means a cave-in is coming."
     },
     "frame": "task",
     "show_toast": true,

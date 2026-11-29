@@ -234,7 +234,7 @@ public final class LiftService {
                 if (n.getY() >= pulleyY || outside.contains(k)) continue;
                 BlockState s = level.getBlockState(n);
                 if (s.isAir() || Content.isLiftPart(s.getBlock())) continue;
-                if (!(placed.isPlaced(k) || Content.isBasket(s))) continue;
+                if (!(placed.isPlaced(k) || Content.isBasket(s) || Content.isCrank(s))) continue;
                 if (StressEngine.inSubLevelPlot(level, n)) continue;
                 out.add(n);
                 if (out.size() > cap) return null;

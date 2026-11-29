@@ -39,13 +39,29 @@ public class RopeBlock extends Block {
         return Block.canSupportCenter(level, above, Direction.DOWN);
     }
 
+    /** Tied to the side of a solid block (e.g. over a cliff edge). */
+    public static boolean tiedToSide(LevelReader level, BlockPos pos) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos n = pos.relative(d);
+            if (level.getBlockState(n).isFaceSturdy(level, n, d.getOpposite())) return true;
+        }
+        return false;
+    }
+
     @Override
-    protected boolean canSurvive(BlockState s, LevelReader level, BlockPos pos) { return canHangFrom(level, pos.above()); }
+    protected boolean canSurvive(BlockState s, LevelReader level, BlockPos pos) {
+        return canHangFrom(level, pos.above()) || tiedToSide(level, pos);
+    }
 
     @Override
     protected BlockState updateShape(BlockState s, Direction dir, BlockState n, LevelAccessor level, BlockPos pos, BlockPos npos) {
-        if (dir == Direction.UP && !canSurvive(s, level, pos)) level.scheduleTick(pos, this, 1);
+        if (dir != Direction.DOWN && !canSurvive(s, level, pos)) level.scheduleTick(pos, this, 1);
         return s;
+    }
+
+    @Override
+    protected void neighborChanged(BlockState s, net.minecraft.world.level.Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
+        if (!canSurvive(s, level, pos)) level.scheduleTick(pos, this, 1);
     }
 
     @Override

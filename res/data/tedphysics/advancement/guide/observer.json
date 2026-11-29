@@ -8,7 +8,7 @@
       "text": "Watching You"
     },
     "description": {
-      "text": "Observers pulse when the block in front changes. Point one at a crop: when it's grown, fire a piston or Create deployer to harvest it."
+      "text": "Observers pulse when the block in front changes. Point one at a crop to trigger a harvest when it grows."
     },
     "frame": "task",
     "show_toast": true,

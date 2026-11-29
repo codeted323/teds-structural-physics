@@ -29,6 +29,7 @@ public class TedPhysics {
     public TedPhysics(IEventBus modBus, ModContainer container) {
         ITEMS.register(modBus);
         com.ted.physics.content.Content.register(modBus);
+        TABS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
         modBus.addListener(TedPhysics::registerPayloads);
@@ -50,18 +51,24 @@ public class TedPhysics {
     }
 
     private static void creativeTabs(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey().location().equals(net.minecraft.resources.ResourceLocation.withDefaultNamespace("tools_and_utilities"))) {
-            event.accept(LOG_HOOK.get());
-            var C = com.ted.physics.content.Content.class;
-            event.accept(com.ted.physics.content.Content.ROPE_ITEM.get());
-            for (var i : com.ted.physics.content.Content.LIFT_ITEMS) event.accept(i.get());
-            event.accept(com.ted.physics.content.Content.WOODEN_RAIL_ITEM.get());
-            event.accept(com.ted.physics.content.Content.STONE_RAIL_ITEM.get());
-            event.accept(com.ted.physics.content.Content.WOODEN_CART_ITEM.get());
-            event.accept(com.ted.physics.content.Content.STONE_CART_ITEM.get());
-        }
-        if (event.getTabKey().location().equals(net.minecraft.resources.ResourceLocation.withDefaultNamespace("ingredients"))) {
-            event.accept(com.ted.physics.content.Content.PLANT_FIBER.get());
-        }
+        // Everything lives in its own "Ted's Structural Physics" tab (see TAB).
     }
+
+    public static final DeferredRegister<net.minecraft.world.item.CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.CreativeModeTab, net.minecraft.world.item.CreativeModeTab> TAB =
+            TABS.register("main", () -> net.minecraft.world.item.CreativeModeTab.builder()
+                    .title(net.minecraft.network.chat.Component.translatable("itemGroup.tedphysics"))
+                    .icon(() -> new net.minecraft.world.item.ItemStack(LOG_HOOK.get()))
+                    .displayItems((params, out) -> {
+                        out.accept(LOG_HOOK.get());
+                        out.accept(com.ted.physics.content.Content.PLANT_FIBER.get());
+                        out.accept(com.ted.physics.content.Content.ROPE_ITEM.get());
+                        for (var i : com.ted.physics.content.Content.LIFT_ITEMS) out.accept(i.get());
+                        out.accept(com.ted.physics.content.Content.WOODEN_RAIL_ITEM.get());
+                        out.accept(com.ted.physics.content.Content.STONE_RAIL_ITEM.get());
+                        out.accept(com.ted.physics.content.Content.WOODEN_CART_ITEM.get());
+                        out.accept(com.ted.physics.content.Content.STONE_CART_ITEM.get());
+                    }).build());
+
 }

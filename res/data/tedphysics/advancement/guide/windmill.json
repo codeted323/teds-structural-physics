@@ -14,7 +14,7 @@
       "text": "Wind Power"
     },
     "description": {
-      "text": "Make a windmill: place sails on the front of a windmill bearing, then right-click the bearing. More sails, more power, no water needed. Mount it on something solid."
+      "text": "Put sails on a windmill bearing's front, then right-click the bearing. More sails, more power. Mount it on something solid."
     },
     "frame": "task",
     "show_toast": true,

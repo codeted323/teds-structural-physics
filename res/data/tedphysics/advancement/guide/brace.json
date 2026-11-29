@@ -8,7 +8,7 @@
       "text": "Knee Brace"
     },
     "description": {
-      "text": "Place stairs under a beam, tucked against a column: stairs work as angled braces. Each brace carries the beam one block farther at no extra strain. Stack them diagonally into a strut to reach even farther."
+      "text": "Stairs under a beam, against a column, work as braces: each carries the beam one block farther. Stack them into a strut."
     },
     "frame": "task",
     "show_toast": true,

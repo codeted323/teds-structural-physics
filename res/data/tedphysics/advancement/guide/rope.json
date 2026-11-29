@@ -8,7 +8,7 @@
       "text": "Learning the Ropes"
     },
     "description": {
-      "text": "Break grass and ferns by hand for Plant Fiber. Three fiber in a column make 2 rope (three string make 3). Rope hangs from the underside of a block; climb it like a vine. Right-click hanging rope with more rope to lengthen it."
+      "text": "Grass and ferns drop Plant Fiber; 3 in a column make 2 rope. Hang rope from a block or a cliff edge and climb it."
     },
     "frame": "task",
     "show_toast": true,

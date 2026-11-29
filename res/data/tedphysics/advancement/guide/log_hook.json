@@ -8,7 +8,7 @@
       "text": "Get Hooked"
     },
     "description": {
-      "text": "Craft a Log Hook: 2 iron ingots on top, 2 sticks down the right side. Hold right-click on a fallen trunk to hook it and drag it along the ground. Sneak + right-click any block to read its stress."
+      "text": "2 iron on top, 2 sticks down the right. Hold right-click on a fallen trunk to drag it. Sneak + right-click a block for stress."
     },
     "frame": "task",
     "show_toast": true,

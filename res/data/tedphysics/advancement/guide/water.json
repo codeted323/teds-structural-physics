@@ -8,7 +8,7 @@
       "text": "Every Drop Counts"
     },
     "description": {
-      "text": "Fill a bucket. Water is finite: it flows downhill and runs out. Two buckets no longer make an endless pool. Oceans, rivers and swamps slowly refill, so build near them."
+      "text": "Water is finite: it flows downhill and runs out. Oceans, rivers and swamps slowly refill, so build near them."
     },
     "frame": "task",
     "show_toast": true,

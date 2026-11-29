@@ -14,7 +14,7 @@
       "text": "Spin Me Round"
     },
     "description": {
-      "text": "Build a water wheel next to water: any water touching it makes it spin. Connect shafts to carry the rotation. Goggles show stress capacity."
+      "text": "Water touching a water wheel spins it. Shafts carry the rotation; goggles show stress capacity."
     },
     "frame": "task",
     "show_toast": true,

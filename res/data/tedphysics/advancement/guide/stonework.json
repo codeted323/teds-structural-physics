@@ -8,7 +8,7 @@
       "text": "Load-Bearing"
     },
     "description": {
-      "text": "Place stone bricks. Stone reaches about 7, deepslate and concrete about 8. Hanging blocks straight down costs double, so hang lanterns, not walls."
+      "text": "Place stone bricks. Stone reaches about 7 blocks, concrete 8. Hanging blocks straight down costs double."
     },
     "frame": "task",
     "show_toast": true,

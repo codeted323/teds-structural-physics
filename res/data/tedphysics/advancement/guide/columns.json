@@ -8,7 +8,7 @@
       "text": "Pillars of Society"
     },
     "description": {
-      "text": "Place logs as columns. Blocks stacked straight up carry load down for free, so a column every few blocks lets a floor or bridge go as far as you like. Logs reach a little farther than planks."
+      "text": "Blocks stacked straight up carry load for free. A log column every few blocks lets a floor or bridge go as far as you like."
     },
     "frame": "task",
     "show_toast": true,

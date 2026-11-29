@@ -8,7 +8,7 @@
       "text": "Timber!"
     },
     "description": {
-      "text": "Chop the bottom log of a tree. It falls toward the side you cut most: stop partway to leave a notch, then finish from the other side and it falls toward the notch. Cut from one side only and it comes down on you. Cracks, creaks and dust mean it's nearly through."
+      "text": "A tree falls toward the side cut most. Notch one side, finish from the other. Cut one side only and it falls on you."
     },
     "frame": "task",
     "show_toast": true,

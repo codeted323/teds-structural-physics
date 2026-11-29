@@ -14,7 +14,7 @@
       "text": "Andesite Age"
     },
     "description": {
-      "text": "Make andesite alloy: andesite + iron nugget (or zinc nugget). Hold W while hovering any Create item to watch a Ponder demo of how it works."
+      "text": "Andesite + an iron or zinc nugget makes andesite alloy. Hold W over any Create item for a Ponder demo."
     },
     "frame": "task",
     "show_toast": true,

@@ -14,7 +14,7 @@
       "text": "Robot Farmhand"
     },
     "description": {
-      "text": "Put mechanical harvesters on a moving contraption (mechanical bearing or piston) that sweeps over crops. They harvest grown crops and leave the plant to regrow. A chest on the contraption collects the crops."
+      "text": "Put harvesters on a moving contraption that sweeps over crops. They pick grown crops and replant; a chest on it collects."
     },
     "frame": "goal",
     "show_toast": true,

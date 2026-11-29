@@ -14,7 +14,7 @@
       "text": "Plumbing"
     },
     "description": {
-      "text": "Pumps and pipes move water. In this world they never run dry: a pipe from any water source works forever. The easy way to water big farms."
+      "text": "Pumps and pipes move water and never run dry: a pipe from any water source works forever. Easy farm watering."
     },
     "frame": "task",
     "show_toast": true,

@@ -1,0 +1,29 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -45 150 -45 45 150 45 minecraft:stone
+setblock 0 180 0 minecraft:stone
+tedphysics m click 0 180 0 down rope 64
+tedphysics m click 0 179 0 north rope 64
+tedphysics m click 0 175 0 north rope 64
+tedphysics m click 0 160 0 north rope 64
+tedphysics m column R1_29_rope_to_ground 0 180 0 31
+setblock 10 170 0 minecraft:stone
+tedphysics m click 10 170 0 east rope 64
+tedphysics m column R2_tied_to_side_10 11 171 0 13
+setblock 10 170 0 minecraft:air
+sleep 2
+setblock -10 180 0 minecraft:stone
+tedphysics m click -10 180 0 down rope 4
+tedphysics m column R3_only_4 -10 180 0 7
+setblock 20 181 0 minecraft:stone
+setblock 20 180 0 tedphysics:wooden_pulley
+tedphysics m click 20 180 0 north rope 5
+tedphysics m column B1_pulley_with_5_rope 20 180 0 8
+tedphysics m click 20 177 0 north basket 1
+tedphysics m column B1_basket_hooked_rope_back 20 180 0 8
+setblock 20 179 1 tedphysics:wooden_crank[facing=south]
+tedphysics m crank 20 179 1 down
+sleep 22
+tedphysics m liftcheck B1_lowered 20 180 0
+tedphysics m column R2_gone_after_edge_removed 11 171 0 13
+sleep 1

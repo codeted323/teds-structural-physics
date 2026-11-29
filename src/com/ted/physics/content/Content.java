@@ -65,7 +65,7 @@ public final class Content {
             PULLEYS.add(p); CRANKS.add(c); BASKETS.add(b);
             LIFT_ITEMS.add(ITEMS.registerSimpleBlockItem(p));
             LIFT_ITEMS.add(ITEMS.registerSimpleBlockItem(c));
-            LIFT_ITEMS.add(ITEMS.registerSimpleBlockItem(b));
+            LIFT_ITEMS.add(ITEMS.register(t.prefix + "_basket", () -> new BasketItem(b.get(), new Item.Properties())));
         }
     }
 

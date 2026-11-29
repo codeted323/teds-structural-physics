@@ -71,6 +71,12 @@ final class ModuleTests {
                         .then(Commands.argument("rail", StringArgumentType.word())
                                 .executes(c -> cart(c.getSource(), StringArgumentType.getString(c, "label"), BlockPosArgument.getLoadedBlockPos(c, "pos"),
                                         StringArgumentType.getString(c, "cart"), StringArgumentType.getString(c, "rail"))))))));
+        // click <pos> <face> <item: rope|basket> <count> : a stand-in player right-clicks that face holding the item
+        root.then(Commands.literal("click").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .then(Commands.argument("face", StringArgumentType.word()).then(Commands.argument("item", StringArgumentType.word())
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                                .executes(c -> click(c.getSource(), BlockPosArgument.getBlockPos(c, "pos"), StringArgumentType.getString(c, "face"),
+                                        StringArgumentType.getString(c, "item"), IntegerArgumentType.getInteger(c, "count"))))))));
         root.then(Commands.literal("recipes").executes(c -> {
             var rm = c.getSource().getServer().getRecipeManager();
             StringBuilder sb = new StringBuilder();
@@ -150,6 +156,25 @@ final class ModuleTests {
         log("liftcheck " + label + " rope " + rope + " (spooled " + spooled + ") basket " + (basket ? "at " + p.toShortString() : "MISSING")
                 + " crank " + crankAt + " floor " + floor + " chest " + chest + " rider " + rider + (moving ? " STILL MOVING" : "")
                 + " placedBasket " + PlacedBlocks.get(level).isPlaced(p) + " stress " + StressEngine.stressAt(level, p));
+        return 1;
+    }
+
+    private static int click(CommandSourceStack src, BlockPos pos, String face, String item, int count) {
+        ServerLevel level = src.getLevel();
+        FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+        fp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        fp.getInventory().clearContent();
+        var it = item.equals("basket") ? Content.LIFT_ITEMS.get(2).get() : Content.ROPE_ITEM.get();
+        fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(it, count));
+        Direction d = Direction.byName(face);
+        fp.moveTo(pos.getX() + 0.5 + d.getStepX() * 2, pos.getY() + d.getStepY() * 2, pos.getZ() + 0.5 + d.getStepZ() * 2, 0, 0);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).relative(d, 0.5), d, pos, false);
+        var res = fp.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(fp, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+        int left = fp.getMainHandItem().getCount();
+        int ropeInv = 0;
+        for (int i = 0; i < fp.getInventory().getContainerSize(); i++)
+            if (fp.getInventory().getItem(i).is(Content.ROPE_ITEM.get())) ropeInv += fp.getInventory().getItem(i).getCount();
+        log("click " + pos.toShortString() + " " + face + " " + item + " x" + count + " -> " + res + ", in hand " + left + ", rope in inventory " + ropeInv);
         return 1;
     }
 
