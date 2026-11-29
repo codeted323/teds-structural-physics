@@ -19,6 +19,7 @@ public final class Config {
     public static final ModConfigSpec.EnumValue<FellingMode> FELLING_MODE;
     public static final ModConfigSpec.DoubleValue TREE_TIP_STRENGTH;
     public static final ModConfigSpec.BooleanValue TREE_BREAKUP;
+    public static final ModConfigSpec.IntValue MAX_LOOSE_TRUNKS;
     public static final ModConfigSpec.IntValue TREE_SETTLE_SECONDS;
     public static final ModConfigSpec.IntValue TREE_MAX_SECONDS;
 
@@ -63,6 +64,9 @@ public final class Config {
         TREE_BREAKUP = b.comment("After a felled tree stops moving, it breaks into item drops. Off: the trunk stays as a",
                         "log you can drag around (the canopy's saplings and sticks drop when it shatters).")
                 .define("breakIntoItems", false);
+        MAX_LOOSE_TRUNKS = b.comment("Most loose tree trunks kept in loaded areas. Past this, the oldest ones more than",
+                        "32 blocks from every player break into items. 0 = no limit.")
+                .defineInRange("maxLooseTrunks", 64, 0, 10000);
         TREE_SETTLE_SECONDS = b.comment("Seconds a fallen tree must lie still before breaking into items.")
                 .defineInRange("settleSeconds", 15, 0, 300);
         TREE_MAX_SECONDS = b.comment("Break the tree into items after this many seconds even if it is still moving.")

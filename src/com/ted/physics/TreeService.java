@@ -264,6 +264,7 @@ public final class TreeService {
     }
 
     public static void tick(ServerLevel level) {
+        limitTrunks(level);
         for (Fell f : new ArrayList<>(PENDING)) {
             if (f.level == level && f.tree && level.getGameTime() - f.tick >= 3) assembleIfStuck(level, f);
         }
@@ -439,6 +440,84 @@ public final class TreeService {
             if (tr.fall != null) tr.fall.leaf = best.leaf;
         }
         TRACKED.add(tr);
+    }
+
+    private static final java.util.Map<ServerSubLevel, Long> FIRST_SEEN = new java.util.WeakHashMap<>();
+
+    /**
+     * Keep the number of loose trunks in loaded areas under the limit: the oldest ones far from every player break
+     * into items (never one you're near or dragging).
+     */
+    static void limitTrunks(ServerLevel level) {
+        int max = Config.MAX_LOOSE_TRUNKS.get();
+        if (max <= 0 || level.getGameTime() % 200 != 0) return;
+        SubLevelContainer c;
+        try { c = SubLevelContainer.getContainer(level); } catch (Throwable t) { return; }
+        if (c == null) return;
+        long now = level.getGameTime();
+        List<ServerSubLevel> trunks = new ArrayList<>();
+        for (var sl : c.getAllSubLevels()) {
+            if (!(sl instanceof ServerSubLevel s) || s.isRemoved()) continue;
+            if (!isTrunk(s)) continue;
+            FIRST_SEEN.putIfAbsent(s, now);
+            trunks.add(s);
+        }
+        if (trunks.size() <= max) return;
+        trunks.sort(java.util.Comparator.comparingLong(s -> FIRST_SEEN.getOrDefault(s, now))); // oldest first
+        int extra = trunks.size() - max;
+        for (ServerSubLevel s : trunks) {
+            if (extra <= 0) break;
+            if (HookService.isHooked(s) || isFalling(s)) continue;
+            Vector3dc p = s.logicalPose().position();
+            if (level.getNearestPlayer(p.x(), p.y(), p.z(), 32, false) != null) continue;
+            breakIntoItems(level, s);
+            extra--;
+        }
+    }
+
+    /** Only wood (logs, maybe a leaf or two): a felled trunk or a piece of one. */
+    private static boolean isTrunk(ServerSubLevel s) {
+        try {
+            var plot = s.getPlot();
+            if (plot == null) return false;
+            var bb = plot.getBoundingBox();
+            long volume = (long) (bb.maxX() - bb.minX() + 1) * (bb.maxY() - bb.minY() + 1) * (bb.maxZ() - bb.minZ() + 1);
+            if (volume > 60000) return false;
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            int logs = 0;
+            for (int x = bb.minX(); x <= bb.maxX(); x++) for (int y = bb.minY(); y <= bb.maxY(); y++) for (int z = bb.minZ(); z <= bb.maxZ(); z++) {
+                BlockState st = s.getLevel().getBlockState(m.set(x, y, z));
+                if (st.isAir() || st.is(BlockTags.LEAVES)) continue;
+                if (!st.is(BlockTags.LOGS)) return false;
+                logs++;
+            }
+            return logs > 0;
+        } catch (Throwable t) { return false; }
+    }
+
+    private static void breakIntoItems(ServerLevel level, ServerSubLevel s) {
+        try {
+            List<ItemStack> drops = new ArrayList<>();
+            var bb = s.getPlot().getBoundingBox();
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            for (int x = bb.minX(); x <= bb.maxX(); x++) for (int y = bb.minY(); y <= bb.maxY(); y++) for (int z = bb.minZ(); z <= bb.maxZ(); z++) {
+                BlockState st = level.getBlockState(m.set(x, y, z));
+                if (st.is(BlockTags.LOGS)) drops.add(new ItemStack(st.getBlock().asItem()));
+            }
+            Vector3dc p = s.logicalPose().position();
+            OWN_REMOVALS.add(s);
+            SubLevelContainer.getContainer(level).removeSubLevel(s, SubLevelRemovalReason.REMOVED);
+            for (ItemStack st : drops) {
+                ItemEntity e = new ItemEntity(level, p.x() + (level.random.nextDouble() - 0.5) * 3, p.y() + 0.5,
+                        p.z() + (level.random.nextDouble() - 0.5) * 3, st);
+                e.setDefaultPickUpDelay();
+                level.addFreshEntity(e);
+            }
+            level.sendParticles(ParticleTypes.POOF, p.x(), p.y() + 0.5, p.z(), 20, 1.5, 1.0, 1.5, 0.02);
+            if (TestTools.active()) TestTools.log("trunk limit: broke a far trunk into " + drops.size() + " logs");
+        } catch (Throwable t) {
+            TedPhysics.LOG.debug("Could not break trunk", t);
+        }
     }
 
     /** How many logs a physics object is made of. */

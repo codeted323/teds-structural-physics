@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4
+- Limit on loose tree trunks (`maxLooseTrunks`, default 64) in loaded areas. Past it, the oldest trunks more than
+  32 blocks from every player break into logs. Never one you're near or dragging. 0 = no limit.
+
 ## 0.5.3
 - Felled trees now stay as logs by default (`breakIntoItems = false`). The canopy's saplings and sticks drop when it
   shatters at the final chop. Turn `breakIntoItems` back on to have settled trees break into items as before.

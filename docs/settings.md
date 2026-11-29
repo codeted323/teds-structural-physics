@@ -34,6 +34,7 @@ profile's `config` folder:
 | `fellingMode` | `LUMBERJACK` | `VANILLA`, `FALL_AWAY`, or `LUMBERJACK` (notch to aim the fall). |
 | `tipStrength` | `1.0` | How hard felled trees are pushed over. |
 | `breakIntoItems` | `false` | A fallen tree breaks into items once it settles. Off: it stays a log you can drag; the canopy's saplings and sticks drop when it shatters. |
+| `maxLooseTrunks` | `64` | Most loose trunks kept in loaded areas; past it the oldest ones 32+ blocks from every player break into logs. 0 = no limit. |
 | `settleSeconds` | `15` | Seconds a fallen tree must lie still before it breaks up. |
 | `maxSeconds` | `90` | Breaks the tree up after this long even if it's still moving. |
 
