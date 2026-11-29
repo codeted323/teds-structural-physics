@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.7
+- Falling trees no longer hang up in neighboring canopies: leaves they push into break, and their own leaves snap off on solid blocks.
+- Log Hook: fixed the runaway loop when standing on or against the hooked log (it would float, fling, or pin you). The log now holds still until you step clear.
+- Log Hook: the rope can't lift the log, hops over steps are smaller and at most every 2 seconds, and the rope slips off (with a snap sound) if the log is wedged and you keep pulling.
+- Tighter speed and spin limits on anything on a rope; gentler knockback from impacts; lower cap on player launches.
+
 ## 0.3.6
 - Notch wedge grows live while you chop, replacing vanilla's crack overlay on trunk logs.
 - Log Hook rope halved to about 1.5 blocks and no longer stretches. Walk at about 60% speed while dragging (was about 20%).

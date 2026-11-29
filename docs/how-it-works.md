@@ -60,6 +60,9 @@ In every mode except VANILLA, a falling tree is a real physics object. It crashe
 hurt anyone it hits, and once it has lain still for 15 seconds (or after 90 seconds at most) it breaks
 apart into the logs, saplings and sticks you'd normally get.
 
+A falling tree's leaves are brittle: leaves it pushes into on neighboring trees break, and its own leaves
+snap off when they hit something solid, so canopies don't hold a tree up. Logs still collide for real.
+
 ### Lumberjack notching
 
 Any natural trunk log with at least two more logs above it can be notched.
@@ -88,7 +91,9 @@ I I
   the nearest wood block. Let go to drop it.
 - The rope is about 1.5 blocks long and doesn't stretch. Once it's taut you can't walk farther away;
   you drag the object along instead. You walk at about 60% speed while dragging.
-- If it catches on a step, it hops up so you can pull it over a block or two.
+- If it catches on a step, it hops up so you can pull it over a block (at most every 2 seconds).
+- While you're standing on it or pressed against it, it holds still. Step clear to start pulling again.
+- If it's wedged and you keep straining for about a second, the rope slips off with a snap.
 - Leaves that scrape against things snap off, sometimes dropping a stick. Grass, flowers and brush in
   its path get flattened.
 - **Sneak + right-click** a block with the hook to inspect its reach and current strain.
@@ -107,6 +112,7 @@ launching trees into the sky or players across the map:
 
 - physics objects are capped at about **9 blocks/second upward**, **18 blocks/second sideways**, and a few turns per second of spin
 - falling straight down is not capped
+- anything on a rope is held to walking speed, with very little spin
 - players can't be flung much faster than a strong knockback; elytra and riptide tridents are exempt
 
 ## Field Guide and hints

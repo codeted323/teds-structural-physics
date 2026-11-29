@@ -30,16 +30,19 @@ public final class Runaway {
             Vector3dc w = sub.latestAngularVelocity;
             double horiz = Math.sqrt(v.x() * v.x() + v.z() * v.z());
             double spin = w.length();
-            if (v.y() <= MAX_UP && horiz <= MAX_SIDEWAYS && spin <= MAX_SPIN) continue;
+            // Something on a rope is only ever walked along: much tighter limits.
+            boolean hooked = HookService.isHooked(sub);
+            double maxUp = hooked ? 2.5 : MAX_UP, maxSide = hooked ? 7.0 : MAX_SIDEWAYS, maxSpin = hooked ? 1.2 : MAX_SPIN;
+            if (v.y() <= maxUp && horiz <= maxSide && spin <= maxSpin) continue;
             Vector3d dv = new Vector3d();
-            if (v.y() > MAX_UP) dv.y = MAX_UP - v.y();
-            if (horiz > MAX_SIDEWAYS) {
-                double k = MAX_SIDEWAYS / horiz - 1;
+            if (v.y() > maxUp) dv.y = maxUp - v.y();
+            if (horiz > maxSide) {
+                double k = maxSide / horiz - 1;
                 dv.x = v.x() * k;
                 dv.z = v.z() * k;
             }
             Vector3d dw = new Vector3d();
-            if (spin > MAX_SPIN) dw.set(w).mul(MAX_SPIN / spin - 1);
+            if (spin > maxSpin) dw.set(w).mul(maxSpin / spin - 1);
             try {
                 RigidBodyHandle rb = RigidBodyHandle.of(sub);
                 if (rb != null && rb.isValid()) rb.addLinearAndAngularVelocity(dv, dw);

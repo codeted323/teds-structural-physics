@@ -220,6 +220,7 @@ public final class TreeService {
             if (Config.FELLING_MODE.get() != Config.FellingMode.VANILLA && t.kicks < 3 && age >= 3 && age <= 80 && age % 3 == 0) {
                 if (kick(t)) t.kicks++;
             }
+            if (t.tree && age >= 2 && age < 400 && age % 2 == 0 && !HookService.isHooked(t.sub)) brittle(level, t);
             if (!t.tree || !Config.TREE_BREAKUP.get()) {
                 if (age > 100) it.remove();
                 continue;
@@ -253,6 +254,52 @@ public final class TreeService {
         } catch (Throwable e) {
             TedPhysics.LOG.debug("Tree kick failed", e);
             return false;
+        }
+    }
+
+    /**
+     * A falling tree's canopy shouldn't hang up on its neighbors: leaves it pushes into (natural ones) break,
+     * and its own leaves snap off when they hit something solid. Logs still collide for real.
+     */
+    private static void brittle(ServerLevel level, Tracked t) {
+        try {
+            var plot = t.sub.getPlot();
+            if (plot == null) return;
+            var bb = plot.getBoundingBox();
+            long volume = (long) (bb.maxX() - bb.minX() + 1) * (bb.maxY() - bb.minY() + 1) * (bb.maxZ() - bb.minZ() + 1);
+            if (volume > 12000) return;
+            dev.ryanhcode.sable.companion.math.Pose3dc pose = t.sub.logicalPose();
+            Vector3dc v = t.sub.latestLinearVelocity, w = t.sub.latestAngularVelocity;
+            Vector3dc com = pose.position();
+            Vector3d fallback = new Vector3d(t.dir.x, -0.6, t.dir.z).normalize();
+            PlacedBlocks placed = PlacedBlocks.get(level);
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            int broke = 0, snapped = 0;
+            for (int x = bb.minX(); x <= bb.maxX(); x++) for (int y = bb.minY(); y <= bb.maxY(); y++) for (int z = bb.minZ(); z <= bb.maxZ(); z++) {
+                if (broke >= 20 && snapped >= 12) return;
+                m.set(x, y, z);
+                BlockState own = level.getBlockState(m);
+                if (own.isAir()) continue;
+                Vec3 world = pose.transformPosition(new Vec3(x + 0.5, y + 0.5, z + 0.5));
+                Vector3d pv = new Vector3d(w).cross(world.x - com.x(), world.y - com.y(), world.z - com.z()).add(v);
+                Vector3d dir = pv.length() > 0.4 ? pv.normalize() : fallback;
+                for (double reach : new double[]{0.55, 0.95}) {
+                    BlockPos ahead = BlockPos.containing(world.x + dir.x * reach, world.y + dir.y * reach, world.z + dir.z * reach);
+                    BlockState ws = level.getBlockState(ahead);
+                    if (ws.isAir()) continue;
+                    if (ws.is(BlockTags.LEAVES) && broke < 20 && !placed.isPlaced(ahead)) {
+                        level.destroyBlock(ahead, level.random.nextFloat() < 0.3f);
+                        broke++;
+                    } else if (own.is(BlockTags.LEAVES) && snapped < 12 && !ws.canBeReplaced()) {
+                        level.setBlock(m.immutable(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                        level.levelEvent(2001, BlockPos.containing(world), Block.getId(own));
+                        snapped++;
+                        break;
+                    }
+                }
+            }
+        } catch (Throwable e) {
+            TedPhysics.LOG.debug("Brittle canopy failed", e);
         }
     }
 

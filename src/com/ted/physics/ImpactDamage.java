@@ -65,8 +65,8 @@ public final class ImpactDamage {
                 float dmg = (float) Math.min(40, (speed - minSpeed) * Config.IMPACT_DAMAGE_MULT.get() + 1);
                 if (e.hurt(level.damageSources().fallingBlock(null), dmg)) {
                     LAST_HIT.put(e.getId(), now);
-                    Vector3d push = new Vector3d(pv).normalize().mul(Math.min(1.2, speed * 0.08));
-                    e.push(push.x, Math.max(0.15, push.y), push.z);
+                    Vector3d push = new Vector3d(pv).normalize().mul(Math.min(0.6, speed * 0.05));
+                    e.push(push.x, Math.max(0.1, Math.min(0.4, push.y)), push.z);
                     e.hurtMarked = true;
                 }
             }

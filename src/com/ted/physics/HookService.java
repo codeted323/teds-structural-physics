@@ -37,6 +37,8 @@ public final class HookService {
         final Vec3 localAttach; // attach point in the object's own (plot) coordinates
         long lastTick;
         int stuck;
+        int strain;
+        long lastHop;
         Hook(ServerSubLevel sub, Vec3 localAttach, long now) { this.sub = sub; this.localAttach = localAttach; this.lastTick = now; }
     }
 
@@ -97,15 +99,33 @@ public final class HookService {
             Vector3dc v = sub.latestLinearVelocity;
             Vector3dc w = sub.latestAngularVelocity;
             // Taut rope: once past the tether length, the log follows at whatever speed closes the gap.
-            Vector3d desired = slack <= 0.05 ? new Vector3d()
-                    : toward.normalize(new Vector3d()).mul(Math.min(9.0, slack * 7.0) * strength);
-            Vector3d dv = new Vector3d(desired.x - v.x(), 0, desired.z - v.z()).mul(slack > 0.05 ? 0.6 : 0.3);
-            // Stuck against a step? Give it a hop so it can be dragged up a block or two.
             double hSpeed = Math.sqrt(v.x() * v.x() + v.z() * v.z());
-            if (slack > 0.5 && hSpeed < 0.25) h.stuck++; else h.stuck = Math.max(0, h.stuck - 2);
-            if (h.stuck > 12) { dv.y = 4.4; h.stuck = 0; }
-            // Damp spinning so it slides instead of flailing.
-            Vector3d dw = new Vector3d(w).mul(-0.25);
+            Vector3d dv;
+            if (touching(level, sub, p)) {
+                // Standing on it or pressed against it: pulling now would just drag it along under the
+                // player (who rides it), a runaway loop. Hold it still instead until they step clear.
+                dv = new Vector3d(-v.x(), Math.min(0, -v.y()), -v.z()).mul(0.4);
+                h.stuck = 0;
+            } else {
+                Vector3d desired = slack <= 0.05 ? new Vector3d()
+                        : toward.normalize(new Vector3d()).mul(Math.min(6.0, slack * 6.0) * strength);
+                dv = new Vector3d(desired.x - v.x(), 0, desired.z - v.z()).mul(slack > 0.05 ? 0.45 : 0.3);
+                if (v.y() > 1.0) dv.y = -(v.y() - 1.0) * 0.5; // never let the rope lift it
+                // Stuck against a step? A small hop, at most every 2 seconds.
+                if (slack > 0.5 && hSpeed < 0.25) h.stuck++; else h.stuck = Math.max(0, h.stuck - 2);
+                long now = level.getGameTime();
+                if (h.stuck > 15 && now - h.lastHop > 40) { dv.y = 3.0; h.stuck = 0; h.lastHop = now; }
+            }
+            // Rope slips off if it's been badly overstretched for over a second (log wedged, can't follow).
+            if (slack > 1.2) h.strain++; else h.strain = Math.max(0, h.strain - 2);
+            if (h.strain > 25) {
+                level.playSound(null, attach.x, attach.y, attach.z, net.minecraft.sounds.SoundEvents.LEASH_KNOT_BREAK,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1f, 0.8f);
+                stop(p);
+                return false;
+            }
+            // Damp spinning hard so it slides instead of tumbling.
+            Vector3d dw = new Vector3d(w).mul(-0.4);
             rb.addLinearAndAngularVelocity(dv, dw);
             if (level.getGameTime() % 4 == 0 && hSpeed > 0.3) scrape(level, sub, v);
         } catch (Throwable ignored) {
@@ -174,6 +194,24 @@ public final class HookService {
         BlockState s = level.getBlockState(pos);
         if (s.isAir() || s.is(BlockTags.LEAVES) || isBrush(s)) return false;
         return !s.getCollisionShape(level, pos).isEmpty();
+    }
+
+    /** Is the player standing on, or pressed against, the hooked object? */
+    private static boolean touching(ServerLevel level, ServerSubLevel sub, ServerPlayer p) {
+        try {
+            if (sub.getPlot() == null) return false;
+            Pose3dc pose = sub.logicalPose();
+            double x = p.getX(), y = p.getY(), z = p.getZ();
+            double[][] pts = {
+                    {0, -0.2, 0}, {0.3, -0.2, 0.3}, {-0.3, -0.2, -0.3}, {0.3, -0.2, -0.3}, {-0.3, -0.2, 0.3},
+                    {0.6, 0.3, 0}, {-0.6, 0.3, 0}, {0, 0.3, 0.6}, {0, 0.3, -0.6},
+                    {0.6, 1.1, 0}, {-0.6, 1.1, 0}, {0, 1.1, 0.6}, {0, 1.1, -0.6}};
+            for (double[] o : pts) {
+                Vec3 local = pose.transformPositionInverse(new Vec3(x + o[0], y + o[1], z + o[2]));
+                if (!level.getBlockState(BlockPos.containing(local)).isAir()) return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
     }
 
     /** The object's block nearest to a point, in the object's own coordinates (for the rope's attach point). */

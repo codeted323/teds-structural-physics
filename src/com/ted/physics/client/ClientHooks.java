@@ -49,8 +49,9 @@ public final class ClientHooks {
         double nx = dx / d, nz = dz / d;
         Vec3 v = p.getDeltaMovement();
         double out = v.x * nx + v.z * nz;
-        double back = Math.min(0.25, (d - ROPE) * 0.5); // reel in if already past
-        double remove = Math.max(0, out) + back;
+        // Mostly blocks walking away, but lets you strain against a wedged log; the rope slips off
+        // after a second of that rather than pinning you in place.
+        double remove = Math.max(0, out) * 0.8;
         p.setDeltaMovement(v.x - nx * remove, v.y, v.z - nz * remove);
     }
 
@@ -59,7 +60,7 @@ public final class ClientHooks {
         if (p.isFallFlying() || p.isAutoSpinAttack() || p.isPassenger() || p.getAbilities().flying) return;
         Vec3 v = p.getDeltaMovement();
         double h = Math.sqrt(v.x * v.x + v.z * v.z);
-        double maxH = 1.6, maxUp = 1.4; // blocks per tick
+        double maxH = 1.1, maxUp = 0.9; // blocks per tick (a strong knockback is about 0.5)
         if (h <= maxH && v.y <= maxUp) return;
         double k = h > maxH ? maxH / h : 1;
         p.setDeltaMovement(v.x * k, Math.min(v.y, maxUp), v.z * k);
