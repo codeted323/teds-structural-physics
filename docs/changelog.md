@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0: dirt tunnels
+- Dirt ceilings you dig out from under need props. Wood or stone in the ceiling, or a post or beam right under it,
+  holds the dirt within 2 blocks. An open stretch over 6 blocks, or over 2 wide, dusts, creaks and crumbles for
+  about 10 seconds (red in Stress View), then caves in 4 to 6 blocks out from its weak spot, stopping at props.
+- Only ceilings exposed by player mining are watched; caves and cave-in rubble are left alone.
+- New `[tunnels]` settings, a Field Guide entry ("Mind the Ceiling"), a hint toast, and Log Hook readout for ceilings.
+- Test commands: `/tedphysics test tunnel <pos> <len> <width> <height> [dig|untracked]` and `tunnelcheck`.
+
 ## 0.5.4
 - Limit on loose tree trunks (`maxLooseTrunks`, default 64) in loaded areas. Past it, the oldest trunks more than
   32 blocks from every player break into logs. Never one you're near or dragging. 0 = no limit.

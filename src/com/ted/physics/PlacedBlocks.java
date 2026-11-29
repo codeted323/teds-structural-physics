@@ -15,9 +15,23 @@ import net.minecraft.world.level.saveddata.SavedData;
 public class PlacedBlocks extends SavedData {
     private final Long2ObjectOpenHashMap<LongOpenHashSet> byChunk = new Long2ObjectOpenHashMap<>();
 
-    public static PlacedBlocks get(ServerLevel level) {
+    public static PlacedBlocks get(ServerLevel level) { return named(level, "tedphysics_placed"); }
+
+    /** Another saved set of positions with the same layout (e.g. dirt ceilings players have dug under). */
+    public static PlacedBlocks named(ServerLevel level, String name) {
         return level.getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(PlacedBlocks::new, PlacedBlocks::load, null), "tedphysics_placed");
+                new SavedData.Factory<>(PlacedBlocks::new, PlacedBlocks::load, null), name);
+    }
+
+    public boolean anyInChunk(long chunkKey) {
+        LongOpenHashSet s = byChunk.get(chunkKey);
+        return s != null && !s.isEmpty();
+    }
+
+    public int size() {
+        int n = 0;
+        for (LongOpenHashSet s : byChunk.values()) n += s.size();
+        return n;
     }
 
     private static long chunkKey(long pos) {

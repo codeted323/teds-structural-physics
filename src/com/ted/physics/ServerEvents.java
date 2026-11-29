@@ -40,6 +40,7 @@ public class ServerEvents {
                 TreeService.onBlockBroken(level, sp, pos);
             }
         }
+        SoilRoofs.onDug(level, e.getPlayer() instanceof ServerPlayer sp2 ? sp2 : null, pos);
         placed.remove(pos);
         StressEngine.forgetBlock(level, pos);
         for (Direction d : Direction.values()) StressEngine.markDirty(level, pos.relative(d));
@@ -49,6 +50,7 @@ public class ServerEvents {
     public void onNeighbor(BlockEvent.NeighborNotifyEvent e) {
         if (!(e.getLevel() instanceof ServerLevel level)) return;
         BlockPos pos = e.getPos();
+        SoilRoofs.onChanged(level, pos);
         PlacedBlocks placed = PlacedBlocks.get(level);
         if (Notches.get(level).has(pos.asLong()) && !level.getBlockState(pos).is(BlockTags.LOGS)) Notches.clear(level, pos);
         // A settled physics object turning back into blocks: those blocks stay "player built".
@@ -75,13 +77,17 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onChunkLoad(ChunkEvent.Load e) {
-        if (e.getLevel() instanceof ServerLevel level) StressEngine.chunkLoaded(level, e.getChunk().getPos());
+        if (e.getLevel() instanceof ServerLevel level) {
+            StressEngine.chunkLoaded(level, e.getChunk().getPos());
+            SoilRoofs.chunkLoaded(level, e.getChunk().getPos());
+        }
     }
 
     @SubscribeEvent
     public void onChunkWatch(ChunkWatchEvent.Sent e) {
         StressEngine.sendChunk(e.getPlayer(), e.getLevel(), e.getPos());
         Notches.sendChunk(e.getPlayer(), e.getLevel(), e.getPos());
+        SoilRoofs.sendChunk(e.getPlayer(), e.getLevel(), e.getPos());
     }
 
     @SubscribeEvent
@@ -89,6 +95,7 @@ public class ServerEvents {
         if (!(e.getLevel() instanceof ServerLevel level)) return;
         TreeService.ensureObserver(level);
         StressEngine.tick(level);
+        SoilRoofs.tick(level);
         TreeService.tick(level);
         HookService.tick(level);
         Runaway.tick(level);

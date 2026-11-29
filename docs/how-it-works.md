@@ -43,6 +43,26 @@ Press **H** to toggle the heatmap. Each player-built block is tinted:
 - **yellow**: around half its limit
 - **red**: at its limit; one more block out will fail
 
+## Dirt tunnels
+
+When you mine out the block under a dirt-type block (dirt, grass, coarse/rooted dirt, podzol, mycelium, mud,
+moss, clay, paths, farmland), that dirt becomes a watched ceiling. Only ceilings exposed by player mining are
+watched, so natural caves, overhangs and the rubble from a cave-in stay as they are.
+
+- **Props.** Any wood, stone, brick or other non-dirt block in the ceiling layer holds the dirt within 2 blocks
+  of it. So does a post or beam right under that layer: for example a log in the wall at head height, or a log
+  column in the middle of a room. Natural stone counts, so stone ceilings and stone walls are fine.
+- **Open stretches.** Connected dirt ceiling that no prop reaches is an open stretch. It holds if it's no more than
+  6 blocks and no more than 2 wide. In practice: a 1-wide tunnel needs a prop about every 10 blocks, a 2-wide one
+  about every 7, and a room needs a column or a stone/wood ceiling patch every 5 blocks.
+- **Warning.** A stretch over the limit turns red in Stress View (H), sheds dust, creaks and crumbles for about
+  10 seconds. Prop it in time and it settles back down. Sneak + right-click it with the Log Hook to see how long is left.
+- **Cave-in.** Otherwise the ceiling drops around its weakest point, 4 to 6 blocks out along the tunnel, up to 3
+  blocks deep in the middle. Props stop it. The dirt falls as falling blocks: it fills the tunnel, can hurt you,
+  and can bury you. The new hollow it leaves above the rubble isn't watched, so cave-ins don't chain.
+
+Sand and gravel already fall in vanilla the moment you dig under them, so they're left out.
+
 ## Stairs as braces
 
 A stair placed under an overhang acts as a diagonal brace: the block diagonally up from it is carried

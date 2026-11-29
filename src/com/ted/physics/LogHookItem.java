@@ -131,7 +131,13 @@ public class LogHookItem extends Item {
             int pct = StressEngine.stressAt(sl, pos);
             int limit = Materials.limit(state);
             Component msg;
-            if (!built) msg = Component.translatable("tedphysics.inspect.natural", state.getBlock().getName());
+            int roof = SoilRoofs.stressAt(sl, pos);
+            if (!built && roof >= 0) {
+                double left = SoilRoofs.secondsLeft(sl, pos);
+                if (left >= 0) msg = Component.translatable("tedphysics.inspect.roof_failing", state.getBlock().getName(), (int) Math.ceil(left));
+                else if (roof <= 10) msg = Component.translatable("tedphysics.inspect.roof_held", state.getBlock().getName());
+                else msg = Component.translatable("tedphysics.inspect.roof", state.getBlock().getName(), roof);
+            } else if (!built) msg = Component.translatable("tedphysics.inspect.natural", state.getBlock().getName());
             else if (pct < 0) msg = Component.translatable("tedphysics.inspect.unknown", state.getBlock().getName(), limit);
             else msg = Component.translatable("tedphysics.inspect.stress", state.getBlock().getName(), pct, limit);
             player.displayClientMessage(msg, true);

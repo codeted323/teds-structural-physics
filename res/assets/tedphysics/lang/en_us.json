@@ -40,5 +40,19 @@
   "tedphysics.configuration.minSpeed": "Impact speed that hurts",
   "tedphysics.configuration.damagePerSpeed": "Impact damage",
   "tedphysics.configuration.indicatorLevel": "Stress indicators (0 off, 1 effects, 2 heatmap on)",
-  "tedphysics.configuration.range": "Indicator range"
+  "tedphysics.configuration.range": "Indicator range",
+  "tedphysics.hint.soft_roof.title": "The ceiling is shifting!",
+  "tedphysics.hint.soft_roof.text": "Dirt overhead needs props. Put wood or stone in or under the ceiling nearby.",
+  "tedphysics.inspect.roof": "%s ceiling: %s%% of its limit (open stretch)",
+  "tedphysics.inspect.roof_held": "%s ceiling: propped",
+  "tedphysics.inspect.roof_failing": "%s ceiling: GIVING WAY, about %s s left. Prop it now!",
+  "tedphysics.configuration.tunnels": "Dirt tunnels",
+  "tedphysics.configuration.soilBlocks": "Soft ceiling blocks",
+  "tedphysics.configuration.maxOpenCeiling": "Largest open dirt ceiling",
+  "tedphysics.configuration.maxOpenWidth": "Widest open dirt ceiling",
+  "tedphysics.configuration.propReach": "How far a prop holds",
+  "tedphysics.configuration.warningSeconds": "Warning before a cave-in (s)",
+  "tedphysics.configuration.caveInMinRadius": "Smallest cave-in",
+  "tedphysics.configuration.caveInMaxRadius": "Largest cave-in",
+  "tedphysics.configuration.creativeDigs": "Watch creative digging"
 }

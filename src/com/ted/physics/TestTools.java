@@ -112,6 +112,32 @@ public final class TestTools {
                                         .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 1200))
                                                 .executes(c -> victim(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"),
                                                         IntegerArgumentType.getInteger(c, "ticks"))))))
+                        .then(Commands.literal("tunnel")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .then(Commands.argument("length", IntegerArgumentType.integer(1, 40))
+                                                .then(Commands.argument("width", IntegerArgumentType.integer(1, 9))
+                                                        .then(Commands.argument("height", IntegerArgumentType.integer(1, 4))
+                                                                .executes(c -> tunnel(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"),
+                                                                        IntegerArgumentType.getInteger(c, "length"), IntegerArgumentType.getInteger(c, "width"),
+                                                                        IntegerArgumentType.getInteger(c, "height"), true))
+                                                                .then(Commands.literal("dig")
+                                                                        .executes(c -> tunnelDig(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"),
+                                                                                IntegerArgumentType.getInteger(c, "length"), IntegerArgumentType.getInteger(c, "width"),
+                                                                                IntegerArgumentType.getInteger(c, "height"))))
+                                                                .then(Commands.literal("untracked")
+                                                                        .executes(c -> tunnel(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"),
+                                                                                IntegerArgumentType.getInteger(c, "length"), IntegerArgumentType.getInteger(c, "width"),
+                                                                                IntegerArgumentType.getInteger(c, "height"), false))))))))
+                        .then(Commands.literal("tunnelcheck")
+                                .then(Commands.argument("label", StringArgumentType.word())
+                                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                                .then(Commands.argument("length", IntegerArgumentType.integer(1, 40))
+                                                        .then(Commands.argument("width", IntegerArgumentType.integer(1, 9))
+                                                                .then(Commands.argument("height", IntegerArgumentType.integer(1, 4))
+                                                                        .executes(c -> tunnelCheck(c.getSource(), StringArgumentType.getString(c, "label"),
+                                                                                BlockPosArgument.getLoadedBlockPos(c, "pos"),
+                                                                                IntegerArgumentType.getInteger(c, "length"), IntegerArgumentType.getInteger(c, "width"),
+                                                                                IntegerArgumentType.getInteger(c, "height")))))))))
                         .then(Commands.literal("probe")
                                 .then(Commands.argument("label", StringArgumentType.word())
                                         .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 2400))
@@ -121,6 +147,69 @@ public final class TestTools {
                                                             l.getGameTime() + IntegerArgumentType.getInteger(c, "ticks"), null, null));
                                                     return 1;
                                                 }))))));
+    }
+
+    /** A block of dirt with a tunnel dug into it along +x (open at the start), as if a player dug it. */
+    private static int tunnel(CommandSourceStack src, BlockPos pos, int len, int width, int height, boolean tracked) {
+        ServerLevel level = src.getLevel();
+        var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+        for (int x = 0; x < len + 3; x++)
+            for (int y = 0; y < height + 3; y++)
+                for (int z = -2; z < width + 2; z++)
+                    level.setBlock(pos.offset(x, y, z), dirt, 2);
+        for (int x = 0; x < len; x++)
+            for (int y = 0; y < height; y++)
+                for (int z = 0; z < width; z++)
+                    level.setBlock(pos.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        if (tracked) {
+            for (int x = 0; x < len; x++)
+                for (int z = 0; z < width; z++) SoilRoofs.onDug(level, null, pos.offset(x, height - 1, z));
+        }
+        log("tunnel " + pos.toShortString() + " len " + len + " width " + width + " height " + height + (tracked ? "" : " untracked"));
+        return 1;
+    }
+
+    /** Same, but a stand-in survival player mines every block (goes through the normal block-break event). */
+    private static int tunnelDig(CommandSourceStack src, BlockPos pos, int len, int width, int height) {
+        ServerLevel level = src.getLevel();
+        var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+        for (int x = 0; x < len + 3; x++)
+            for (int y = 0; y < height + 3; y++)
+                for (int z = -2; z < width + 2; z++)
+                    level.setBlock(pos.offset(x, y, z), dirt, 2);
+        FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+        fp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        int broke = 0;
+        for (int x = 0; x < len; x++)
+            for (int z = 0; z < width; z++)
+                for (int y = height - 1; y >= 0; y--) {
+                    BlockPos b = pos.offset(x, y, z);
+                    fp.moveTo(b.getX() + 0.5, b.getY(), b.getZ() - 0.5, 0, 0);
+                    if (fp.gameMode.destroyBlock(b)) broke++;
+                }
+        log("tunnel dug " + pos.toShortString() + " len " + len + " width " + width + " height " + height + " broke " + broke
+                + " watched " + SoilRoofs.roofs(level).size());
+        return 1;
+    }
+
+    private static int tunnelCheck(CommandSourceStack src, String label, BlockPos pos, int len, int width, int height) {
+        ServerLevel level = src.getLevel();
+        int air = 0, total = 0, roof = 0;
+        for (int x = 0; x < len; x++)
+            for (int z = 0; z < width; z++) {
+                for (int y = 0; y < height; y++) {
+                    total++;
+                    if (!SoilRoofs.soil(level.getBlockState(pos.offset(x, y, z)))) air++;
+                }
+                if (!level.getBlockState(pos.offset(x, height, z)).isAir()) roof++;
+            }
+        int watched = 0;
+        for (int x = 0; x < len; x++)
+            for (int z = 0; z < width; z++) if (SoilRoofs.stressAt(level, pos.offset(x, height, z)) >= 0) watched++;
+        boolean collapsed = air < total;
+        log("tunnel " + label + " " + (collapsed ? "COLLAPSED" : "HELD") + " open " + air + "/" + total
+                + " ceilingLeft " + roof + " watched " + watched);
+        return 1;
     }
 
     private static int fell(CommandSourceStack src, BlockPos pos, String dirName, boolean scrap) {

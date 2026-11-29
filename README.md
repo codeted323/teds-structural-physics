@@ -7,9 +7,11 @@ A small Minecraft mod that makes building and tree-cutting feel physical, built 
   Overdo it and the overhang snaps off and falls as one piece. Natural terrain is left alone.
 - **You can see the strain.** Creaks, cracks, dust and smoke warn you before something fails, and the
   **H** key shows a green → yellow → red heatmap of every span.
+- **Dirt tunnels need shoring.** Dig out under dirt and the ceiling needs props (wood or stone in the
+  ceiling, or posts in the walls) every few blocks, or it dusts, creaks and caves in.
 - **Stairs work as braces.** A stair block under an overhang carries it like a diagonal brace.
 - **Trees really fall.** Chop the base and the whole tree tips over, crashes down, can hurt you, and
-  breaks into items once it settles. In Lumberjack mode you notch the trunk to choose which way it goes.
+  stays a log you can drag (or breaks into items, if you turn that on). In Lumberjack mode you notch the trunk to choose which way it goes.
 - **The Log Hook.** Drag fallen trunks around. Leaves snap off as they scrape, and grass gets flattened.
 - **Falling things hurt.** Moving physics objects damage whatever they hit, based on how fast they're going.
 - **Field Guide (J).** An in-game guide that unlocks as you go.

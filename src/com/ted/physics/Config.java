@@ -23,6 +23,16 @@ public final class Config {
     public static final ModConfigSpec.IntValue TREE_SETTLE_SECONDS;
     public static final ModConfigSpec.IntValue TREE_MAX_SECONDS;
 
+    public static final ModConfigSpec.BooleanValue ROOF_ENABLED;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ROOF_SOIL;
+    public static final ModConfigSpec.IntValue ROOF_MAX_OPEN;
+    public static final ModConfigSpec.IntValue ROOF_MAX_WIDTH;
+    public static final ModConfigSpec.IntValue ROOF_SUPPORT_REACH;
+    public static final ModConfigSpec.IntValue ROOF_WARNING_SECONDS;
+    public static final ModConfigSpec.IntValue ROOF_COLLAPSE_MIN;
+    public static final ModConfigSpec.IntValue ROOF_COLLAPSE_MAX;
+    public static final ModConfigSpec.BooleanValue ROOF_CREATIVE;
+
     public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec.IntValue INDICATOR_LEVEL;
     public static final ModConfigSpec.IntValue INDICATOR_RANGE;
@@ -71,6 +81,30 @@ public final class Config {
                 .defineInRange("settleSeconds", 15, 0, 300);
         TREE_MAX_SECONDS = b.comment("Break the tree into items after this many seconds even if it is still moving.")
                 .defineInRange("maxSeconds", 90, 5, 600);
+        b.pop();
+        b.push("tunnels");
+        ROOF_ENABLED = b.comment("Dirt ceilings that players dig out from under need propping, or they cave in.",
+                        "Only ceilings exposed by player digging count; caves and the surface are left alone.")
+                .define("enabled", true);
+        ROOF_SOIL = b.comment("Blocks that make a soft ceiling. \"#\" means a block tag. Sand and gravel already fall on their own.")
+                .defineListAllowEmpty("soilBlocks", List.of("#minecraft:dirt", "minecraft:clay", "minecraft:dirt_path", "minecraft:farmland"),
+                        () -> "minecraft:dirt", o -> o instanceof String);
+        ROOF_MAX_OPEN = b.comment("Most dirt-ceiling blocks allowed in one open (unpropped) stretch.",
+                        "6 = about 6 blocks of 1-wide tunnel, or 3 blocks of 2-wide, between props.")
+                .defineInRange("maxOpenCeiling", 6, 1, 256);
+        ROOF_MAX_WIDTH = b.comment("Widest unpropped dirt ceiling, in blocks.")
+                .defineInRange("maxOpenWidth", 2, 1, 16);
+        ROOF_SUPPORT_REACH = b.comment("How far (blocks) a prop holds up the dirt ceiling around it. A prop is any wood, stone",
+                        "or other non-dirt block in the ceiling layer, or a post or beam right under that layer.")
+                .defineInRange("propReach", 2, 1, 8);
+        ROOF_WARNING_SECONDS = b.comment("About how long a failing ceiling dusts and creaks before it caves in.")
+                .defineInRange("warningSeconds", 10, 1, 120);
+        ROOF_COLLAPSE_MIN = b.comment("Smallest cave-in, in blocks out from the weak spot along the tunnel.")
+                .defineInRange("caveInMinRadius", 4, 1, 16);
+        ROOF_COLLAPSE_MAX = b.comment("Largest cave-in, in blocks out from the weak spot along the tunnel.")
+                .defineInRange("caveInMaxRadius", 6, 1, 16);
+        ROOF_CREATIVE = b.comment("Also watch ceilings dug out in creative mode.")
+                .define("creativeDigs", false);
         b.pop();
         COMMON_SPEC = b.build();
 

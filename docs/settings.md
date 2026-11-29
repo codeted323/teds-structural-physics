@@ -38,6 +38,19 @@ profile's `config` folder:
 | `settleSeconds` | `15` | Seconds a fallen tree must lie still before it breaks up. |
 | `maxSeconds` | `90` | Breaks the tree up after this long even if it's still moving. |
 
+### `[tunnels]`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | Dirt ceilings that players dig out from under need props, or they cave in. |
+| `soilBlocks` | `#minecraft:dirt`, clay, dirt path, farmland | Blocks that make a soft ceiling (`#` = block tag). Sand and gravel already fall on their own. |
+| `maxOpenCeiling` | `6` | Most dirt-ceiling blocks in one unpropped stretch (about 6 blocks of 1-wide tunnel, or 3 of 2-wide). |
+| `maxOpenWidth` | `2` | Widest unpropped dirt ceiling, in blocks. |
+| `propReach` | `2` | How far a prop holds the ceiling around it. |
+| `warningSeconds` | `10` | Roughly how long a failing ceiling dusts and creaks before it goes. |
+| `caveInMinRadius` / `caveInMaxRadius` | `4` / `6` | Size of a cave-in, in blocks out from the weak spot along the tunnel. |
+| `creativeDigs` | `false` | Also watch ceilings dug out in creative mode. |
+
 ## Display (`tedphysics-client.toml`)
 
 | Setting | Default | What it does |
