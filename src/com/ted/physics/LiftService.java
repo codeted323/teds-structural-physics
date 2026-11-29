@@ -1,0 +1,497 @@
+package com.ted.physics;
+
+import com.ted.physics.content.BasketBlock;
+import com.ted.physics.content.Content;
+import com.ted.physics.content.CrankBlock;
+import com.ted.physics.content.PulleyBlock;
+import com.ted.physics.content.RopeBlock;
+import com.ted.physics.content.Tier;
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3i;
+import dev.ryanhcode.sable.companion.math.Pose3dc;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * Rope lifts. At rest a lift is plain blocks: a pulley, rope hanging straight down from it, and a basket on the
+ * rope end with whatever you built onto it. Turning the crank lifts the basket and everything attached off as one
+ * physics object, moves it up or down at the crank's speed (winding rope in or paying it out a block at a time), and
+ * when it stops, puts it back as plain blocks. Riders are carried along by the physics engine.
+ */
+public final class LiftService {
+    private LiftService() {}
+
+    static final class Lift {
+        final ServerLevel level;
+        final BlockPos pulley, crank, basket; // basket = where it started this trip
+        final Tier pulleyTier, crankTier;
+        final int ropeLen;                    // rope blocks between pulley and basket at the start
+        final ServerSubLevel sub;
+        final List<BlockPos> blocks;          // where every carried block started
+        final int dir;                        // +1 up, -1 down
+        final Map<Long, BlockState> states = new HashMap<>(); // start pos -> block (for carrying riders)
+        ServerPlayer operator;
+        Vector3d pos0; Quaterniond q0;
+        Vector3d lastRp; int stable, wait;
+        final List<long[]> map = new ArrayList<>(); // plot pos -> start world pos
+        int step = 0, target = 0;             // whole blocks moved (signed)
+        double offset = 0;
+        boolean stop;
+        String why;
+        int ticks;
+        Lift(ServerLevel level, BlockPos pulley, BlockPos crank, BlockPos basket, Tier pt, Tier ct, int ropeLen,
+             ServerSubLevel sub, List<BlockPos> blocks, int dir) {
+            this.level = level; this.pulley = pulley; this.crank = crank; this.basket = basket;
+            this.pulleyTier = pt; this.crankTier = ct; this.ropeLen = ropeLen; this.sub = sub; this.blocks = blocks; this.dir = dir;
+        }
+    }
+
+    private static final Map<ServerLevel, Map<BlockPos, Lift>> ACTIVE = new WeakHashMap<>();
+    private static final Set<ServerSubLevel> OWNED = Collections.newSetFromMap(new WeakHashMap<>());
+    public static String lastMessage = "";
+
+    public static boolean owns(ServerSubLevel s) { return OWNED.contains(s); }
+
+    public static boolean moving(ServerLevel level, BlockPos pulley) {
+        Map<BlockPos, Lift> m = ACTIVE.get(level);
+        return m != null && m.containsKey(pulley);
+    }
+
+    private static void say(ServerPlayer p, String key, Object... args) {
+        Component c = Component.translatable(key, args);
+        lastMessage = key;
+        if (p != null) p.displayClientMessage(c, true);
+        TestTools.log("lift says " + key + " " + java.util.Arrays.toString(args));
+    }
+
+    // ---- remembered carriages (so a lift docked at a station doesn't take the station with it) ----
+
+    public static final class Memory extends SavedData {
+        final Map<Long, LongOpenHashSet> outside = new HashMap<>(); // basket pos -> placed blocks touching it that aren't carriage
+
+        static Memory get(ServerLevel level) {
+            return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Memory::new, Memory::load, null), "tedphysics_lifts");
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider r) {
+            ListTag l = new ListTag();
+            for (var e : outside.entrySet()) {
+                CompoundTag c = new CompoundTag();
+                c.putLong("b", e.getKey());
+                c.putLongArray("o", e.getValue().toLongArray());
+                l.add(c);
+            }
+            tag.put("lifts", l);
+            return tag;
+        }
+
+        static Memory load(CompoundTag tag, HolderLookup.Provider r) {
+            Memory m = new Memory();
+            ListTag l = tag.getList("lifts", Tag.TAG_COMPOUND);
+            for (int i = 0; i < l.size(); i++) {
+                CompoundTag c = l.getCompound(i);
+                m.outside.put(c.getLong("b"), new LongOpenHashSet(c.getLongArray("o")));
+            }
+            return m;
+        }
+    }
+
+    // ---- turning the crank ----
+
+    public static void crank(ServerLevel level, BlockPos crankPos, ServerPlayer player, boolean down) {
+        if (!Config.LIFT_ENABLED.get()) { say(player, "tedphysics.lift.off"); return; }
+        BlockState cs = level.getBlockState(crankPos);
+        if (!(cs.getBlock() instanceof CrankBlock crank)) return;
+        BlockPos pulley = null;
+        for (Direction d : Direction.values()) {
+            if (level.getBlockState(crankPos.relative(d)).getBlock() instanceof PulleyBlock) { pulley = crankPos.relative(d); break; }
+        }
+        if (pulley == null) { say(player, "tedphysics.lift.no_pulley"); return; }
+        Map<BlockPos, Lift> active = ACTIVE.computeIfAbsent(level, l -> new HashMap<>());
+        Lift running = active.get(pulley);
+        if (running != null) {
+            running.stop = true;
+            running.why = "tedphysics.lift.stopped";
+            return;
+        }
+        Tier pt = ((PulleyBlock) level.getBlockState(pulley).getBlock()).tier;
+        int rope = 0;
+        BlockPos p = pulley.below();
+        while (rope < 1024 && level.getBlockState(p).getBlock() instanceof RopeBlock) { rope++; p = p.below(); }
+        BlockState bs = level.getBlockState(p);
+        if (!(bs.getBlock() instanceof BasketBlock basketBlock)) { say(player, "tedphysics.lift.no_basket", rope); return; }
+        BlockPos basket = p.immutable();
+        int dir = down ? -1 : 1;
+        if (dir > 0 && rope == 0) { say(player, "tedphysics.lift.at_top"); return; }
+        if (dir < 0 && rope >= pt.depth()) { say(player, "tedphysics.lift.out_of_rope", pt.title(), pt.depth()); return; }
+
+        // What rides along: the basket and the player-built blocks connected to it (not the frame above, not a
+        // station it was left touching last time).
+        int cap = basketBlock.tier.capacity();
+        LongOpenHashSet outside = Memory.get(level).outside.getOrDefault(basket.asLong(), new LongOpenHashSet());
+        List<BlockPos> blocks = gather(level, basket, pulley.getY(), cap, outside);
+        if (blocks == null) { say(player, "tedphysics.lift.too_heavy", basketBlock.tier.title(), cap); return; }
+        if (!clear(level, blocks, dir, basket)) { say(player, "tedphysics.lift.blocked"); return; }
+
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (BlockPos b : blocks) {
+            minX = Math.min(minX, b.getX()); minY = Math.min(minY, b.getY()); minZ = Math.min(minZ, b.getZ());
+            maxX = Math.max(maxX, b.getX()); maxY = Math.max(maxY, b.getY()); maxZ = Math.max(maxZ, b.getZ());
+        }
+        Map<Long, BlockState> before = new HashMap<>();
+        for (BlockPos b : blocks) before.put(b.asLong(), level.getBlockState(b));
+        ServerSubLevel sub;
+        try {
+            sub = SubLevelAssemblyHelper.assembleBlocks(level, basket, blocks, new BoundingBox3i(minX, minY, minZ, maxX, maxY, maxZ));
+        } catch (Throwable t) {
+            TedPhysics.LOG.warn("Lift could not lift off at {}: {}", basket, t.toString());
+            say(player, "tedphysics.lift.blocked");
+            return;
+        }
+        if (sub == null) { say(player, "tedphysics.lift.blocked"); return; }
+        OWNED.add(sub);
+        PlacedBlocks placed = PlacedBlocks.get(level);
+        for (BlockPos b : blocks) placed.remove(b);
+        Lift lift = new Lift(level, pulley, crankPos.immutable(), basket, pt, crank.tier, rope, sub, blocks, dir);
+        lift.states.putAll(before);
+        lift.operator = player;
+        active.put(pulley, lift);
+        level.playSound(null, crankPos, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6f, 0.6f);
+        say(player, dir > 0 ? "tedphysics.lift.raising" : "tedphysics.lift.lowering", rope);
+    }
+
+    /** The basket plus connected player-built blocks below the pulley. Null if more than cap. */
+    static List<BlockPos> gather(ServerLevel level, BlockPos basket, int pulleyY, int cap, LongOpenHashSet outside) {
+        PlacedBlocks placed = PlacedBlocks.get(level);
+        List<BlockPos> out = new ArrayList<>();
+        LongOpenHashSet seen = new LongOpenHashSet();
+        LongArrayFIFOQueue q = new LongArrayFIFOQueue();
+        seen.add(basket.asLong());
+        q.enqueue(basket.asLong());
+        out.add(basket);
+        while (!q.isEmpty()) {
+            BlockPos p = BlockPos.of(q.dequeueLong());
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                long k = n.asLong();
+                if (!seen.add(k)) continue;
+                if (n.getY() >= pulleyY || outside.contains(k)) continue;
+                BlockState s = level.getBlockState(n);
+                if (s.isAir() || Content.isLiftPart(s.getBlock())) continue;
+                if (!(placed.isPlaced(k) || Content.isBasket(s))) continue;
+                if (StressEngine.inSubLevelPlot(level, n)) continue;
+                out.add(n);
+                if (out.size() > cap) return null;
+                q.enqueue(k);
+            }
+        }
+        return out;
+    }
+
+    private static boolean passable(BlockState s) {
+        return s.isAir() || s.canBeReplaced() || s.getBlock() instanceof RopeBlock;
+    }
+
+    /** Can every carried block move to (start + k)? Their own start cells are empty once lifted off. */
+    private static boolean clearAt(ServerLevel level, List<BlockPos> blocks, int k, LongOpenHashSet own) {
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (BlockPos b : blocks) {
+            m.set(b.getX(), b.getY() + k, b.getZ());
+            if (own != null && own.contains(m.asLong())) continue;
+            if (!level.isLoaded(m) || level.isOutsideBuildHeight(m)) return false;
+            if (!passable(level.getBlockState(m))) return false;
+        }
+        return true;
+    }
+
+    private static boolean clear(ServerLevel level, List<BlockPos> blocks, int dir, BlockPos basket) {
+        LongOpenHashSet own = new LongOpenHashSet();
+        for (BlockPos b : blocks) own.add(b.asLong());
+        return clearAt(level, blocks, dir, own);
+    }
+
+    // ---- moving ----
+
+    public static void tick(ServerLevel level) {
+        Map<BlockPos, Lift> active = ACTIVE.get(level);
+        if (active == null || active.isEmpty()) return;
+        for (Lift l : new ArrayList<>(active.values())) {
+            try {
+                tickLift(l);
+            } catch (Throwable t) {
+                TedPhysics.LOG.error("Lift at {} failed", l.pulley, t);
+                finish(l);
+            }
+        }
+    }
+
+    private static void tickLift(Lift l) {
+        ServerLevel level = l.level;
+        l.ticks++;
+        if (!l.sub.isRemoved() && !level.isLoaded(l.pulley)) { l.why = null; finish(l); return; }
+        if (l.sub.isRemoved()) { ACTIVE.get(level).remove(l.pulley); return; }
+        RigidBodyHandle rb = RigidBodyHandle.of(l.sub);
+        Pose3dc pose = l.sub.logicalPose();
+        if (l.pos0 == null) {
+            // Let the engine finish setting the new body up (its centre settles in a tick or two), holding it still.
+            Vector3d rp = new Vector3d(pose.rotationPoint());
+            if (l.lastRp != null && rp.distance(l.lastRp) < 1e-6) l.stable++; else l.stable = 0;
+            l.lastRp = rp;
+            Wake.stop(rb);
+            carryRiders(l, 0);
+            if (l.stable < 2 && ++l.wait < 10) return;
+            l.pos0 = new Vector3d(pose.position());
+            l.q0 = new Quaterniond(pose.orientation());
+            mapPlot(l, pose);
+            l.target = l.dir;
+            startStep(l);
+        }
+        double v = l.crankTier.speed() / 20.0;
+        double before = l.offset;
+        if (l.offset < l.target) l.offset = Math.min(l.target, l.offset + v);
+        else if (l.offset > l.target) l.offset = Math.max(l.target, l.offset - v);
+        boolean moving = l.offset != before;
+        Wake.teleport(rb, new Vector3d(l.pos0).add(0, l.offset, 0), l.q0);
+        carryRiders(l, before);
+        Wake.setVelocity(rb, new Vector3d(0, moving ? Math.signum(l.offset - before) * l.crankTier.speed() : 0, 0), new Vector3d());
+
+        if (moving && l.ticks % 8 == 0) {
+            level.playSound(null, l.crank, crankSound(l.crankTier), SoundSource.BLOCKS, 0.35f, 0.7f + level.random.nextFloat() * 0.2f);
+        }
+        if (l.offset != l.target) return;
+        // Reached a whole block.
+        if (l.step != l.target) {
+            l.step = l.target;
+            if (l.dir < 0) {
+                // Paying out: rope fills the cell the basket just left.
+                BlockPos r = l.basket.above(l.step + 1);
+                if (level.getBlockState(r).canBeReplaced())
+                    level.setBlock(r, Content.ROPE.get().defaultBlockState().setValue(RopeBlock.SPOOLED, true), 3);
+            }
+            int left = l.ropeLen - l.step;
+            if (l.operator != null && l.ticks % 2 == 0)
+                l.operator.displayClientMessage(Component.translatable(l.dir > 0 ? "tedphysics.lift.raising" : "tedphysics.lift.lowering", left), true);
+        }
+        if (l.stop) { finish(l); return; }
+        int next = l.step + l.dir;
+        int ropeAfter = l.ropeLen - next;
+        if (l.dir > 0 && ropeAfter < 0) { l.why = "tedphysics.lift.at_top"; finish(l); return; }
+        if (l.dir < 0 && ropeAfter > l.pulleyTier.depth()) {
+            l.why = "tedphysics.lift.out_of_rope"; finish(l); return;
+        }
+        if (!clearAt(level, l.blocks, next, null)) { l.why = l.dir < 0 ? "tedphysics.lift.landed" : "tedphysics.lift.blocked"; finish(l); return; }
+        l.target = next;
+        startStep(l);
+    }
+
+    /**
+     * Mobs, animals and dropped items standing on the carriage ride with it (players are carried by the physics
+     * engine on their own side). Anything whose feet are on a carried block's top gets put back on it.
+     */
+    private static void carryRiders(Lift l, double offsetBefore) {
+        if (l.states.isEmpty()) return;
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (BlockPos b : l.blocks) {
+            minX = Math.min(minX, b.getX()); minY = Math.min(minY, b.getY()); minZ = Math.min(minZ, b.getZ());
+            maxX = Math.max(maxX, b.getX()); maxY = Math.max(maxY, b.getY()); maxZ = Math.max(maxZ, b.getZ());
+        }
+        double lo = Math.min(l.offset, offsetBefore), hi = Math.max(l.offset, offsetBefore);
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(minX, minY + lo - 1.5, minZ, maxX + 1, maxY + hi + 2.5, maxZ + 1);
+        for (net.minecraft.world.entity.Entity e : l.level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                en -> !(en instanceof net.minecraft.world.entity.player.Player) && !en.isPassenger() && !en.noPhysics)) {
+            double top = surfaceUnder(l, e, offsetBefore);
+            if (Double.isNaN(top)) continue;
+            double now = top + (l.offset - offsetBefore);
+            e.setPos(e.getX(), now, e.getZ());
+            var dm = e.getDeltaMovement();
+            e.setDeltaMovement(dm.x, 0, dm.z);
+            e.resetFallDistance();
+            e.setOnGround(true);
+        }
+    }
+
+    /** World height of the carried surface under the entity (as of offset), or NaN if it isn't standing on the carriage. */
+    private static double surfaceUnder(Lift l, net.minecraft.world.entity.Entity e, double offset) {
+        double best = Double.NaN;
+        double fx = e.getX(), fz = e.getZ();
+        int bx = net.minecraft.util.Mth.floor(fx), bz = net.minecraft.util.Mth.floor(fz);
+        double localY = e.getY() - offset;
+        for (int by = net.minecraft.util.Mth.floor(localY) - 1; by <= net.minecraft.util.Mth.floor(localY) + 1; by++) {
+            BlockState s = l.states.get(BlockPos.asLong(bx, by, bz));
+            if (s == null) continue;
+            for (net.minecraft.world.phys.AABB a : s.getCollisionShape(l.level, BlockPos.ZERO).toAabbs()) {
+                if (fx - bx < a.minX || fx - bx > a.maxX || fz - bz < a.minZ || fz - bz > a.maxZ) continue;
+                double t = by + a.maxY;
+                if (localY >= t - 0.75 && localY <= t + 0.4 && (Double.isNaN(best) || t > best)) best = t;
+            }
+        }
+        return Double.isNaN(best) ? Double.NaN : best + offset;
+    }
+
+    /** Before moving into the next block: winding in, the rope in that cell goes back onto the pulley. */
+    private static void startStep(Lift l) {
+        if (l.dir > 0) {
+            BlockPos r = l.basket.above(l.target);
+            BlockState s = l.level.getBlockState(r);
+            if (s.getBlock() instanceof RopeBlock) {
+                boolean free = s.getValue(RopeBlock.SPOOLED);
+                l.level.setBlock(r, Blocks.AIR.defaultBlockState(), 2 | 16);
+                if (!free) Block.popResource(l.level, l.pulley.below(), new net.minecraft.world.item.ItemStack(Content.ROPE_ITEM.get()));
+            }
+        } else if (!clearAt(l.level, l.blocks, l.target, null)) {
+            // (checked before lifting off for the first step; cells can't fill in between)
+        }
+    }
+
+    private static SoundEvent crankSound(Tier t) {
+        return switch (t) { case WOOD -> SoundEvents.WOOD_HIT; case STONE -> SoundEvents.GRINDSTONE_USE; case IRON -> SoundEvents.CHAIN_STEP; };
+    }
+
+    private static void mapPlot(Lift l, Pose3dc pose) {
+        var plot = l.sub.getPlot();
+        var bb = plot.getBoundingBox();
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int x = bb.minX(); x <= bb.maxX(); x++) for (int y = bb.minY(); y <= bb.maxY(); y++) for (int z = bb.minZ(); z <= bb.maxZ(); z++) {
+            m.set(x, y, z);
+            if (l.level.getBlockState(m).isAir()) continue;
+            Vec3 w = pose.transformPosition(new Vec3(x + 0.5, y + 0.5, z + 0.5));
+            l.map.add(new long[]{m.asLong(), BlockPos.containing(w).asLong()});
+        }
+    }
+
+    /** Put the carriage back as plain blocks at the last whole block it reached. */
+    static void finish(Lift l) {
+        ServerLevel level = l.level;
+        Map<BlockPos, Lift> active = ACTIVE.get(level);
+        if (active != null) active.remove(l.pulley);
+        if (l.sub.isRemoved()) return;
+        int k = l.step;
+        if (l.map.isEmpty()) mapPlot(l, l.sub.logicalPose());
+        if (l.dir > 0 && l.target != l.step) {
+            // Stopped mid-block while winding in: the rope cell we took back gets its rope again.
+            BlockPos r = l.basket.above(l.target);
+            if (level.getBlockState(r).canBeReplaced())
+                level.setBlock(r, Content.ROPE.get().defaultBlockState().setValue(RopeBlock.SPOOLED, true), 3);
+        }
+        record Moved(BlockPos to, BlockState state, CompoundTag tag) {}
+        List<Moved> moved = new ArrayList<>();
+        var reg = level.registryAccess();
+        for (long[] e : l.map) {
+            BlockPos local = BlockPos.of(e[0]);
+            BlockState s = level.getBlockState(local);
+            if (s.isAir()) continue;
+            BlockEntity be = level.getBlockEntity(local);
+            CompoundTag tag = null;
+            if (be != null) {
+                tag = be.saveWithFullMetadata(reg);
+                if (be instanceof Container c) c.clearContent(); // the copy below keeps the contents
+            }
+            moved.add(new Moved(BlockPos.of(e[1]).above(k), s, tag));
+        }
+        TreeService.ownRemoval(l.sub);
+        OWNED.remove(l.sub);
+        try {
+            SubLevelContainer.getContainer(level).removeSubLevel(l.sub, SubLevelRemovalReason.REMOVED);
+        } catch (Throwable t) {
+            TedPhysics.LOG.warn("Lift: could not remove its physics object: {}", t.toString());
+        }
+        PlacedBlocks placed = PlacedBlocks.get(level);
+        LongOpenHashSet carriage = new LongOpenHashSet();
+        for (Moved mv : moved) {
+            BlockState there = level.getBlockState(mv.to);
+            if (!there.isAir() && !(there.getBlock() instanceof RopeBlock)) level.destroyBlock(mv.to, true);
+            level.setBlock(mv.to, mv.state, 2 | 16);
+            if (mv.tag != null) {
+                BlockEntity nb = level.getBlockEntity(mv.to);
+                if (nb != null) {
+                    try { nb.loadWithComponents(mv.tag, reg); nb.setChanged(); } catch (Throwable ignored) {}
+                }
+            }
+            placed.add(mv.to);
+            carriage.add(mv.to.asLong());
+        }
+        for (Moved mv : moved) {
+            level.blockUpdated(mv.to, mv.state.getBlock());
+            level.sendBlockUpdated(mv.to, mv.state, mv.state, 3);
+        }
+        // Remember the placed blocks it's resting against, so next trip doesn't take them along.
+        BlockPos newBasket = l.basket.above(k);
+        LongOpenHashSet outside = new LongOpenHashSet();
+        for (long c : carriage) {
+            BlockPos p = BlockPos.of(c);
+            for (Direction d : Direction.values()) {
+                long n = p.relative(d).asLong();
+                if (!carriage.contains(n) && placed.isPlaced(n)) outside.add(n);
+            }
+        }
+        Memory mem = Memory.get(level);
+        mem.outside.remove(l.basket.asLong());
+        if (!outside.isEmpty()) mem.outside.put(newBasket.asLong(), outside);
+        mem.setDirty();
+        level.playSound(null, newBasket, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8f, 0.6f);
+        String why = l.why != null ? l.why : "tedphysics.lift.stopped";
+        say(l.operator, why, l.ropeLen - k, l.pulleyTier.title(), l.pulleyTier.depth());
+        TestTools.log("lift stopped at " + newBasket.toShortString() + " moved " + k + " rope " + (l.ropeLen - k) + " blocks " + moved.size()
+                + " reason " + why);
+    }
+
+    /** Server stopping: set every moving lift down where it is. */
+    public static void stopAll() {
+        for (Map<BlockPos, Lift> m : ACTIVE.values()) {
+            for (Lift l : new ArrayList<>(m.values())) {
+                try { finish(l); } catch (Throwable t) { TedPhysics.LOG.error("Lift stop failed", t); }
+            }
+        }
+    }
+
+    /** Does this connected build hang from a rope (a basket with rope or a pulley right above it)? */
+    public static boolean hangs(ServerLevel level, it.unimi.dsi.fastutil.longs.LongSet comp) {
+        for (var it = comp.iterator(); it.hasNext(); ) {
+            BlockPos p = BlockPos.of(it.nextLong());
+            if (!Content.isBasket(level.getBlockState(p))) continue;
+            BlockState above = level.getBlockState(p.above());
+            if (Content.isRope(above) || Content.isPulley(above)) return true;
+        }
+        return false;
+    }
+
+    @SuppressWarnings("unused")
+    private static final LongArrayList UNUSED = null;
+}

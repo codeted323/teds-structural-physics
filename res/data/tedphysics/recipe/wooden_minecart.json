@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tedphysics:module",
+      "module": "rails"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "transportation",
+  "pattern": [
+    "M M",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "tag": "minecraft:wooden_slabs"
+    }
+  },
+  "result": {
+    "id": "tedphysics:wooden_minecart",
+    "count": 1
+  }
+}

@@ -77,6 +77,7 @@ public final class TestTools {
 
     public static void register(CommandDispatcher<CommandSourceStack> d, net.minecraft.commands.CommandBuildContext ctx) {
         d.register(Commands.literal("tedphysics").requires(s -> s.hasPermission(2))
+                .then(ModuleTests.commands())
                 .then(Commands.literal("test")
                         .then(Commands.literal("fell")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -392,6 +393,7 @@ public final class TestTools {
 
     /** Called every server tick. */
     public static void tick(ServerLevel level) {
+        ModuleTests.tick(level);
         if (!DRAGS.isEmpty()) tickDrags(level);
         if (!VICTIMS.isEmpty()) tickVictims(level);
         if (PROBES.isEmpty()) return;

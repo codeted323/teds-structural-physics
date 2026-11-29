@@ -1,0 +1,11 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -46 150 -46 46 150 46 minecraft:stone
+tedphysics m cart wood_on_wood_exp4 -45 151 -40 wood wood
+tedphysics m cart wood_on_iron_exp5 -45 151 -36 wood iron
+tedphysics m cart stone_on_stone_exp6 -45 151 -32 stone stone
+tedphysics m cart stone_on_iron_exp6.5 -45 151 -28 stone iron
+tedphysics m cart iron_on_wood_exp4 -45 151 -24 iron wood
+tedphysics m cart iron_on_stone_exp6 -45 151 -20 iron stone
+tedphysics m cart iron_on_iron_exp8 -45 151 -16 iron iron
+sleep 6

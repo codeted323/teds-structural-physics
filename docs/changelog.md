@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0: rope, lifts, rails
+Each is its own module with an on/off switch (off also removes its recipes) and its own settings.
+- **Rope:** grass and ferns drop plant fiber; fiber or string craft into rope; rope hangs, climbs like a vine, and
+  extends downward when you right-click it with more rope.
+- **Lifts:** pulleys, crank wheels and baskets in wood, stone and iron. Build a carriage onto a basket and crank it
+  up and down. Pulley tier sets depth, crank tier speed, basket tier load. Carriages keep chest contents and carry
+  riders, and go back to plain blocks whenever they stop.
+- **Rails:** wooden and stone rails and carts, slower than iron.
+- Field Guide entries for all three. Test commands under `/tedphysics m ...` (see tests/README.md).
+
 ## 0.6.0: dirt tunnels
 - Dirt ceilings you dig out from under need props. Wood or stone in the ceiling, or a post or beam right under it,
   holds the dirt within 2 blocks. An open stretch over 6 blocks, or over 2 wide, dusts, creaks and crumbles for

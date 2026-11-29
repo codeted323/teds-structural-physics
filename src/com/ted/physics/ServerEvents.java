@@ -41,6 +41,12 @@ public class ServerEvents {
             }
         }
         SoilRoofs.onDug(level, e.getPlayer() instanceof ServerPlayer sp2 ? sp2 : null, pos);
+        if (Config.ROPE_ENABLED.get() && !e.getPlayer().isCreative()
+                && (e.getState().is(net.minecraft.world.level.block.Blocks.SHORT_GRASS) || e.getState().is(net.minecraft.world.level.block.Blocks.TALL_GRASS)
+                || e.getState().is(net.minecraft.world.level.block.Blocks.FERN) || e.getState().is(net.minecraft.world.level.block.Blocks.LARGE_FERN))
+                && level.random.nextDouble() < Config.FIBER_CHANCE.get()) {
+            net.minecraft.world.level.block.Block.popResource(level, pos, new net.minecraft.world.item.ItemStack(com.ted.physics.content.Content.PLANT_FIBER.get()));
+        }
         placed.remove(pos);
         StressEngine.forgetBlock(level, pos);
         for (Direction d : Direction.values()) StressEngine.markDirty(level, pos.relative(d));
@@ -96,6 +102,7 @@ public class ServerEvents {
         TreeService.ensureObserver(level);
         StressEngine.tick(level);
         SoilRoofs.tick(level);
+        LiftService.tick(level);
         TreeService.tick(level);
         HookService.tick(level);
         Runaway.tick(level);
@@ -115,6 +122,9 @@ public class ServerEvents {
             Notches.abortMining(sp, e.getPos());
         }
     }
+
+    @SubscribeEvent
+    public void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e) { LiftService.stopAll(); }
 
     @SubscribeEvent
     public void onCommands(net.neoforged.neoforge.event.RegisterCommandsEvent e) {

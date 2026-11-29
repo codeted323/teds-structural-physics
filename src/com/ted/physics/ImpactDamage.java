@@ -39,7 +39,7 @@ public final class ImpactDamage {
         double minSpeed = Config.IMPACT_MIN_SPEED.get();
         long now = level.getGameTime();
         for (SubLevel s : c.getAllSubLevels()) {
-            if (!(s instanceof ServerSubLevel sub) || s.isRemoved()) continue;
+            if (!(s instanceof ServerSubLevel sub) || s.isRemoved() || LiftService.owns(sub)) continue;
             Vector3dc v = sub.latestLinearVelocity;
             Vector3dc w = sub.latestAngularVelocity;
             if (v.length() < minSpeed * 0.5 && w.length() < 0.3) continue;

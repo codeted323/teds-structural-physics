@@ -143,6 +143,19 @@ public final class StressEngine {
         }
         handled.addAll(comp);
         if (comp.isEmpty() || tooBig) return;
+        // A carriage hanging on a lift rope is held by the rope, not by its own reach.
+        if (LiftService.hangs(level, comp)) {
+            LongArrayList sp = new LongArrayList();
+            it.unimi.dsi.fastutil.bytes.ByteArrayList sc = new it.unimi.dsi.fastutil.bytes.ByteArrayList();
+            for (LongIterator it = comp.iterator(); it.hasNext(); ) {
+                long p = it.nextLong();
+                removeStress(st, p);
+                putStress(st, p, (byte) 0);
+                sp.add(p); sc.add((byte) 0);
+            }
+            broadcast(level, seed, new long[0], sp.toLongArray(), sc.toByteArray());
+            return;
+        }
 
         // 2. Repeatedly remove whatever is over its limit (and whatever loses its path to support as a result).
         LongOpenHashSet fall = new LongOpenHashSet();
@@ -214,7 +227,7 @@ public final class StressEngine {
         if (!level.isLoaded(pos)) return;
         BlockState s = level.getBlockState(pos);
         if (s.isAir()) { placed.remove(key); return; }
-        if (!Materials.structural(level, pos, s)) return;
+        if (!Materials.structural(level, pos, s) || com.ted.physics.content.Content.isRope(s)) return;
         if (comp.add(key)) q.enqueue(key);
     }
 

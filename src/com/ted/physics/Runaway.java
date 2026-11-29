@@ -26,7 +26,7 @@ public final class Runaway {
         if (c == null) return;
         for (SubLevel s : c.getAllSubLevels()) {
             if (!(s instanceof ServerSubLevel sub) || s.isRemoved()) continue;
-            if (TreeService.isFalling(sub) || HookService.isHooked(sub)) continue; // steered directly, not by the engine
+            if (TreeService.isFalling(sub) || HookService.isHooked(sub) || LiftService.owns(sub)) continue; // steered directly, not by the engine
             RigidBodyHandle rb0;
             try { rb0 = RigidBodyHandle.of(sub); } catch (Throwable t) { continue; }
             if (rb0 == null || !rb0.isValid()) continue;

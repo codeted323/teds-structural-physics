@@ -51,6 +51,30 @@ profile's `config` folder:
 | `caveInMinRadius` / `caveInMaxRadius` | `4` / `6` | Size of a cave-in, in blocks out from the weak spot along the tunnel. |
 | `creativeDigs` | `false` | Also watch ceilings dug out in creative mode. |
 
+### `[rope]`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | Grass drops plant fiber; fiber and string craft into rope. Off: no drops, no rope recipes (restart for recipes). |
+| `fiberChance` | `0.35` | Chance that breaking grass or a fern by hand drops plant fiber. |
+
+### `[lift]`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | Pulleys, cranks and baskets work and can be crafted. Needs rope on. |
+| `woodenPulleyDepth` / `stonePulleyDepth` / `ironPulleyDepth` | `24` / `64` / `192` | How deep each pulley reaches (blocks of rope). |
+| `woodenCrankSpeed` / `stoneCrankSpeed` / `ironCrankSpeed` | `1.5` / `2.5` / `4.0` | Lift speed, blocks per second. |
+| `woodenBasketCapacity` / `stoneBasketCapacity` / `ironBasketCapacity` | `16` / `48` / `128` | Most blocks a basket carries, itself included. |
+
+### `[rails]`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | Wooden/stone rails and carts are slower than iron and can be crafted. Off: vanilla speed, no recipes. |
+| `woodenRailSpeed` / `stoneRailSpeed` | `4` / `6` | Top speed on these rails, blocks per second (iron rails: 8). |
+| `woodenCartSpeed` / `stoneCartSpeed` | `5` / `6.5` | Top speed of these carts on any rail (iron minecart: 8). |
+
 ## Display (`tedphysics-client.toml`)
 
 | Setting | Default | What it does |

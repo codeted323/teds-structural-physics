@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tedphysics:module",
+      "module": "rope"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F",
+    "F",
+    "F"
+  ],
+  "key": {
+    "F": {
+      "item": "tedphysics:plant_fiber"
+    }
+  },
+  "result": {
+    "id": "tedphysics:rope",
+    "count": 2
+  }
+}

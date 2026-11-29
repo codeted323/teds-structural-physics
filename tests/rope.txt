@@ -1,0 +1,14 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -45 150 -45 45 150 45 minecraft:stone
+setblock 0 170 0 minecraft:stone
+setblock 0 169 0 tedphysics:rope
+setblock 0 168 0 tedphysics:rope
+setblock 0 167 0 tedphysics:rope
+sleep 1
+tedphysics m column r_hung 0 170 0 5
+setblock 0 170 0 minecraft:air
+sleep 2
+tedphysics m column r_dropped_3_items 0 170 0 5
+tedphysics m grass -30 151 -30 60
+sleep 1

@@ -1,0 +1,7 @@
+{
+  "parent": "tedphysics:block/basket_base",
+  "textures": {
+    "side": "minecraft:block/oak_planks",
+    "rope": "tedphysics:block/rope"
+  }
+}

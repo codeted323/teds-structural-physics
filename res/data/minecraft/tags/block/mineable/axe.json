@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "tedphysics:wooden_pulley",
+    "tedphysics:wooden_crank",
+    "tedphysics:wooden_basket",
+    "tedphysics:wooden_rail",
+    "tedphysics:rope"
+  ]
+}

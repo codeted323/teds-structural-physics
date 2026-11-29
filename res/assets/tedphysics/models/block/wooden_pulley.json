@@ -1,0 +1,8 @@
+{
+  "parent": "tedphysics:block/pulley_base",
+  "textures": {
+    "frame": "minecraft:block/stripped_oak_log",
+    "wheel": "minecraft:block/oak_planks",
+    "rope": "tedphysics:block/rope"
+  }
+}

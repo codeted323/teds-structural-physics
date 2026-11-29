@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "tedphysics:stone_pulley",
+    "tedphysics:stone_crank",
+    "tedphysics:stone_basket",
+    "tedphysics:iron_pulley",
+    "tedphysics:iron_crank",
+    "tedphysics:iron_basket",
+    "tedphysics:stone_rail"
+  ]
+}

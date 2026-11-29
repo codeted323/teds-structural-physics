@@ -9,6 +9,9 @@ A small Minecraft mod that makes building and tree-cutting feel physical, built 
   **H** key shows a green → yellow → red heatmap of every span.
 - **Dirt tunnels need shoring.** Dig out under dirt and the ceiling needs props (wood or stone in the
   ceiling, or posts in the walls) every few blocks, or it dusts, creaks and caves in.
+- **Rope and lifts.** Grass drops plant fiber for rope. Hang a pulley, crank and basket, build a carriage
+  onto the basket and crank it up and down a mineshaft. Wood, stone and iron tiers set depth, speed and load.
+- **Wooden and stone rails and carts.** Cheap early tracks, slower than iron.
 - **Stairs work as braces.** A stair block under an overhang carries it like a diagonal brace.
 - **Trees really fall.** Chop the base and the whole tree tips over, crashes down, can hurt you, and
   stays a log you can drag (or breaks into items, if you turn that on). In Lumberjack mode you notch the trunk to choose which way it goes.

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "spooled=false": {
+      "model": "tedphysics:block/rope"
+    },
+    "spooled=true": {
+      "model": "tedphysics:block/rope"
+    }
+  }
+}

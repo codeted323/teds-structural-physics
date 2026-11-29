@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/rail_curved",
+  "textures": {
+    "rail": "tedphysics:block/stone_rail_corner"
+  }
+}

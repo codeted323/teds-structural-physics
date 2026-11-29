@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tedphysics:block/iron_pulley"
+    }
+  }
+}

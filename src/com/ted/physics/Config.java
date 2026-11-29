@@ -33,6 +33,18 @@ public final class Config {
     public static final ModConfigSpec.IntValue ROOF_COLLAPSE_MAX;
     public static final ModConfigSpec.BooleanValue ROOF_CREATIVE;
 
+    public static final ModConfigSpec.BooleanValue ROPE_ENABLED;
+    public static final ModConfigSpec.DoubleValue FIBER_CHANCE;
+    public static final ModConfigSpec.BooleanValue LIFT_ENABLED;
+    public static final ModConfigSpec.IntValue[] PULLEY_DEPTH = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.DoubleValue[] CRANK_SPEED = new ModConfigSpec.DoubleValue[3];
+    public static final ModConfigSpec.IntValue[] BASKET_CAPACITY = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.BooleanValue RAILS_ENABLED;
+    public static final ModConfigSpec.DoubleValue WOODEN_RAIL_SPEED;
+    public static final ModConfigSpec.DoubleValue STONE_RAIL_SPEED;
+    public static final ModConfigSpec.DoubleValue WOODEN_CART_SPEED;
+    public static final ModConfigSpec.DoubleValue STONE_CART_SPEED;
+
     public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec.IntValue INDICATOR_LEVEL;
     public static final ModConfigSpec.IntValue INDICATOR_RANGE;
@@ -105,6 +117,47 @@ public final class Config {
                 .defineInRange("caveInMaxRadius", 6, 1, 16);
         ROOF_CREATIVE = b.comment("Also watch ceilings dug out in creative mode.")
                 .define("creativeDigs", false);
+        b.pop();
+        b.push("rope");
+        ROPE_ENABLED = b.comment("Grass drops plant fiber; fiber and string craft into rope you can hang and climb.",
+                        "Off: no fiber drops and no rope recipes (rope you already have still works). Restart to change recipes.")
+                .define("enabled", true);
+        FIBER_CHANCE = b.comment("Chance that breaking grass or a fern by hand drops plant fiber.")
+                .defineInRange("fiberChance", 0.35, 0.0, 1.0);
+        b.pop();
+        b.push("lift");
+        LIFT_ENABLED = b.comment("Pulleys, cranks and baskets: build a carriage on a basket and crank it up and down a rope.",
+                        "Pulley tier = how deep, crank tier = how fast, basket tier = how many blocks it carries. Needs rope on.")
+                .define("enabled", true);
+        String[] tn = {"wooden", "stone", "iron"};
+        int[] depth = {24, 64, 192};
+        double[] speed = {1.5, 2.5, 4.0};
+        int[] cap = {16, 48, 128};
+        for (int i = 0; i < 3; i++) {
+            PULLEY_DEPTH[i] = b.comment("Most rope a " + tn[i] + " pulley pays out (blocks deep).")
+                    .defineInRange(tn[i] + "PulleyDepth", depth[i], 1, 1024);
+        }
+        for (int i = 0; i < 3; i++) {
+            CRANK_SPEED[i] = b.comment("How fast a " + tn[i] + " crank moves the lift (blocks per second).")
+                    .defineInRange(tn[i] + "CrankSpeed", speed[i], 0.1, 20.0);
+        }
+        for (int i = 0; i < 3; i++) {
+            BASKET_CAPACITY[i] = b.comment("Most blocks a " + tn[i] + " basket carries (the basket and everything built onto it).")
+                    .defineInRange(tn[i] + "BasketCapacity", cap[i], 1, 4096);
+        }
+        b.pop();
+        b.push("rails");
+        RAILS_ENABLED = b.comment("Wooden and stone rails and carts: cheap, and slower than iron.",
+                        "Off: they run at vanilla speed and their recipes go away (restart to change recipes).")
+                .define("enabled", true);
+        WOODEN_RAIL_SPEED = b.comment("Top speed on wooden rails, blocks per second (vanilla rails: 8).")
+                .defineInRange("woodenRailSpeed", 4.0, 0.5, 8.0);
+        STONE_RAIL_SPEED = b.comment("Top speed on stone rails, blocks per second.")
+                .defineInRange("stoneRailSpeed", 6.0, 0.5, 8.0);
+        WOODEN_CART_SPEED = b.comment("Top speed of a wooden cart on any rail, blocks per second (iron minecart: 8).")
+                .defineInRange("woodenCartSpeed", 5.0, 0.5, 8.0);
+        STONE_CART_SPEED = b.comment("Top speed of a stone cart on any rail, blocks per second.")
+                .defineInRange("stoneCartSpeed", 6.5, 0.5, 8.0);
         b.pop();
         COMMON_SPEC = b.build();
 

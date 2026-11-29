@@ -63,6 +63,34 @@ watched, so natural caves, overhangs and the rubble from a cave-in stay as they 
 
 Sand and gravel already fall in vanilla the moment you dig under them, so they're left out.
 
+## Rope
+
+Breaking short grass, tall grass or ferns by hand drops Plant Fiber about a third of the time. Recipes: 3 fiber in a
+column = 2 rope, 3 string in a column = 3 rope, 4 fiber = 1 string. Rope hangs from the underside of a block (or from
+rope or a pulley) and falls if that goes. Climb it like a vine. Right-click hanging rope with rope to add to the bottom.
+
+## Lifts
+
+Parts: a **Pulley** hung under a beam, a **Crank Wheel** touching the pulley, rope straight down from the pulley, and a
+**Basket** on the rope end. Build a floor, walls, chests, whatever, onto the basket: everything you built that touches
+it rides along. Right-click the crank to raise, sneak + right-click (empty hand) to lower, right-click again to stop.
+
+- **Pulley tier = depth** (wood 24, stone 64, iron 192 blocks). The pulley pays out its own rope as it lowers and
+  winds it back in going up; rope you hung yourself pops back out as items at the top.
+- **Crank tier = speed** (wood 1.5, stone 2.5, iron 4 blocks a second).
+- **Basket tier = load** (wood 16, stone 48, iron 128 blocks, the basket included).
+- It stops at the top, when it lands on something, when the pulley runs out of reach, or when you stop it, always
+  on a whole block. At rest it's plain blocks again, so it saves like any build, and a carriage hanging on its rope
+  doesn't need span support.
+- While it moves, the carriage is one physics object; you, mobs and dropped items ride on it. Blocks above the pulley
+  never come along, and a lift left touching a station's floor won't take the station on its next trip.
+
+## Rails and carts
+
+Wooden rails (planks + sticks, 16) and stone rails (cobblestone + sticks, 16) work like plain rails with lower top
+speeds: 4 and 6 blocks a second (iron: 8). Wooden carts (5 wooden slabs) and stone carts (5 cobblestone) top out at
+5 and 6.5. A cart goes at the slower of its own and its rail's limit, so an iron minecart on wooden rails does 4.
+
 ## Stairs as braces
 
 A stair placed under an overhang acts as a diagonal brace: the block diagonally up from it is carried

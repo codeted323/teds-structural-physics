@@ -230,6 +230,8 @@ public final class TreeService {
         }
     }
 
+    static void ownRemoval(ServerSubLevel s) { OWN_REMOVALS.add(s); }
+
     static void ensureObserver(ServerLevel level) {
         SubLevelContainer c;
         try {
@@ -277,6 +279,7 @@ public final class TreeService {
                 ServerSubLevel s = it.next();
                 if (s.getLevel() != level) continue;
                 it.remove();
+                if (LiftService.owns(s)) continue;
                 Vector3dc pos = s.logicalPose().position();
                 Fell best = null;
                 double bestD = 18 * 18;
@@ -458,7 +461,7 @@ public final class TreeService {
         List<ServerSubLevel> trunks = new ArrayList<>();
         for (var sl : c.getAllSubLevels()) {
             if (!(sl instanceof ServerSubLevel s) || s.isRemoved()) continue;
-            if (!isTrunk(s)) continue;
+            if (LiftService.owns(s) || !isTrunk(s)) continue;
             FIRST_SEEN.putIfAbsent(s, now);
             trunks.add(s);
         }

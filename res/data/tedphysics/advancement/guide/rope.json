@@ -1,0 +1,33 @@
+{
+  "parent": "tedphysics:guide/root",
+  "display": {
+    "icon": {
+      "id": "tedphysics:rope"
+    },
+    "title": {
+      "text": "Learning the Ropes"
+    },
+    "description": {
+      "text": "Break grass and ferns by hand for Plant Fiber. Three fiber in a column make 2 rope (three string make 3). Rope hangs from the underside of a block; climb it like a vine. Right-click hanging rope with more rope to lengthen it."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tedphysics:rope"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

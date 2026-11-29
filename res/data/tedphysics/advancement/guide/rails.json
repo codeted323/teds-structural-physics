@@ -1,0 +1,38 @@
+{
+  "parent": "tedphysics:guide/root",
+  "display": {
+    "icon": {
+      "id": "tedphysics:wooden_rail"
+    },
+    "title": {
+      "text": "Cheap Tracks"
+    },
+    "description": {
+      "text": "Wooden rails (planks + sticks) and stone rails (cobblestone + sticks) are cheap but slower: 4 and 6 blocks a second, against 8 on iron. Wooden and stone carts (slabs or cobblestone) top out at 5 and 6.5. Mix and match: you go at the slower of the two."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "#minecraft:rails"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

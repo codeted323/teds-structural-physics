@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tedphysics:module",
+      "module": "lift"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MRM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "tag": "c:ingots/iron"
+    },
+    "R": {
+      "item": "tedphysics:rope"
+    }
+  },
+  "result": {
+    "id": "tedphysics:iron_pulley",
+    "count": 1
+  }
+}

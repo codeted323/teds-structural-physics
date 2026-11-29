@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tedphysics:block/stone_crank",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "tedphysics:block/stone_crank",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tedphysics:block/stone_crank",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tedphysics:block/stone_crank",
+      "y": 270
+    }
+  }
+}

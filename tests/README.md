@@ -31,3 +31,10 @@ All pass, including the poof race and every downhill drag.
 ## Previous results (0.5.1)
 All felling, span and drag cases pass, including dragging over a fallen log and dragging felled branching oaks.
 Trees falling on a villager did 1 to 7 hearts (by size and where they hit), knocked it back about 11 m/s, no launch.
+
+## Rope, lifts, rails (0.7.0)
+- `rope.txt`: rope hangs and drops when its support goes; grass drops fiber.
+- `lift.txt`: seven lifts (land, raise to top, out of rope, too heavy, blocked, iron, stop midway) with chests and riders.
+- `carts.txt`: top speed of each cart on each rail.
+- `all.txt`: all of the above in one world (run once with every module on, once with them off).
+Commands: `/tedphysics m lift|crank|liftcheck|column|grass|cart|recipes`.
