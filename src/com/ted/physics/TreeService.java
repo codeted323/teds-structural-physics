@@ -120,7 +120,9 @@ public final class TreeService {
         cx /= logs.size(); cy /= logs.size(); cz /= logs.size();
         List<ItemStack> drops = new ArrayList<>();
         for (long l : logs) addDrops(level, BlockPos.of(l), drops);
-        for (long l : leaves) addDrops(level, BlockPos.of(l), drops);
+        List<ItemStack> leafDrops = new ArrayList<>();
+        for (long l : leaves) addDrops(level, BlockPos.of(l), leafDrops);
+        if (Config.TREE_BREAKUP.get()) drops.addAll(leafDrops);
 
         Vector3d dir;
         if (forcedDir != null) {
@@ -132,6 +134,15 @@ public final class TreeService {
         }
         dir.normalize();
         BlockState leaf = Config.FELLING_MODE.get() != Config.FellingMode.VANILLA ? shatterCanopy(level, logs, leaves) : null;
+        if (!Config.TREE_BREAKUP.get() && leaf != null) {
+            // The trunk stays a log you can drag around; the canopy's saplings and sticks drop now, as it shatters.
+            for (ItemStack st : leafDrops) {
+                net.minecraft.world.entity.item.ItemEntity e = new net.minecraft.world.entity.item.ItemEntity(level,
+                        cx + 0.5 + (level.random.nextDouble() - 0.5) * 4, cy + 1, cz + 0.5 + (level.random.nextDouble() - 0.5) * 4, st.copy());
+                e.setDefaultPickUpDelay();
+                level.addFreshEntity(e);
+            }
+        }
         PENDING.add(new Fell(level, new Vec3(cx + 0.5, cy + 0.5, cz + 0.5), dir, level.getGameTime(), drops, true, pos.immutable(), logs, leaf));
     }
 

@@ -60,8 +60,9 @@ public final class Config {
                 .defineEnum("fellingMode", FellingMode.LUMBERJACK);
         TREE_TIP_STRENGTH = b.comment("How hard felled trees are pushed over.")
                 .defineInRange("tipStrength", 1.0, 0.0, 5.0);
-        TREE_BREAKUP = b.comment("After a felled tree stops moving, it breaks into item drops.")
-                .define("breakIntoItems", true);
+        TREE_BREAKUP = b.comment("After a felled tree stops moving, it breaks into item drops. Off: the trunk stays as a",
+                        "log you can drag around (the canopy's saplings and sticks drop when it shatters).")
+                .define("breakIntoItems", false);
         TREE_SETTLE_SECONDS = b.comment("Seconds a fallen tree must lie still before breaking into items.")
                 .defineInRange("settleSeconds", 15, 0, 300);
         TREE_MAX_SECONDS = b.comment("Break the tree into items after this many seconds even if it is still moving.")

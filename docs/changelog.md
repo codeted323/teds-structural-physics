@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+- Felled trees now stay as logs by default (`breakIntoItems = false`). The canopy's saplings and sticks drop when it
+  shatters at the final chop. Turn `breakIntoItems` back on to have settled trees break into items as before.
+
 ## 0.5.2
 - Fixed trees occasionally "poofing" right after being cut: when a stray scrap (like leftover leaves) became a physics
   object a tick before the trunk, the scrap was taken for the tree and the real trunk was snapped off as a "branch".
