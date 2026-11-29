@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0: trees and the Log Hook rebuilt
+- **Trees fall on a hinge.** A cut tree always falls, pivoting on the stump toward its biggest cut (the finishing chop counts).
+  It swings like a real tree, slow then fast, under full control: no bouncing away, no getting propped up.
+  Leaves in its path (its own or other trees') break. When a log hits something solid, the canopy shatters and the
+  trunk lands with a thud. Trunks still stop on other trunks.
+- **The Log Hook drags like a stick on a rope.** The hooked point follows you; the log trails behind in a line,
+  resting on the ground. It's dragged up steps of up to 2 blocks, never rises over your head, and is never given
+  any speed, so it can't be flung. Its leaves come off when hooked, and leaves it's pulled into break.
+  Hooked near the middle it's slower and swings into line behind you.
+
 ## 0.3.9
 - The object you're dragging with the Log Hook can no longer hurt you (it swings around behind you).
 - A single physics impact does at most 7 hearts of damage.

@@ -35,7 +35,7 @@ import java.util.WeakHashMap;
 public final class TreeService {
     private TreeService() {}
 
-    record Fell(ServerLevel level, Vec3 center, Vector3d dir, long tick, List<ItemStack> drops, boolean tree) {}
+    record Fell(ServerLevel level, Vec3 center, Vector3d dir, long tick, List<ItemStack> drops, boolean tree, BlockPos cut) {}
 
     static final class Tracked {
         final ServerSubLevel sub;
@@ -45,6 +45,7 @@ public final class TreeService {
         final boolean tree;
         int stillTicks;
         int kicks;
+        TreeFall fall;
         Tracked(ServerSubLevel sub, List<ItemStack> drops, Vector3d dir, long startTick, boolean tree) {
             this.sub = sub; this.drops = drops; this.dir = dir; this.startTick = startTick; this.tree = tree;
         }
@@ -116,7 +117,7 @@ public final class TreeService {
             if (dir.lengthSquared() < 1e-6) dir.set(1, 0, 0);
         }
         dir.normalize();
-        PENDING.add(new Fell(level, new Vec3(cx + 0.5, cy + 0.5, cz + 0.5), dir, level.getGameTime(), drops, true));
+        PENDING.add(new Fell(level, new Vec3(cx + 0.5, cy + 0.5, cz + 0.5), dir, level.getGameTime(), drops, true, pos.immutable()));
     }
 
     /** A player broke some other block: if a tall, thin piece breaks loose above it, tip it over too. */
@@ -128,7 +129,7 @@ public final class TreeService {
         if (dir.lengthSquared() < 1e-6) dir.set(1, 0, 0);
         dir.normalize();
         PENDING.add(new Fell(level, new Vec3(pos.getX() + 0.5, pos.getY() + 2.5, pos.getZ() + 0.5), dir,
-                level.getGameTime(), new ArrayList<>(), false));
+                level.getGameTime(), new ArrayList<>(), false, null));
     }
 
     private static boolean isLog(ServerLevel level, PlacedBlocks placed, BlockPos p) {
@@ -205,7 +206,11 @@ public final class TreeService {
                 if (best != null) {
                     if (!best.tree && !tallAndThin(s)) continue; // only columns and posts tip; slabs just drop
                     PENDING.remove(best);
-                    TRACKED.add(new Tracked(s, best.drops, best.dir, now, best.tree));
+                    Tracked tr = new Tracked(s, best.drops, best.dir, now, best.tree);
+                    if (best.tree && best.cut != null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
+                        tr.fall = TreeFall.create(level, s, best.cut, best.dir);
+                    }
+                    TRACKED.add(tr);
                 }
             }
         }
@@ -216,11 +221,15 @@ public final class TreeService {
             if (t.sub.getLevel() != level) continue;
             if (t.sub.isRemoved()) { it.remove(); continue; }
             long age = now - t.startTick;
-            // Tip it over: a few gentle pushes in the first second.
-            if (Config.FELLING_MODE.get() != Config.FellingMode.VANILLA && t.kicks < 3 && age >= 3 && age <= 80 && age % 3 == 0) {
+            // Trees swing over on their hinge, fully controlled, until they land.
+            if (t.fall != null && !t.fall.done) {
+                t.fall.tick(level);
+                continue;
+            }
+            // Other tall pieces (posts from collapses): a few gentle pushes in the first second.
+            if (t.fall == null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA && t.kicks < 3 && age >= 3 && age <= 80 && age % 3 == 0) {
                 if (kick(t)) t.kicks++;
             }
-            if (t.tree && age >= 2 && age < 400 && age % 2 == 0 && !HookService.isHooked(t.sub)) brittle(level, t);
             if (!t.tree || !Config.TREE_BREAKUP.get()) {
                 if (age > 100) it.remove();
                 continue;
@@ -337,6 +346,12 @@ public final class TreeService {
     }
 
     /** Nearby physics objects for the log hook. */
+    /** Is this object a tree still in the middle of its controlled fall? */
+    public static boolean isFalling(ServerSubLevel sub) {
+        for (Tracked t : TRACKED) if (t.sub == sub && t.fall != null && !t.fall.done) return true;
+        return false;
+    }
+
     public static List<ServerSubLevel> nearby(ServerLevel level, Vec3 at, double radius) {
         List<ServerSubLevel> out = new ArrayList<>();
         try {

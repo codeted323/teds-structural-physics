@@ -56,12 +56,12 @@ There are three felling modes (setting: `fellingMode`):
 - **FALL_AWAY**: break the base log and the whole tree tips over away from you.
 - **LUMBERJACK** (default): you notch the trunk to choose which way it falls.
 
-In every mode except VANILLA, a falling tree is a real physics object. It crashes through things, can
-hurt anyone it hits, and once it has lain still for 15 seconds (or after 90 seconds at most) it breaks
-apart into the logs, saplings and sticks you'd normally get.
-
-A falling tree's leaves are brittle: leaves it pushes into on neighboring trees break, and its own leaves
-snap off when they hit something solid, so canopies don't hold a tree up. Logs still collide for real.
+In every mode except VANILLA, a cut tree **always falls**. It pivots on the stump like a real tree on its
+hinge wood: it starts slowly, speeds up, and swings down until a log hits something solid. Leaves in its way
+(its own or other trees') just break; only trunks and solid blocks stop it. When it lands, the canopy shatters
+and the trunk comes down with a thud. From then on it's a normal physics object: it can hurt anyone it hits on the
+way down, and once it has lain still for 15 seconds (or after 90 seconds at most) it breaks apart into the logs,
+saplings and sticks you'd normally get.
 
 ### Lumberjack notching
 
@@ -73,9 +73,9 @@ Any natural trunk log with at least two more logs above it can be notched.
   and deeper with each chop, with grain lines bunching toward the middle.
 - **When one more chop will drop the tree, the wedge pulses red** and the tree creaks and sheds dust.
   With the heatmap on (H), the cut log goes green → yellow → red, hitting full red at that last chop.
-- **Which way it falls:** toward the most deeply notched side, unless that's the side you're finishing from.
-  So the real-life technique works: cut a notch on the side you want it to fall toward, then walk around
-  and finish from the back. If you only ever cut from one side, it falls toward you, so watch out.
+- **Which way it falls:** always toward the side with the biggest cut, counting the finishing chop.
+  Cut a deep notch on the side you want it to fall toward, then finish from the back with less. If you only ever
+  cut from one side, it falls toward you, so watch out.
 
 ## The Log Hook
 
@@ -87,15 +87,17 @@ I I
   S
 ```
 
-- **Hold right-click** while your crosshair is on any part of a fallen log or loose physics object (within 6 blocks) to hook it. A rope runs from your hand to
-  the nearest wood block. Let go to drop it.
-- The rope is about 1.5 blocks long and doesn't stretch. Once it's taut you can't walk farther away;
-  you drag the object along instead. You walk at about 60% speed while dragging.
-- If it catches on a step, it hops up so you can pull it over a block (at most every 2 seconds).
-- While you're standing on it or pressed against it, it holds still. Step clear to start pulling again.
-- If it's wedged and you keep straining for about a second, the rope slips off with a snap.
-- Leaves that scrape against things snap off, sometimes dropping a stick. Leaves on standing trees that it's pulled into break, so it can't hang up in a canopy. Grass, flowers and brush in
-  its path get flattened.
+- **Hold right-click** while your crosshair is on any part of a fallen log (within 6 blocks) to hook it.
+  Let go to drop it.
+- It's a stick on a rope: the hooked point follows you at about 1.5 blocks, and the rest trails behind you in a
+  line, lying on the ground. Hook it at an end and it follows straight behind you; hook it in the middle and it's
+  slower and swings around into line.
+- It's dragged up steps of up to 2 blocks, but not up anything taller, and never over your head. One end (or
+  the middle, on a bump) always rests on something.
+- It's never thrown: it moves only as far as you pull it, and when you let go it just lies there.
+- Its leaves come off when you hook it (sometimes dropping sticks). Leaves it's pulled into break, and grass and
+  flowers get flattened.
+- If it's wedged and you keep pulling for a couple of seconds, the rope slips off with a snap.
 - **Sneak + right-click** a block with the hook to inspect its reach and current strain.
 
 ## Impact damage

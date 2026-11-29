@@ -41,7 +41,10 @@ public class LogHookItem extends Item {
             player.displayClientMessage(Component.translatable("tedphysics.log_hook.nothing"), true);
             return InteractionResultHolder.fail(stack);
         }
-        HookService.start(sp, target);
+        if (!HookService.start(sp, target)) {
+            player.displayClientMessage(Component.translatable("tedphysics.log_hook.nothing"), true);
+            return InteractionResultHolder.fail(stack);
+        }
         player.displayClientMessage(Component.translatable("tedphysics.log_hook.hooked"), true);
         sl.playSound(null, player.blockPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 1f, 0.8f);
         sl.playSound(null, player.blockPosition(), SoundEvents.LEASH_KNOT_PLACE, SoundSource.PLAYERS, 1f, 1f);

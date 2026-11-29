@@ -97,7 +97,11 @@ public final class Notches extends SavedData {
 
     public static boolean rawSpeed() { return RAW.get(); }
 
-    /** The log is cut through: which way does the tree fall? Clears the notch. */
+    /**
+     * The log is cut through: which way does the tree fall? Toward whichever side has the biggest cut, counting the
+     * finishing chop. Real technique works: notch deep on the side you want it to go, finish from the back with less.
+     * Clears the notch.
+     */
     public static Vector3d fallDirection(ServerPlayer p, BlockPos pos) {
         ServerLevel level = p.serverLevel();
         Mining m = MINING.remove(p.getUUID());
@@ -105,14 +109,14 @@ public final class Notches extends SavedData {
         Notches n = get(level);
         float[] c = n.cuts.remove(pos.asLong());
         if (c != null) { n.setDirty(); sync(level, pos, null); }
+        float[] cut = c == null ? new float[4] : c.clone();
+        float total = Math.min(1f, cut[0] + cut[1] + cut[2] + cut[3]);
+        cut[last.get2DDataValue()] += Math.max(0f, 1f - total); // the finishing chop
         Direction toward = last;
-        float best = 0.2f;
-        if (c != null) {
-            for (Direction d : Direction.Plane.HORIZONTAL) {
-                if (d == last) continue;
-                float v = c[d.get2DDataValue()];
-                if (v >= best) { best = v; toward = d; }
-            }
+        float best = cut[last.get2DDataValue()];
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            float v = cut[d.get2DDataValue()];
+            if (v > best + 1e-4f) { best = v; toward = d; }
         }
         return new Vector3d(toward.getStepX(), 0, toward.getStepZ());
     }
