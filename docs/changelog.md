@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+- The canopy shatters at the final chop; only the trunk falls. (Leaves on a falling body were launching trees like
+  cannons, and made big trees too large to fall.)
+- If nothing turns a cut trunk into a physics object within a few ticks, this mod does it itself, so cut trees always fall.
+- After landing, the trunk is held still for a moment, released with no speed, then speed-limited for a few seconds.
+  Caught early on something low (a slope), it keeps tipping gently instead.
+- Every physics body is woken before it's moved or changed (avoids Sable's "island should be awake" crash).
+
 ## 0.4.0: trees and the Log Hook rebuilt
 - **Trees fall on a hinge.** A cut tree always falls, pivoting on the stump toward its biggest cut (the finishing chop counts).
   It swings like a real tree, slow then fast, under full control: no bouncing away, no getting propped up.

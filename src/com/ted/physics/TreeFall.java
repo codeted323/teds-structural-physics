@@ -43,6 +43,9 @@ final class TreeFall {
     double theta = 0, omega = 0.35;
     int ticks = 0;
     boolean done = false;
+    int hold = -1;      // ticks left holding the landed trunk still (engine catches up), then
+    int settle = -1;    // ticks left of gentle speed limits after release
+    Vector3d restPos; Quaterniond restQ;
 
     private TreeFall(ServerSubLevel sub, Vector3d hinge, Vector3d axis, Quaterniond q0, Vector3d anchor, double height, BlockPos stump) {
         this.sub = sub; this.hinge = hinge; this.axis = axis; this.q0 = q0; this.anchor = anchor; this.height = height; this.stump = stump;
@@ -119,6 +122,7 @@ final class TreeFall {
     boolean tick(ServerLevel level) {
         if (done) return false;
         if (sub.isRemoved()) { done = true; return false; }
+        if (hold >= 0 || settle >= 0) return afterLanding();
         ticks++;
         double alpha = (3 * G / (2 * height)) * Math.sin(Math.max(theta, 0.03));
         omega = Math.min(3.2, omega + alpha * DT);
@@ -154,38 +158,17 @@ final class TreeFall {
             return false;
         }
 
-        // Its own leaves: other trees' leaves they sweep into break; its leaves that hit anything solid snap off.
-        int snapped = 0;
-        for (int i = leaves.size() - 1; i >= 0 && (snapped < 30 || brokeLeaves < 60); i--) {
-            BlockPos lp = leaves.get(i);
-            Vector3d c = toWorld(q, pos, rp, new Vector3d(lp.getX() + 0.5, lp.getY() + 0.5, lp.getZ() + 0.5));
-            BlockPos p = BlockPos.containing(c.x, c.y, c.z);
-            BlockState ws = level.getBlockState(p);
-            if (ws.isAir()) continue;
-            if (ws.is(BlockTags.LEAVES)) {
-                if (brokeLeaves < 60 && !placed.isPlaced(p)) { level.destroyBlock(p, level.random.nextFloat() < 0.15f); brokeLeaves++; }
-            } else if (snapped < 30 && solid(level, p)) {
-                BlockState own = level.getBlockState(lp);
-                if (own.is(BlockTags.LEAVES)) {
-                    level.setBlock(lp, Blocks.AIR.defaultBlockState(), 3);
-                    if (snapped % 3 == 0) level.levelEvent(2001, p, Block.getId(own));
-                    snapped++;
-                }
-                leaves.remove(i);
-            }
-        }
-
         theta = next;
         try {
             RigidBodyHandle rb = RigidBodyHandle.of(sub);
             if (rb == null || !rb.isValid()) { done = true; return false; }
-            rb.teleport(pos, q);
+            Wake.teleport(rb, pos, q);
             // Match the engine's velocity to the swing so whatever it hits gets hurt and pushed properly.
             Vector3d w = new Vector3d(axis).mul(omega);
             Vector3d v = new Vector3d(w).cross(new Vector3d(pos).sub(hinge));
             Vector3d dv = v.sub(sub.latestLinearVelocity);
             Vector3d dw = new Vector3d(w).sub(sub.latestAngularVelocity);
-            rb.addLinearAndAngularVelocity(dv, dw);
+            Wake.addVelocity(rb, dv, dw);
         } catch (Throwable e) {
             TedPhysics.LOG.debug("TreeFall teleport failed", e);
             done = true;
@@ -194,31 +177,23 @@ final class TreeFall {
         return true;
     }
 
-    /** Hit the ground (or something solid): the canopy shatters and the trunk thuds down. */
+    /** Hit the ground (or something solid). */
     private void land(ServerLevel level, boolean hit) {
-        done = true;
-        int n = 0;
         Pose3dc pose = sub.logicalPose();
-        for (BlockPos lp : leaves) {
-            BlockState own = level.getBlockState(lp);
-            if (!own.is(BlockTags.LEAVES)) continue;
-            level.setBlock(lp, Blocks.AIR.defaultBlockState(), 3);
-            if (n++ % 4 == 0) {
-                Vector3d c = pose.transformPosition(new Vector3d(lp.getX() + 0.5, lp.getY() + 0.5, lp.getZ() + 0.5), new Vector3d());
-                level.levelEvent(2001, BlockPos.containing(c.x, c.y, c.z), Block.getId(own));
-            }
+        RigidBodyHandle rb = null;
+        try { rb = RigidBodyHandle.of(sub); } catch (Throwable ignored) {}
+        if (rb == null || !rb.isValid()) { done = true; return; }
+        if (hit && theta < 0.9) {
+            // Caught early on something low (a slope, a rock): let the engine keep tipping it from here, gently.
+            Vector3d dw = new Vector3d(axis).mul(Math.min(omega, 0.8)).sub(sub.latestAngularVelocity);
+            Wake.addVelocity(rb, new Vector3d(sub.latestLinearVelocity).mul(-0.5), dw);
+            settle = 80;
+        } else {
+            // Down. Hold it exactly here for a moment with no speed, then let go: a thud, not a bounce.
+            restPos = new Vector3d(pose.position());
+            restQ = new Quaterniond(pose.orientation());
+            hold = 6;
         }
-        leaves.clear();
-        try {
-            RigidBodyHandle rb = RigidBodyHandle.of(sub);
-            if (rb != null && rb.isValid()) {
-                // Almost all of the swing's speed is soaked up by the impact: a thud, maybe a small roll.
-                Vector3d keepW = new Vector3d(axis).mul(omega * (hit ? 0.08 : 0.5));
-                Vector3d dv = new Vector3d(sub.latestLinearVelocity).mul(hit ? -0.92 : -0.5);
-                Vector3d dw = new Vector3d(keepW).sub(sub.latestAngularVelocity);
-                rb.addLinearAndAngularVelocity(dv, dw);
-            }
-        } catch (Throwable ignored) {}
         if (hit && !logs.isEmpty()) {
             Vector3d mid = pose.transformPosition(new Vector3d(logs.get(logs.size() / 2)), new Vector3d());
             BlockState logState = level.getBlockState(BlockPos.containing(logs.get(0).x, logs.get(0).y, logs.get(0).z));
@@ -231,5 +206,27 @@ final class TreeFall {
                 }
             }
         }
+    }
+
+    /** Holding still after landing, then a few seconds of speed limits so nothing can launch it. */
+    private boolean afterLanding() {
+        RigidBodyHandle rb;
+        try { rb = RigidBodyHandle.of(sub); } catch (Throwable t) { done = true; return false; }
+        if (rb == null || !rb.isValid()) { done = true; return false; }
+        Vector3dc v = sub.latestLinearVelocity, w = sub.latestAngularVelocity;
+        if (hold >= 0) {
+            Wake.teleport(rb, restPos, restQ);
+            Wake.addVelocity(rb, new Vector3d(v).negate(), new Vector3d(w).negate());
+            if (--hold < 0) settle = 60;
+            return true;
+        }
+        double sp = v.length(), spin = w.length();
+        Vector3d dv = new Vector3d(), dw = new Vector3d();
+        if (sp > 3.0) dv.set(v).mul(3.0 / sp - 1);
+        if (v.y() > 1.0) dv.y += 1.0 - v.y() - (sp > 3.0 ? v.y() * (3.0 / sp - 1) : 0);
+        if (spin > 1.2) dw.set(w).mul(1.2 / spin - 1);
+        Wake.addVelocity(rb, dv, dw);
+        if (--settle < 0) { done = true; return false; }
+        return true;
     }
 }

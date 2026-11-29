@@ -45,7 +45,7 @@ public final class Runaway {
             if (spin > maxSpin) dw.set(w).mul(maxSpin / spin - 1);
             try {
                 RigidBodyHandle rb = RigidBodyHandle.of(sub);
-                if (rb != null && rb.isValid()) rb.addLinearAndAngularVelocity(dv, dw);
+                if (rb != null && rb.isValid()) Wake.addVelocity(rb, dv, dw);
             } catch (Throwable ignored) {}
         }
     }

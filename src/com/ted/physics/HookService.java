@@ -115,7 +115,7 @@ public final class HookService {
         try {
             RigidBodyHandle rb = RigidBodyHandle.of(h.sub);
             if (rb != null && rb.isValid()) {
-                rb.addLinearAndAngularVelocity(new Vector3d(h.sub.latestLinearVelocity).negate(),
+                Wake.addVelocity(rb, new Vector3d(h.sub.latestLinearVelocity).negate(),
                         new Vector3d(h.sub.latestAngularVelocity).negate());
             }
         } catch (Throwable ignored) {}
@@ -149,7 +149,7 @@ public final class HookService {
         if (horiz > 10) { stop(p); return false; }
 
         // Second tick: the leaves come off (the body is awake now, so it's safe to change its shape).
-        if (h.ticks == 2) stripLeaves(level, sub);
+        if (h.ticks == 2) { Wake.wake(rb); stripLeaves(level, sub); Wake.wake(rb); }
 
         boolean moved = false;
         if (horiz > TETHER && !standingOn(level, sub, p)) {
@@ -166,7 +166,7 @@ public final class HookService {
         }
         if (!moved) {
             // Hold it still exactly where it is.
-            rb.addLinearAndAngularVelocity(new Vector3d(sub.latestLinearVelocity).negate(), new Vector3d(sub.latestAngularVelocity).negate());
+            Wake.addVelocity(rb, new Vector3d(sub.latestLinearVelocity).negate(), new Vector3d(sub.latestAngularVelocity).negate());
         }
         // Wedged and still being pulled hard: the rope slips off.
         if (h.blocked > 30 && horiz > TETHER + 1.0) {
@@ -252,8 +252,8 @@ public final class HookService {
         Vector3dc rp = pose.rotationPoint();
         Vector3d off = q.transform(new Vector3d(h.hLocal).sub(rp));
         Vector3d pos = new Vector3d(pl.h).sub(off);
-        rb.teleport(pos, q);
-        rb.addLinearAndAngularVelocity(new Vector3d(sub.latestLinearVelocity).negate(), new Vector3d(sub.latestAngularVelocity).negate());
+        Wake.teleport(rb, pos, q);
+        Wake.addVelocity(rb, new Vector3d(sub.latestLinearVelocity).negate(), new Vector3d(sub.latestAngularVelocity).negate());
     }
 
     /**

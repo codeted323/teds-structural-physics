@@ -35,7 +35,8 @@ import java.util.WeakHashMap;
 public final class TreeService {
     private TreeService() {}
 
-    record Fell(ServerLevel level, Vec3 center, Vector3d dir, long tick, List<ItemStack> drops, boolean tree, BlockPos cut) {}
+    record Fell(ServerLevel level, Vec3 center, Vector3d dir, long tick, List<ItemStack> drops, boolean tree, BlockPos cut, LongOpenHashSet logs) {}
+    private static final Set<Fell> SELF_ASSEMBLED = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     static final class Tracked {
         final ServerSubLevel sub;
@@ -117,7 +118,54 @@ public final class TreeService {
             if (dir.lengthSquared() < 1e-6) dir.set(1, 0, 0);
         }
         dir.normalize();
-        PENDING.add(new Fell(level, new Vec3(cx + 0.5, cy + 0.5, cz + 0.5), dir, level.getGameTime(), drops, true, pos.immutable()));
+        if (Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) shatterCanopy(level, logs, leaves);
+        PENDING.add(new Fell(level, new Vec3(cx + 0.5, cy + 0.5, cz + 0.5), dir, level.getGameTime(), drops, true, pos.immutable(), logs));
+    }
+
+    /**
+     * The final chop shakes the canopy apart: the tree's leaves (within 5 blocks of its logs) break off right away,
+     * so only the trunk falls. Leaves on a moving physics body are what got trees launched like cannons, and they
+     * made big trees too large to fall at all. Their drops are already counted in the tree's drops.
+     */
+    private static void shatterCanopy(ServerLevel level, LongOpenHashSet logs, LongOpenHashSet leaves) {
+        long[] logArr = logs.toLongArray();
+        int n = 0;
+        for (long l : leaves) {
+            int lx = BlockPos.getX(l), ly = BlockPos.getY(l), lz = BlockPos.getZ(l);
+            boolean near = false;
+            for (long g : logArr) {
+                if (Math.abs(BlockPos.getX(g) - lx) <= 5 && Math.abs(BlockPos.getY(g) - ly) <= 5 && Math.abs(BlockPos.getZ(g) - lz) <= 5) { near = true; break; }
+            }
+            if (!near) continue;
+            BlockPos p = BlockPos.of(l);
+            BlockState s = level.getBlockState(p);
+            if (!s.is(BlockTags.LEAVES)) continue;
+            level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            if (n++ % 3 == 0) level.levelEvent(2001, p, Block.getId(s));
+        }
+    }
+
+    /** If nothing turned the cut trunk into a physics object (too big, or the other mod skipped it), do it here. */
+    private static void assembleIfStuck(ServerLevel level, Fell f) {
+        if (f.logs == null || SELF_ASSEMBLED.contains(f)) return;
+        SELF_ASSEMBLED.add(f);
+        List<BlockPos> still = new ArrayList<>();
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (long l : f.logs) {
+            BlockPos p = BlockPos.of(l);
+            if (!level.getBlockState(p).is(BlockTags.LOGS)) continue;
+            still.add(p);
+            minX = Math.min(minX, p.getX()); minY = Math.min(minY, p.getY()); minZ = Math.min(minZ, p.getZ());
+            maxX = Math.max(maxX, p.getX()); maxY = Math.max(maxY, p.getY()); maxZ = Math.max(maxZ, p.getZ());
+        }
+        if (still.size() < Math.max(2, f.logs.size() / 2)) return; // already taken by the other mod
+        try {
+            dev.ryanhcode.sable.api.SubLevelAssemblyHelper.assembleBlocks(level, still.get(0), still,
+                    new dev.ryanhcode.sable.companion.math.BoundingBox3i(minX, minY, minZ, maxX, maxY, maxZ));
+        } catch (Throwable t) {
+            TedPhysics.LOG.warn("Could not turn a cut tree into a physics object: {}", t.toString());
+        }
     }
 
     /** A player broke some other block: if a tall, thin piece breaks loose above it, tip it over too. */
@@ -129,7 +177,7 @@ public final class TreeService {
         if (dir.lengthSquared() < 1e-6) dir.set(1, 0, 0);
         dir.normalize();
         PENDING.add(new Fell(level, new Vec3(pos.getX() + 0.5, pos.getY() + 2.5, pos.getZ() + 0.5), dir,
-                level.getGameTime(), new ArrayList<>(), false, null));
+                level.getGameTime(), new ArrayList<>(), false, null, null));
     }
 
     private static boolean isLog(ServerLevel level, PlacedBlocks placed, BlockPos p) {
@@ -206,6 +254,7 @@ public final class TreeService {
                 if (best != null) {
                     if (!best.tree && !tallAndThin(s)) continue; // only columns and posts tip; slabs just drop
                     PENDING.remove(best);
+                    SELF_ASSEMBLED.remove(best);
                     Tracked tr = new Tracked(s, best.drops, best.dir, now, best.tree);
                     if (best.tree && best.cut != null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
                         tr.fall = TreeFall.create(level, s, best.cut, best.dir);
@@ -214,7 +263,14 @@ public final class TreeService {
                 }
             }
         }
-        PENDING.removeIf(f -> now - f.tick > 300);
+        for (Fell f : new ArrayList<>(PENDING)) {
+            if (f.level == level && f.tree && now - f.tick >= 3) assembleIfStuck(level, f);
+        }
+        PENDING.removeIf(f -> {
+            boolean old = now - f.tick > 300;
+            if (old) SELF_ASSEMBLED.remove(f);
+            return old;
+        });
 
         for (Iterator<Tracked> it = TRACKED.iterator(); it.hasNext(); ) {
             Tracked t = it.next();
@@ -258,7 +314,7 @@ public final class TreeService {
             double s = Config.TREE_TIP_STRENGTH.get();
             Vector3d up = new Vector3d(0, 1, 0);
             Vector3d axis = up.cross(t.dir, new Vector3d()); // top swings along dir (away from the player)
-            h.addLinearAndAngularVelocity(new Vector3d(), axis.mul(0.18 * s));
+            Wake.addVelocity(h, new Vector3d(), axis.mul(0.18 * s));
             return true;
         } catch (Throwable e) {
             TedPhysics.LOG.debug("Tree kick failed", e);

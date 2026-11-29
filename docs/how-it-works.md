@@ -56,10 +56,10 @@ There are three felling modes (setting: `fellingMode`):
 - **FALL_AWAY**: break the base log and the whole tree tips over away from you.
 - **LUMBERJACK** (default): you notch the trunk to choose which way it falls.
 
-In every mode except VANILLA, a cut tree **always falls**. It pivots on the stump like a real tree on its
-hinge wood: it starts slowly, speeds up, and swings down until a log hits something solid. Leaves in its way
-(its own or other trees') just break; only trunks and solid blocks stop it. When it lands, the canopy shatters
-and the trunk comes down with a thud. From then on it's a normal physics object: it can hurt anyone it hits on the
+In every mode except VANILLA, a cut tree **always falls**. The final chop shakes the canopy apart (the
+leaves' drops still come with the tree), and the trunk pivots on the stump like a real tree on its hinge wood:
+it starts slowly, speeds up, and swings down until a log hits something solid. Other trees' leaves in its way
+just break; only trunks and solid blocks stop it. It lands with a thud. From then on it's a normal physics object: it can hurt anyone it hits on the
 way down, and once it has lain still for 15 seconds (or after 90 seconds at most) it breaks apart into the logs,
 saplings and sticks you'd normally get.
 
