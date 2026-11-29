@@ -82,7 +82,10 @@ public final class TestTools {
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .then(Commands.argument("dir", StringArgumentType.word())
                                                 .executes(c -> fell(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"),
-                                                        StringArgumentType.getString(c, "dir"))))))
+                                                        StringArgumentType.getString(c, "dir"), false))
+                                                .then(Commands.literal("scrap")
+                                                        .executes(c -> fell(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"),
+                                                                StringArgumentType.getString(c, "dir"), true))))))
                         .then(Commands.literal("span")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .then(Commands.argument("length", IntegerArgumentType.integer(1, 40))
@@ -120,7 +123,7 @@ public final class TestTools {
                                                 }))))));
     }
 
-    private static int fell(CommandSourceStack src, BlockPos pos, String dirName) {
+    private static int fell(CommandSourceStack src, BlockPos pos, String dirName, boolean scrap) {
         ServerLevel level = src.getLevel();
         Direction dir = Direction.byName(dirName);
         if (dir == null || !dir.getAxis().isHorizontal()) { src.sendFailure(Component.literal("dir must be north/south/east/west")); return 0; }
@@ -137,6 +140,17 @@ public final class TestTools {
         PROBES.add(new Probe("fell-" + dirName + "@" + pos.toShortString(), level.getGameTime() + 600,
                 new Vector3d(dir.getStepX(), 0, dir.getStepZ()), pos));
         boolean broke = fp.gameMode.destroyBlock(pos);
+        if (scrap) {
+            // Like the other physics mod sometimes does: a stray clump of leaves becomes its own object first.
+            BlockPos lp = pos.above(4).relative(dir.getClockWise(), 2);
+            level.setBlock(lp, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 3);
+            level.setBlock(lp.above(), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 3);
+            try {
+                dev.ryanhcode.sable.api.SubLevelAssemblyHelper.assembleBlocks(level, lp, List.of(lp, lp.above()),
+                        new dev.ryanhcode.sable.companion.math.BoundingBox3i(lp.getX(), lp.getY(), lp.getZ(), lp.getX(), lp.getY() + 1, lp.getZ()));
+                log("scrap made at " + lp.toShortString());
+            } catch (Throwable t) { log("scrap FAIL " + t); }
+        }
         log("fell " + pos.toShortString() + " cut toward " + dirName + " broke=" + broke);
         return 1;
     }

@@ -316,6 +316,14 @@ public final class HookService {
         if (slope > 1.4) return null; // would have to stand up on end: too steep, it's stuck
         Vector3d dir = new Vector3d(u.x, slope, u.z).normalize();
         if (!clear(level, hNew, dir, h.lenF, h.lenN) || !clearShape(level, h, hNew, dir)) {
+            // Tilted over an edge, its corners can catch where its centre line doesn't: pivot it a little more
+            // over the edge (the far end rides higher) until it rests clear.
+            for (double s2 = slope + 0.1; s2 <= 1.4; s2 += 0.1) {
+                Vector3d d2 = new Vector3d(u.x, s2, u.z).normalize();
+                if (clear(level, hNew, d2, h.lenF, h.lenN) && clearShape(level, h, hNew, d2)) { dir = d2; break; }
+            }
+        }
+        if (!clear(level, hNew, dir, h.lenF, h.lenN) || !clearShape(level, h, hNew, dir)) {
             return null;
         }
         clearPath(level, hNew, dir, h.lenF, h.lenN);

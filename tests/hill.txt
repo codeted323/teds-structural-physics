@@ -1,0 +1,66 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -44 150 -44 44 150 44 minecraft:grass_block
+fill -30 151 -2 -10 151 -2 minecraft:grass_block
+fill -30 151 -3 -10 151 -3 minecraft:grass_block
+fill -30 151 -4 -10 152 -4 minecraft:grass_block
+fill -30 151 -5 -10 152 -5 minecraft:grass_block
+fill -30 151 -6 -10 153 -6 minecraft:grass_block
+fill -30 151 -7 -10 153 -7 minecraft:grass_block
+fill -30 151 -8 -10 154 -8 minecraft:grass_block
+fill -30 151 -9 -10 154 -9 minecraft:grass_block
+fill -30 151 -10 -10 155 -10 minecraft:grass_block
+fill -30 151 -11 -10 155 -11 minecraft:grass_block
+fill -30 151 -12 -10 156 -12 minecraft:grass_block
+fill -30 151 -13 -10 156 -13 minecraft:grass_block
+fill -30 151 -14 -10 157 -14 minecraft:grass_block
+fill -30 151 -15 -10 157 -15 minecraft:grass_block
+fill -30 151 -16 -10 158 -16 minecraft:grass_block
+fill -30 151 -17 -10 158 -17 minecraft:grass_block
+fill -30 151 -18 -10 159 -18 minecraft:grass_block
+fill -30 151 -19 -10 159 -19 minecraft:grass_block
+fill -30 151 -20 -10 160 -20 minecraft:grass_block
+fill -30 151 -21 -10 160 -21 minecraft:grass_block
+fill -30 151 -22 -10 161 -22 minecraft:grass_block
+fill -30 151 -23 -10 161 -23 minecraft:grass_block
+fill -30 151 -24 -10 162 -24 minecraft:grass_block
+fill -30 151 -25 -10 162 -25 minecraft:grass_block
+fill -30 151 -26 -10 162 -26 minecraft:grass_block
+fill -30 151 -27 -10 162 -27 minecraft:grass_block
+fill -30 151 -28 -10 162 -28 minecraft:grass_block
+fill -30 151 -29 -10 162 -29 minecraft:grass_block
+fill -30 151 -30 -10 162 -30 minecraft:grass_block
+fill 10 151 -3 30 152 -3 minecraft:grass_block
+fill 10 151 -4 30 152 -4 minecraft:grass_block
+fill 10 151 -5 30 152 -5 minecraft:grass_block
+fill 10 151 -6 30 154 -6 minecraft:grass_block
+fill 10 151 -7 30 154 -7 minecraft:grass_block
+fill 10 151 -8 30 154 -8 minecraft:grass_block
+fill 10 151 -9 30 156 -9 minecraft:grass_block
+fill 10 151 -10 30 156 -10 minecraft:grass_block
+fill 10 151 -11 30 156 -11 minecraft:grass_block
+fill 10 151 -12 30 158 -12 minecraft:grass_block
+fill 10 151 -13 30 158 -13 minecraft:grass_block
+fill 10 151 -14 30 158 -14 minecraft:grass_block
+fill 10 151 -15 30 160 -15 minecraft:grass_block
+fill 10 151 -16 30 160 -16 minecraft:grass_block
+fill 10 151 -17 30 160 -17 minecraft:grass_block
+fill 10 151 -18 30 162 -18 minecraft:grass_block
+fill 10 151 -19 30 162 -19 minecraft:grass_block
+fill 10 151 -20 30 162 -20 minecraft:grass_block
+fill 10 151 -21 30 162 -21 minecraft:grass_block
+fill 10 151 -22 30 162 -22 minecraft:grass_block
+fill 10 151 -23 30 162 -23 minecraft:grass_block
+fill 10 151 -24 30 162 -24 minecraft:grass_block
+fill 10 151 -25 30 162 -25 minecraft:grass_block
+fill 10 151 -26 30 162 -26 minecraft:grass_block
+fill 10 151 -27 30 162 -27 minecraft:grass_block
+fill 10 151 -28 30 162 -28 minecraft:grass_block
+fill 10 151 -29 30 162 -29 minecraft:grass_block
+fill 10 151 -30 30 162 -30 minecraft:grass_block
+tedphysics test log -22 163 -29 6
+tedphysics test log 18 163 -29 6
+sleep 3
+tedphysics test drag slope45 -20 163 -27 south 320
+tedphysics test drag drops2 20 163 -27 south 320
+sleep 22

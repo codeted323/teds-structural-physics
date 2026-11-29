@@ -1,0 +1,20 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -44 150 -44 44 150 44 minecraft:grass_block
+fill -44 151 -44 44 151 -6 minecraft:dirt
+fill -44 152 -44 44 152 -12 minecraft:dirt
+fill -44 153 -44 44 153 -18 minecraft:dirt
+fill -44 154 -44 44 154 -24 minecraft:dirt
+fill -44 155 -44 44 155 -30 minecraft:grass_block
+fill 0 156 -40 0 163 -40 minecraft:birch_log
+fill 12 156 -40 12 164 -40 minecraft:oak_log
+fill -12 156 -36 -12 162 -36 minecraft:birch_log
+sleep 2
+tedphysics test fell 0 156 -40 south
+tedphysics test fell 12 156 -40 east
+tedphysics test fell -12 156 -36 west
+sleep 9
+tedphysics test drag downS 0 156 -30 south 300
+tedphysics test drag downE 22 156 -38 south 300
+tedphysics test drag downW -21 156 -34 south 300
+sleep 17

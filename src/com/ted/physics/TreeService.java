@@ -47,6 +47,8 @@ public final class TreeService {
         int stillTicks;
         int kicks;
         TreeFall fall;
+        Fell fell;      // how it was cut (to re-attach if the real trunk turns up a tick later)
+        int logs;       // how many logs the tracked object has
         Tracked(ServerSubLevel sub, List<ItemStack> drops, Vector3d dir, long startTick, boolean tree) {
             this.sub = sub; this.drops = drops; this.dir = dir; this.startTick = startTick; this.tree = tree;
         }
@@ -272,10 +274,23 @@ public final class TreeService {
                     if (d < bestD) { bestD = d; best = f; }
                 }
                 if (best == null) {
-                    // A piece split off a tree that was just matched (a diagonally attached branch): it snaps off.
-                    for (Tracked t : TRACKED) {
-                        if (t.tree && now - t.startTick <= 5 && t.sub != s
-                                && t.sub.logicalPose().position().distance(pos) < 14) { snapBranch(level, s); break; }
+                    // A piece that turned up next to a tree that was just matched. If it's smaller than that tree,
+                    // it's a branch that came loose: it snaps off. If it's bigger, IT is the real trunk (the first
+                    // piece was a scrap, like leftover leaves): the tree switches over to it.
+                    for (Tracked t : new ArrayList<>(TRACKED)) {
+                        if (!t.tree || now - t.startTick > 8 || t.sub == s
+                                || t.sub.logicalPose().position().distance(pos) >= 14) continue;
+                        int n = logCount(s);
+                        if (n <= t.logs) { snapBranch(level, s); break; }
+                        if (t.fell != null) {
+                            if (t.fall == null || t.fall.ticks == 0) {
+                                TRACKED.remove(t);
+                                if (t.logs == 0) snapBranch(level, t.sub);
+                                startTracking(level, t.fell, s, n, now);
+                                if (TestTools.active()) TestTools.log("tree switched to the bigger piece (" + n + " logs)");
+                            }
+                        }
+                        break;
                     }
                     continue;
                 }
@@ -284,20 +299,19 @@ public final class TreeService {
             for (Map.Entry<Fell, List<ServerSubLevel>> e : byFell.entrySet()) {
                 Fell best = e.getKey();
                 List<ServerSubLevel> pieces = e.getValue();
+                // The tree is the piece with the most logs (by size only if none has logs, for non-tree collapses).
                 ServerSubLevel s = pieces.get(0);
-                for (ServerSubLevel p : pieces) if (blockVolume(p) > blockVolume(s)) s = p;
+                int sLogs = logCount(s);
+                for (ServerSubLevel p : pieces) {
+                    int n = logCount(p);
+                    if (n > sLogs || (n == sLogs && blockVolume(p) > blockVolume(s))) { s = p; sLogs = n; }
+                }
                 if (!best.tree && !tallAndThin(s)) continue; // only columns and posts tip; slabs just drop
+                if (best.tree && sLogs == 0) continue;       // only scraps so far (leaves): wait for the trunk
                 PENDING.remove(best);
                 SELF_ASSEMBLED.remove(best);
                 if (best.tree) for (ServerSubLevel p : pieces) if (p != s) snapBranch(level, p);
-                Tracked tr = new Tracked(s, best.drops, best.dir, now, best.tree);
-                if (best.tree && best.cut != null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
-                    tr.fall = TreeFall.create(level, s, best.cut, best.dir);
-                    if (TestTools.active()) TestTools.log("treefall start " + (tr.fall != null ? "controlled" : "NOT controlled (setup failed)")
-                            + (pieces.size() > 1 ? ", " + (pieces.size() - 1) + " branch piece(s) snapped off" : ""));
-                    if (tr.fall != null) tr.fall.leaf = best.leaf;
-                }
-                TRACKED.add(tr);
+                startTracking(level, best, s, sLogs, now);
             }
         }
         PENDING.removeIf(f -> {
@@ -402,6 +416,36 @@ public final class TreeService {
         } catch (Throwable e) {
             TedPhysics.LOG.debug("Brittle canopy failed", e);
         }
+    }
+
+    private static void startTracking(ServerLevel level, Fell best, ServerSubLevel s, int logs, long now) {
+        Tracked tr = new Tracked(s, best.drops, best.dir, now, best.tree);
+        tr.fell = best;
+        tr.logs = logs;
+        if (best.tree && best.cut != null && Config.FELLING_MODE.get() != Config.FellingMode.VANILLA) {
+            tr.fall = TreeFall.create(level, s, best.cut, best.dir);
+            if (TestTools.active()) TestTools.log("treefall start " + (tr.fall != null ? "controlled" : "NOT controlled (setup failed)"));
+            if (tr.fall != null) tr.fall.leaf = best.leaf;
+        }
+        TRACKED.add(tr);
+    }
+
+    /** How many logs a physics object is made of. */
+    static int logCount(ServerSubLevel s) {
+        try {
+            var plot = s.getPlot();
+            if (plot == null) return 0;
+            var bb = plot.getBoundingBox();
+            long volume = (long) (bb.maxX() - bb.minX() + 1) * (bb.maxY() - bb.minY() + 1) * (bb.maxZ() - bb.minZ() + 1);
+            if (volume > 200000) return 0;
+            var level = s.getLevel();
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            int n = 0;
+            for (int x = bb.minX(); x <= bb.maxX(); x++) for (int y = bb.minY(); y <= bb.maxY(); y++) for (int z = bb.minZ(); z <= bb.maxZ(); z++) {
+                if (level.getBlockState(m.set(x, y, z)).is(BlockTags.LOGS)) n++;
+            }
+            return n;
+        } catch (Throwable t) { return 0; }
     }
 
     private static long blockVolume(ServerSubLevel s) {

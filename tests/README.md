@@ -21,6 +21,13 @@ The `/tedphysics test ...` commands are for operators only.
 - `mix.txt`: drag over a fallen log (clear area) plus trees falling on still villagers.
 - `felldrag.txt`, `fd2.txt`: fell real trees (oak, birch, big branching oaks), then drag them 30 blocks.
 
-## Last results (0.5.1)
+- `scrap.txt`: cuts trees while a stray leaf clump becomes a physics object first (the "poof" race).
+- `terr.txt`, `hill.txt`: felled trees and logs dragged down terraces, a 45 degree slope, and 2-block drops.
+- `fell8.txt`: tall birches on a terraced hillside.
+
+## Last results (0.5.2)
+All pass, including the poof race and every downhill drag.
+
+## Previous results (0.5.1)
 All felling, span and drag cases pass, including dragging over a fallen log and dragging felled branching oaks.
 Trees falling on a villager did 1 to 7 hearts (by size and where they hit), knocked it back about 11 m/s, no launch.

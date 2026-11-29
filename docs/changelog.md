@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.2
+- Fixed trees occasionally "poofing" right after being cut: when a stray scrap (like leftover leaves) became a physics
+  object a tick before the trunk, the scrap was taken for the tree and the real trunk was snapped off as a "branch".
+  The tree is now always the piece with the most logs; a later, bigger piece takes over; only smaller pieces snap off.
+- Log Hook drags down hills: when a tilted log's corners catch on an edge, it pivots further over the edge instead of
+  getting stuck. Tested down 1-block terraces, a 45 degree slope and a hill of 2-block drops.
+- Test server now also runs Auto Sable Physics and Sable: Destructive, like the real pack.
+
 ## 0.5.1
 - Log Hook drags a log over another fallen log: other loose objects count as ground, so it rests on and pivots over them.
 - Log Hook checks the object's real shape (branches included), so felled branching oaks drag without popping.
