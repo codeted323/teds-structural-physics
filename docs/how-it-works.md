@@ -87,14 +87,14 @@ I I
   S
 ```
 
-- **Hold right-click** on a fallen log or loose physics object to hook it. A rope runs from your hand to
+- **Hold right-click** while your crosshair is on any part of a fallen log or loose physics object (within 6 blocks) to hook it. A rope runs from your hand to
   the nearest wood block. Let go to drop it.
 - The rope is about 1.5 blocks long and doesn't stretch. Once it's taut you can't walk farther away;
   you drag the object along instead. You walk at about 60% speed while dragging.
 - If it catches on a step, it hops up so you can pull it over a block (at most every 2 seconds).
 - While you're standing on it or pressed against it, it holds still. Step clear to start pulling again.
 - If it's wedged and you keep straining for about a second, the rope slips off with a snap.
-- Leaves that scrape against things snap off, sometimes dropping a stick. Grass, flowers and brush in
+- Leaves that scrape against things snap off, sometimes dropping a stick. Leaves on standing trees that it's pulled into break, so it can't hang up in a canopy. Grass, flowers and brush in
   its path get flattened.
 - **Sneak + right-click** a block with the hook to inspect its reach and current strain.
 

@@ -126,8 +126,12 @@ public final class HookService {
             }
             // Damp spinning hard so it slides instead of tumbling.
             Vector3d dw = new Vector3d(w).mul(-0.4);
-            rb.addLinearAndAngularVelocity(dv, dw);
-            if (level.getGameTime() % 4 == 0 && hSpeed > 0.3) scrape(level, sub, v);
+            // Don't poke a resting body with nothing (the physics engine dislikes touching sleeping bodies).
+            if (dv.lengthSquared() > 1e-4 || dw.lengthSquared() > 1e-4) rb.addLinearAndAngularVelocity(dv, dw);
+            if (level.getGameTime() % 4 == 0) {
+                if (hSpeed > 0.3) scrape(level, sub, v, true);
+                else if (slack > 0.5) scrape(level, sub, new Vector3d(toward).normalize(), false); // hung up: clear the way
+            }
         } catch (Throwable ignored) {
         }
         if (level.getGameTime() % 2 == 0) send(p, h);
@@ -138,7 +142,7 @@ public final class HookService {
      * While dragging: leaves on the object that hit something snap off (no effect on movement), sometimes dropping
      * a stick; plants on the ground under and around the object get flattened.
      */
-    private static void scrape(ServerLevel level, ServerSubLevel sub, Vector3dc vel) {
+    private static void scrape(ServerLevel level, ServerSubLevel sub, Vector3dc vel, boolean moving) {
         var plot = sub.getPlot();
         if (plot == null) return;
         var bb = plot.getBoundingBox();
@@ -166,8 +170,17 @@ public final class HookService {
                     }
                 }
             }
+            // Neighboring trees' leaves it pushes into break, so a dragged log can't hang up in a canopy.
+            if (snapped < 10) {
+                BlockState ws = level.getBlockState(ahead);
+                if (ws.is(BlockTags.LEAVES) && !PlacedBlocks.get(level).isPlaced(ahead)) {
+                    level.destroyBlock(ahead, level.random.nextFloat() < 0.3f);
+                    snapped++;
+                    continue;
+                }
+            }
             // Leaves that scrape against something solid snap off.
-            if (snapped < 6 && s.is(BlockTags.LEAVES)) {
+            if (moving && snapped < 6 && s.is(BlockTags.LEAVES)) {
                 if (isSolid(level, here) || isSolid(level, ahead)) {
                     BlockPos plotPos = m.immutable();
                     level.setBlock(plotPos, Blocks.AIR.defaultBlockState(), 3);

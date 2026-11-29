@@ -49,18 +49,39 @@ public class LogHookItem extends Item {
         return InteractionResultHolder.consume(stack);
     }
 
+    /** Whatever loose object the crosshair is on (any of its blocks, not just its middle), within 6 blocks. */
     static ServerSubLevel findTarget(ServerLevel sl, Player player) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
+        java.util.List<ServerSubLevel> near = TreeService.nearby(sl, eye, 40);
+        if (near.isEmpty()) return null;
+        // Stop at the first real (world) block in the way.
+        double maxReach = 6.0;
+        var hit = sl.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(look.scale(maxReach)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) maxReach = hit.getLocation().distanceTo(eye) + 0.3;
+        for (double d = 0.3; d <= maxReach; d += 0.2) {
+            Vec3 pt = eye.add(look.scale(d));
+            for (ServerSubLevel s : near) {
+                try {
+                    var bb = s.boundingBox();
+                    if (pt.x < bb.minX() - 0.5 || pt.x > bb.maxX() + 0.5 || pt.y < bb.minY() - 0.5 || pt.y > bb.maxY() + 0.5
+                            || pt.z < bb.minZ() - 0.5 || pt.z > bb.maxZ() + 0.5) continue;
+                    Vec3 local = s.logicalPose().transformPositionInverse(pt);
+                    if (!sl.getBlockState(net.minecraft.core.BlockPos.containing(local)).isAir()) return s;
+                } catch (Throwable ignored) {}
+            }
+        }
+        // Fallback: roughly looking at its middle, close by.
         ServerSubLevel best = null;
         double bestScore = -1;
-        for (ServerSubLevel s : TreeService.nearby(sl, eye, 14)) {
+        for (ServerSubLevel s : near) {
             Vector3dc p = s.logicalPose().position();
             Vec3 to = new Vec3(p.x() - eye.x, p.y() - eye.y, p.z() - eye.z);
             double dist = to.length();
-            if (dist < 0.5) continue;
+            if (dist < 0.5 || dist > 14) continue;
             double dot = to.normalize().dot(look);
-            if (dot < 0.7) continue;
+            if (dot < 0.8) continue;
             double score = dot - dist * 0.01;
             if (score > bestScore) { bestScore = score; best = s; }
         }

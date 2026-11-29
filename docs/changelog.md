@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.8
+- Log Hook aims at whatever block of a loose object your crosshair is on (within 6 blocks), so long trunks and leaning logs can be hooked from either end.
+- A dragged log breaks neighboring trees' leaves it pushes into, including when it's hung up and not moving.
+- Crash avoidance: never reshapes or nudges a resting physics body (Sable's engine can crash with "island should be awake").
+
 ## 0.3.7
 - Falling trees no longer hang up in neighboring canopies: leaves they push into break, and their own leaves snap off on solid blocks.
 - Log Hook: fixed the runaway loop when standing on or against the hooked log (it would float, fling, or pin you). The log now holds still until you step clear.

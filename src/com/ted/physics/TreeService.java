@@ -282,7 +282,8 @@ public final class TreeService {
                 if (own.isAir()) continue;
                 Vec3 world = pose.transformPosition(new Vec3(x + 0.5, y + 0.5, z + 0.5));
                 Vector3d pv = new Vector3d(w).cross(world.x - com.x(), world.y - com.y(), world.z - com.z()).add(v);
-                Vector3d dir = pv.length() > 0.4 ? pv.normalize() : fallback;
+                boolean moving = pv.length() > 0.4;
+                Vector3d dir = moving ? pv.normalize() : fallback;
                 for (double reach : new double[]{0.55, 0.95}) {
                     BlockPos ahead = BlockPos.containing(world.x + dir.x * reach, world.y + dir.y * reach, world.z + dir.z * reach);
                     BlockState ws = level.getBlockState(ahead);
@@ -290,7 +291,8 @@ public final class TreeService {
                     if (ws.is(BlockTags.LEAVES) && broke < 20 && !placed.isPlaced(ahead)) {
                         level.destroyBlock(ahead, level.random.nextFloat() < 0.3f);
                         broke++;
-                    } else if (own.is(BlockTags.LEAVES) && snapped < 12 && !ws.canBeReplaced()) {
+                    } else if (moving && own.is(BlockTags.LEAVES) && snapped < 12 && !ws.canBeReplaced()) {
+                        // Only reshape a body that is actually moving: editing a resting one can crash the engine.
                         level.setBlock(m.immutable(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
                         level.levelEvent(2001, BlockPos.containing(world), Block.getId(own));
                         snapped++;
