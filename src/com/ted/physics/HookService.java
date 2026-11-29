@@ -54,6 +54,7 @@ public final class HookService {
         int ticks;
         int blocked;
         Vector3d heldPos; Quaterniond heldQ; // where it was last put: holding still means staying exactly here
+        List<Vector3d> wood;                  // the object's own blocks (plot space), branches and all
         Hook(ServerSubLevel sub, Vector3d h, Vector3d f, double lenF, double lenN, double middle, long now) {
             this.sub = sub; this.hLocal = h; this.fLocal = f; this.lenF = lenF; this.lenN = lenN; this.middle = middle; this.lastTick = now;
         }
@@ -74,11 +75,17 @@ public final class HookService {
     }
 
     /** Hook an object. Returns false if it can't be hooked (still falling, too big, no wood in it). */
+    static String lastRefusal = "";
+
     public static boolean start(ServerPlayer p, ServerSubLevel sub) {
-        if (TreeService.isFalling(sub) || isHooked(sub)) return false;
+        if (TreeService.isFalling(sub)) { lastRefusal = "still falling"; return false; }
+        if (isHooked(sub)) { lastRefusal = "already hooked"; return false; }
         ServerLevel level = p.serverLevel();
         List<Vector3d> wood = woodBlocks(level, sub);
-        if (wood == null || wood.isEmpty() || wood.size() > 400) return false;
+        if (wood == null || wood.isEmpty() || wood.size() > 400) {
+            lastRefusal = "size " + (wood == null ? "too big a plot" : wood.size() + " blocks");
+            return false;
+        }
         // The log's centre line: the two blocks farthest apart.
         Vector3d centroid = new Vector3d();
         for (Vector3d w : wood) centroid.add(w);
@@ -97,6 +104,7 @@ public final class HookService {
         double lenF = h.distance(f), lenN = len - lenF;
         double middle = len < 1e-6 ? 0 : 1 - Math.abs(2 * s - 1);
         Hook hk = new Hook(sub, h, f, lenF, lenN, middle, level.getGameTime());
+        hk.wood = wood;
         HOOKS.put(p.getUUID(), hk);
         send(p, hk);
         return true;
@@ -163,6 +171,7 @@ public final class HookService {
             Vector3d target = new Vector3d(hW.x + dx / horiz * step, hW.y, hW.z + dz / horiz * step);
             lastClash = "";
             clearSelf = sub;
+            groundOthers = Bodies.around(level, sub, hW, h.lenF + h.lenN + 4);
             Placement pl = place(level, h, hW, fW, target, player);
             if (TestTools.active() && TestTools.hookDebug && h.ticks % 3 == 0) TestTools.log(String.format(
                     "hookdbg t=%d hW=(%.2f,%.2f,%.2f) fW=(%.2f,%.2f,%.2f) v=%.1f player=(%.2f,%.2f,%.2f) -> %s", h.ticks, hW.x, hW.y, hW.z, fW.x, fW.y, fW.z,
@@ -226,7 +235,7 @@ public final class HookService {
             if (test.y - 0.5 - base > MAX_LIFT + 0.15) return null;
             double gT = groundTop(level, target.x, target.z, hW.y - 0.5);
             if (test.y > player.y + 2.0 && (Double.isNaN(gT) || test.y > gT + 0.6)) return null; // not raised over your head
-            if (clear(level, test, curDir, h.lenF, h.lenN)) {
+            if (clear(level, test, curDir, h.lenF, h.lenN) && clearShape(level, h, test, curDir)) {
                 Vector3d up = new Vector3d(hW.x, hW.y + Math.min(lift, 0.3), hW.z);
                 return new Placement(up, curDir); // rising in place: at most a sliver of overlap on the way up
             }
@@ -248,6 +257,8 @@ public final class HookService {
             double px = target.x + along0.x * o[0] - along0.z * o[1], pz = target.z + along0.z * o[0] + along0.x * o[1];
             double gi = groundTop(level, px, pz, curBottom);
             if (Double.isNaN(gi)) return null;                 // wall taller than the lift limit
+            double gb = groundBelow(level, px, pz, curBottom + MAX_LIFT);
+            if (!Double.isNaN(gb)) gi = Math.max(gi, gb);
             g = Math.max(g, gi);
         }
         double y = g + 0.5;
@@ -304,7 +315,7 @@ public final class HookService {
         }
         if (slope > 1.4) return null; // would have to stand up on end: too steep, it's stuck
         Vector3d dir = new Vector3d(u.x, slope, u.z).normalize();
-        if (!clear(level, hNew, dir, h.lenF, h.lenN)) {
+        if (!clear(level, hNew, dir, h.lenF, h.lenN) || !clearShape(level, h, hNew, dir)) {
             return null;
         }
         clearPath(level, hNew, dir, h.lenF, h.lenN);
@@ -351,16 +362,54 @@ public final class HookService {
         return true;
     }
 
-    /** Put the log at a placement, keeping its roll, with no speed. */
-    private static void moveTo(RigidBodyHandle rb, ServerSubLevel sub, Hook h, Placement pl) {
-        Pose3dc pose = sub.logicalPose();
-        Quaterniond q = new Quaterniond(pose.orientation());
+    /** Orientation the log would have lying along `dir` (keeping its roll). */
+    private static Quaterniond orientationFor(ServerSubLevel sub, Hook h, Vector3d dir) {
+        Quaterniond q = new Quaterniond(sub.logicalPose().orientation());
         Vector3d along = new Vector3d(h.fLocal).sub(h.hLocal);
         if (along.lengthSquared() > 1e-6) {
             Vector3d cur = q.transform(new Vector3d(along)).normalize();
-            Quaterniond turn = new Quaterniond().rotationTo(cur, pl.dir);
+            Quaterniond turn = new Quaterniond().rotationTo(cur, dir);
             q = turn.mul(q, new Quaterniond());
         }
+        return q;
+    }
+
+    /** Would any of the object's actual blocks (branches included) overlap the world or another object here? */
+    private static boolean clearShape(ServerLevel level, Hook h, Vector3d hp, Vector3d dir) {
+        if (h.wood == null || clearSelf == null) return true;
+        Quaterniond q = orientationFor(clearSelf, h, dir);
+        Vector3dc rp = clearSelf.logicalPose().rotationPoint();
+        Vector3d hOff = q.transform(new Vector3d(h.hLocal).sub(rp));
+        Vector3d c = new Vector3d();
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        java.util.List<ServerSubLevel> others = groundOthers;
+        for (Vector3d w : h.wood) {
+            for (int k = 0; k < 8; k++) {
+                c.set(w.x + ((k & 1) == 0 ? -0.4 : 0.4), w.y + ((k & 2) == 0 ? -0.4 : 0.4), w.z + ((k & 4) == 0 ? -0.4 : 0.4)).sub(rp);
+                q.transform(c);
+                c.sub(hOff).add(hp);
+                m.set(Math.floor(c.x), Math.floor(c.y), Math.floor(c.z));
+                BlockState s = level.getBlockState(m);
+                if (!s.isAir() && !s.is(BlockTags.LEAVES) && !isBrush(s)) {
+                    var shape = s.getCollisionShape(level, m);
+                    if (!shape.isEmpty() && c.y < m.getY() + shape.max(net.minecraft.core.Direction.Axis.Y) - 0.2) {
+                        if (TestTools.active()) lastClash = String.format("shape pt=(%.2f,%.2f,%.2f) in %s", c.x, c.y, c.z, m.toShortString());
+                        return false;
+                    }
+                }
+                if (Bodies.inside(level, others, c.x, c.y, c.z)) {
+                    if (TestTools.active()) lastClash = String.format("shape pt=(%.2f,%.2f,%.2f) in another object", c.x, c.y, c.z);
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Put the log at a placement, keeping its roll, with no speed. */
+    private static void moveTo(RigidBodyHandle rb, ServerSubLevel sub, Hook h, Placement pl) {
+        Pose3dc pose = sub.logicalPose();
+        Quaterniond q = orientationFor(sub, h, pl.dir);
         Vector3dc rp = pose.rotationPoint();
         Vector3d off = q.transform(new Vector3d(h.hLocal).sub(rp));
         Vector3d pos = new Vector3d(pl.h).sub(off);
@@ -388,8 +437,23 @@ public final class HookService {
         return bottom - 6;
     }
 
-    /** Top of the highest solid block at (x, z) from height `from` down 12 blocks. NaN if `from` itself is solid. */
+    static java.util.List<ServerSubLevel> groundOthers = java.util.List.of();
+
+    /** Like groundBelow, but other loose objects (a fallen trunk in the way) count as ground too. */
     private static double groundBelow(ServerLevel level, double x, double z, double from) {
+        double g = worldGroundBelow(level, x, z, from);
+        if (Double.isNaN(g) || groundOthers.isEmpty()) return g;
+        for (double y = from; y > g + 0.05; y -= 0.1) {
+            if (Bodies.inside(level, groundOthers, x, y, z)) {
+                if (y >= from - 0.01) return Double.NaN; // solid right at the top: a wall of logs
+                return Math.min(from, y + 0.1);
+            }
+        }
+        return g;
+    }
+
+    /** Top of the highest solid block at (x, z) from height `from` down 12 blocks. NaN if `from` itself is solid. */
+    private static double worldGroundBelow(ServerLevel level, double x, double z, double from) {
         int top = (int) Math.floor(from);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int y = top; y >= top - 12; y--) {

@@ -104,6 +104,11 @@ public final class TestTools {
                                                                         BlockPosArgument.getLoadedBlockPos(c, "from"),
                                                                         StringArgumentType.getString(c, "dir"),
                                                                         IntegerArgumentType.getInteger(c, "ticks"))))))))
+                        .then(Commands.literal("victim")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 1200))
+                                                .executes(c -> victim(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"),
+                                                        IntegerArgumentType.getInteger(c, "ticks"))))))
                         .then(Commands.literal("probe")
                                 .then(Commands.argument("label", StringArgumentType.word())
                                         .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 2400))
@@ -160,12 +165,21 @@ public final class TestTools {
                 java.util.UUID.nameUUIDFromBytes(("tedtest-drag-" + (fakeCount++)).getBytes()), "tedtest" + fakeCount));
         fp.moveTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, dir.getOpposite().toYRot(), 20);
         ServerSubLevel target = null;
-        double best = 8;
+        double best = 12;
         for (ServerSubLevel s : TreeService.nearby(level, new net.minecraft.world.phys.Vec3(fp.getX(), fp.getY(), fp.getZ()), 12)) {
             double d = s.logicalPose().position().distance(fp.getX(), fp.getY(), fp.getZ());
             if (d < best) { best = d; target = s; }
         }
-        if (target == null || !HookService.start(fp, target)) { log("drag " + label + " FAIL could not hook anything"); return 0; }
+        if (target == null) {
+            StringBuilder sb = new StringBuilder();
+            for (ServerSubLevel s : TreeService.nearby(level, new net.minecraft.world.phys.Vec3(fp.getX(), fp.getY(), fp.getZ()), 30)) {
+                var p = s.logicalPose().position();
+                sb.append(String.format(" (%.1f,%.1f,%.1f d=%.1f)", p.x(), p.y(), p.z(), p.distance(fp.getX(), fp.getY(), fp.getZ())));
+            }
+            log("drag " + label + " FAIL nothing within 8; nearby:" + sb);
+            return 0;
+        }
+        if (!HookService.start(fp, target)) { log("drag " + label + " FAIL hook refused: " + HookService.lastRefusal); return 0; }
         Drag d = new Drag(label, fp, dir.getStepX() * 0.13, dir.getStepZ() * 0.13, ticks);
         d.hooked = true;
         var hp = HookService.hookPoint(fp);
@@ -216,6 +230,40 @@ public final class TestTools {
         }
     }
 
+    static final class Victim { net.minecraft.world.entity.LivingEntity fp; int left; float startHp; double maxSpeed, maxUp; Vector3d start; }
+    private static final List<Victim> VICTIMS = new ArrayList<>();
+
+    /** A stand-in player standing still at pos: reports damage taken and how hard it was thrown. */
+    private static int victim(CommandSourceStack src, BlockPos pos, int ticks) {
+        ServerLevel level = src.getLevel();
+        var fp = net.minecraft.world.entity.EntityType.VILLAGER.create(level);
+        if (fp == null) return 0;
+        fp.setNoAi(true);
+        fp.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(fp);
+        fp.setHealth(20f);
+        Victim v = new Victim();
+        v.fp = fp; v.left = ticks; v.startHp = fp.getHealth(); v.start = new Vector3d(fp.getX(), fp.getY(), fp.getZ());
+        VICTIMS.add(v);
+        log("victim standing at " + pos.toShortString());
+        return 1;
+    }
+
+    private static void tickVictims(ServerLevel level) {
+        for (Victim v : new ArrayList<>(VICTIMS)) {
+            var dm = v.fp.getDeltaMovement();
+            v.maxSpeed = Math.max(v.maxSpeed, dm.length() * 20);
+            v.maxUp = Math.max(v.maxUp, dm.y * 20);
+            if (--v.left <= 0 || !v.fp.isAlive()) {
+                VICTIMS.remove(v);
+                log(String.format("victim at (%.0f,%.0f,%.0f) RESULT health %.1f -> %.1f%s moved=%.1f maxSpeed=%.1f maxUp=%.1f",
+                        v.start.x, v.start.y, v.start.z, v.startHp, v.fp.getHealth(), v.fp.isAlive() ? "" : " (DIED)",
+                        new Vector3d(v.fp.getX(), v.fp.getY(), v.fp.getZ()).distance(v.start), v.maxSpeed, v.maxUp));
+                v.fp.discard();
+            }
+        }
+    }
+
     private static int span(CommandSourceStack src, BlockPos pos, int length, BlockState block) {
         ServerLevel level = src.getLevel();
         PlacedBlocks placed = PlacedBlocks.get(level);
@@ -242,6 +290,7 @@ public final class TestTools {
     /** Called every server tick. */
     public static void tick(ServerLevel level) {
         if (!DRAGS.isEmpty()) tickDrags(level);
+        if (!VICTIMS.isEmpty()) tickVictims(level);
         if (PROBES.isEmpty()) return;
         long now = level.getGameTime();
         List<SubLevel> subs;

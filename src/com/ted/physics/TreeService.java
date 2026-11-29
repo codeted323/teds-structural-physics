@@ -459,7 +459,7 @@ public final class TreeService {
     /** Nearby physics objects for the log hook. */
     /** Is this object a tree still in the middle of its controlled fall? */
     public static boolean isFalling(ServerSubLevel sub) {
-        for (Tracked t : TRACKED) if (t.sub == sub && t.fall != null && !t.fall.done) return true;
+        for (Tracked t : TRACKED) if (t.sub == sub && t.fall != null && t.fall.swinging()) return true;
         return false;
     }
 

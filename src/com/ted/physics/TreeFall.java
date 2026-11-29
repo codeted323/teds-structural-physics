@@ -229,7 +229,7 @@ final class TreeFall {
             // where the engine had already pushed it, partly sunk into the ground, is what launched trees.)
             Quaterniond q = orientationAt(theta);
             Wake.teleport(rb, positionFor(q), q);
-            Wake.setVelocity(rb, new Vector3d(), new Vector3d(axis).mul(Math.min(omega, 0.8)));
+            Wake.setVelocity(rb, new Vector3d(), new Vector3d(axis).mul(Math.min(omega, 0.45)));
             settle = 80;
         } else {
             // Down. Hold it at the last swing position that was checked clear (not where the engine drifted it
@@ -253,11 +253,15 @@ final class TreeFall {
         }
     }
 
+    /** Still swinging down or being held at its landing spot (not yet free to be picked up). */
+    boolean swinging() { return !done && settle < 0; }
+
     /** Holding still after landing, then a few seconds of speed limits so nothing can launch it. */
     private boolean afterLanding() {
         RigidBodyHandle rb;
         try { rb = RigidBodyHandle.of(sub); } catch (Throwable t) { done = true; return false; }
         if (rb == null || !rb.isValid()) { done = true; return false; }
+        if (settle >= 0 && HookService.isHooked(sub)) { done = true; return false; } // picked up: the hook has it now
         Vector3dc v = Wake.linear(rb, sub.latestLinearVelocity), w = Wake.angular(rb, sub.latestAngularVelocity);
         if (hold >= 0) {
             Wake.teleport(rb, restPos, restQ);

@@ -18,5 +18,9 @@ The `/tedphysics test ...` commands are for operators only.
   through leaves, into a standing trunk, over another log.
 - `t.sh <file>`: fresh world, latest test jar, run, print the TEDTEST lines.
 
-## Last results (0.5.0)
-All felling, span and drag cases pass except: dragging a log over another loose log gets onto it but stops on top.
+- `mix.txt`: drag over a fallen log (clear area) plus trees falling on still villagers.
+- `felldrag.txt`, `fd2.txt`: fell real trees (oak, birch, big branching oaks), then drag them 30 blocks.
+
+## Last results (0.5.1)
+All felling, span and drag cases pass, including dragging over a fallen log and dragging felled branching oaks.
+Trees falling on a villager did 1 to 7 hearts (by size and where they hit), knocked it back about 11 m/s, no launch.

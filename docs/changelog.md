@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+- Log Hook drags a log over another fallen log: other loose objects count as ground, so it rests on and pivots over them.
+- Log Hook checks the object's real shape (branches included), so felled branching oaks drag without popping.
+- A freshly felled tree can be hooked as soon as it has landed (not only after it finishes settling).
+- Gentler hand-off when a tree catches early on something low.
+- Test commands: `/tedphysics test victim <pos> <ticks>` (a still villager that reports damage and knockback).
+
 ## 0.5.0: tested on a headless server
 Found and fixed with automated tests (about 40 trees, 8 span cases, 9 drag cases):
 - Trees: no more launches on landing. The tree is held at the last position checked clear (not where the engine drifted

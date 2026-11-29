@@ -1,0 +1,19 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -44 150 -44 44 150 44 minecraft:grass_block
+tedphysics test log 28 151 40 6
+tedphysics test log 27 151 30 6
+fill 0 151 0 0 157 0 minecraft:oak_log
+fill -20 151 0 -20 156 0 minecraft:oak_log
+place feature minecraft:fancy_oak -20 151 -25
+sleep 2
+tedphysics test victim 4 151 0 200
+tedphysics test victim -20 151 3 200
+tedphysics test fell 0 151 0 east
+tedphysics test fell -20 151 0 south
+tedphysics test fell -20 151 -25 east
+sleep 1
+tedphysics test drag overlog 30 151 38 north 200
+sleep 12
+tedphysics test drag felled -24 151 -25 west 200
+sleep 14
