@@ -57,7 +57,11 @@ public final class SoilRoofs {
         /** Failing roof cell -> game time it caves in. */
         final Long2LongOpenHashMap due = new Long2LongOpenHashMap();
         final Long2LongOpenHashMap failStart = new Long2LongOpenHashMap();
+        /** Delayed cave-in effects (rumble, dust rolling out along the tunnel). */
+        final java.util.PriorityQueue<Later> later = new java.util.PriorityQueue<>((a, b) -> Long.compare(a.at, b.at));
     }
+
+    record Later(long at, Runnable run) {}
 
     private static final Map<ServerLevel, State> STATES = new WeakHashMap<>();
 
@@ -180,6 +184,9 @@ public final class SoilRoofs {
             }
         }
         long now = level.getGameTime();
+        while (!st.later.isEmpty() && st.later.peek().at <= now) {
+            try { st.later.poll().run.run(); } catch (Throwable ignored) {}
+        }
         // Ceilings that are giving way get looked at twice a second (effects, and to see if they've been propped).
         if (now % 10 == 0 && !st.due.isEmpty()) {
             int n = 0;
@@ -405,6 +412,69 @@ public final class SoilRoofs {
         }
     }
 
+    /**
+     * A deep, rolling rumble for a couple of seconds (layered low sounds from across the collapse), and a cloud of
+     * dust that rolls out along the open tunnel from the cave-in.
+     */
+    private static void rumble(ServerLevel level, State st, BlockPos c, LongArrayList cells) {
+        long now = level.getGameTime();
+        var rand = level.random;
+        level.playSound(null, c, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.0f, 0.5f);
+        level.playSound(null, c, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.0f, 0.5f);
+        for (int i = 0; i < 14; i++) {
+            BlockPos p = BlockPos.of(cells.getLong(rand.nextInt(cells.size())));
+            int t = 2 + i * 3 + rand.nextInt(3);
+            var sound = switch (i % 4) {
+                case 0 -> SoundEvents.ROOTED_DIRT_BREAK;
+                case 1 -> SoundEvents.GRAVEL_BREAK;
+                case 2 -> SoundEvents.DEEPSLATE_BREAK;
+                default -> SoundEvents.MUD_BREAK;
+            };
+            float vol = 1.0f - i * 0.04f;
+            st.later.add(new Later(now + t, () -> level.playSound(null, p, sound, SoundSource.BLOCKS, vol, 0.5f)));
+        }
+        st.later.add(new Later(now + 18, () -> level.playSound(null, c, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.45f, 0.5f)));
+        // Dust: flood out through the open tunnel from the cave-in, puffing in a wave.
+        LongOpenHashSet seen = new LongOpenHashSet();
+        LongArrayFIFOQueue q = new LongArrayFIFOQueue();
+        it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap dist = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+        for (int i = 0; i < cells.size(); i++) {
+            BlockPos p = BlockPos.of(cells.getLong(i));
+            for (int dy = -2; dy <= 0; dy++) {
+                long k = p.offset(0, dy, 0).asLong();
+                if (seen.add(k)) { q.enqueue(k); dist.put(k, 0); }
+            }
+        }
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        int puffs = 0;
+        while (!q.isEmpty() && puffs < 400) {
+            long k = q.dequeueLong();
+            int d = dist.get(k);
+            BlockPos p = BlockPos.of(k);
+            if (level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
+                puffs++;
+                double x = p.getX() + 0.5, y = p.getY() + 0.5, z = p.getZ() + 0.5;
+                BlockState dirtState = Blocks.DIRT.defaultBlockState();
+                st.later.add(new Later(now + 1 + d, () -> {
+                    level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.45f, 0.36f, 0.25f), 3.0f),
+                            x, y, z, 6, 0.4, 0.4, 0.4, 0.02);
+                    level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, dirtState), x, y, z, 4, 0.4, 0.4, 0.4, 0.1);
+                    level.sendParticles(ParticleTypes.POOF, x, y, z, 1, 0.3, 0.3, 0.3, 0.02);
+                }));
+            }
+            if (d >= 14) continue;
+            for (Direction dir : Direction.values()) {
+                m.setWithOffset(p, dir);
+                long n = m.asLong();
+                if (seen.contains(n)) continue;
+                if (!level.isLoaded(m) || !level.getBlockState(m).getCollisionShape(level, m).isEmpty()) continue;
+                seen.add(n);
+                dist.put(n, d + 1);
+                q.enqueue(n);
+            }
+        }
+    }
+
     private static boolean drop(ServerLevel level, BlockPos p) {
         BlockState s = level.getBlockState(p);
         if (!soil(s)) return false;
@@ -484,9 +554,7 @@ public final class SoilRoofs {
         }
 
         BlockPos c = BlockPos.of(center);
-        level.playSound(null, c, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 2.5f, 0.5f);
-        level.playSound(null, c, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 2.5f, 0.6f);
-        level.playSound(null, c, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.5f, 0.35f);
+        rumble(level, st, c, order);
         LongArrayList clear = new LongArrayList();
         int dropped = 0, fx = 0;
         for (int i = 0; i < order.size() && dropped < 400; i++) {

@@ -41,6 +41,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue[] BASKET_CAPACITY = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.BooleanValue RAILS_ENABLED;
     public static final ModConfigSpec.DoubleValue WOODEN_RAIL_SPEED;
+    public static final ModConfigSpec.DoubleValue IRON_RAIL_SPEED;
     public static final ModConfigSpec.DoubleValue STONE_RAIL_SPEED;
     public static final ModConfigSpec.DoubleValue WOODEN_CART_SPEED;
     public static final ModConfigSpec.DoubleValue STONE_CART_SPEED;
@@ -102,15 +103,15 @@ public final class Config {
                 .defineListAllowEmpty("soilBlocks", List.of("#minecraft:dirt", "minecraft:clay", "minecraft:dirt_path", "minecraft:farmland"),
                         () -> "minecraft:dirt", o -> o instanceof String);
         ROOF_MAX_OPEN = b.comment("Most dirt-ceiling blocks allowed in one open (unpropped) stretch.",
-                        "6 = about 6 blocks of 1-wide tunnel, or 3 blocks of 2-wide, between props.")
-                .defineInRange("maxOpenCeiling", 6, 1, 256);
+                        "7 = about 7 blocks of 1-wide tunnel, or 3 blocks of 2-wide, between props.")
+                .defineInRange("maxOpenCeiling", 7, 1, 256);
         ROOF_MAX_WIDTH = b.comment("Widest unpropped dirt ceiling, in blocks.")
                 .defineInRange("maxOpenWidth", 2, 1, 16);
         ROOF_SUPPORT_REACH = b.comment("How far (blocks) a prop holds up the dirt ceiling around it. A prop is any wood, stone",
                         "or other non-dirt block in the ceiling layer, or a post or beam right under that layer.")
                 .defineInRange("propReach", 2, 1, 8);
         ROOF_WARNING_SECONDS = b.comment("About how long a failing ceiling dusts and creaks before it caves in.")
-                .defineInRange("warningSeconds", 10, 1, 120);
+                .defineInRange("warningSeconds", 20, 1, 120);
         ROOF_COLLAPSE_MIN = b.comment("Smallest cave-in, in blocks out from the weak spot along the tunnel.")
                 .defineInRange("caveInMinRadius", 4, 1, 16);
         ROOF_COLLAPSE_MAX = b.comment("Largest cave-in, in blocks out from the weak spot along the tunnel.")
@@ -150,14 +151,17 @@ public final class Config {
         RAILS_ENABLED = b.comment("Wooden and stone rails and carts: cheap, and slower than iron.",
                         "Off: they run at vanilla speed and their recipes go away (restart to change recipes).")
                 .define("enabled", true);
-        WOODEN_RAIL_SPEED = b.comment("Top speed on wooden rails, blocks per second (vanilla rails: 8).")
-                .defineInRange("woodenRailSpeed", 4.0, 0.5, 8.0);
+        WOODEN_RAIL_SPEED = b.comment("Top speed on wooden rails, blocks per second.")
+                .defineInRange("woodenRailSpeed", 3.2, 0.5, 8.0);
+        IRON_RAIL_SPEED = b.comment("Top speed on vanilla iron rails (and powered, detector, activator rails), blocks per second.",
+                        "Vanilla is 8. Much above 10 and carts start flying off corners.")
+                .defineInRange("ironRailSpeed", 9.6, 1.0, 12.0);
         STONE_RAIL_SPEED = b.comment("Top speed on stone rails, blocks per second.")
                 .defineInRange("stoneRailSpeed", 6.0, 0.5, 8.0);
         WOODEN_CART_SPEED = b.comment("Top speed of a wooden cart on any rail, blocks per second (iron minecart: 8).")
-                .defineInRange("woodenCartSpeed", 5.0, 0.5, 8.0);
+                .defineInRange("woodenCartSpeed", 4.0, 0.5, 12.0);
         STONE_CART_SPEED = b.comment("Top speed of a stone cart on any rail, blocks per second.")
-                .defineInRange("stoneCartSpeed", 6.5, 0.5, 8.0);
+                .defineInRange("stoneCartSpeed", 6.5, 0.5, 12.0);
         b.pop();
         COMMON_SPEC = b.build();
 

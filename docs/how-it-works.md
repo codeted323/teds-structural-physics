@@ -53,10 +53,10 @@ watched, so natural caves, overhangs and the rubble from a cave-in stay as they 
   of it. So does a post or beam right under that layer: for example a log in the wall at head height, or a log
   column in the middle of a room. Natural stone counts, so stone ceilings and stone walls are fine.
 - **Open stretches.** Connected dirt ceiling that no prop reaches is an open stretch. It holds if it's no more than
-  6 blocks and no more than 2 wide. In practice: a 1-wide tunnel needs a prop about every 10 blocks, a 2-wide one
+  7 blocks and no more than 2 wide. In practice: a 1-wide tunnel needs a prop about every 10 blocks, a 2-wide one
   about every 7, and a room needs a column or a stone/wood ceiling patch every 5 blocks.
 - **Warning.** A stretch over the limit turns red in Stress View (H), sheds dust, creaks and crumbles for about
-  10 seconds. Prop it in time and it settles back down. Sneak + right-click it with the Log Hook to see how long is left.
+  20 seconds. Prop it in time and it settles back down. Sneak + right-click it with the Log Hook to see how long is left.
 - **Cave-in.** Otherwise the ceiling drops around its weakest point, 4 to 6 blocks out along the tunnel, up to 3
   blocks deep in the middle. Props stop it. The dirt falls as falling blocks: it fills the tunnel, can hurt you,
   and can bury you. The new hollow it leaves above the rubble isn't watched, so cave-ins don't chain.
@@ -78,8 +78,8 @@ it is to the bottom.
 Parts: a **Pulley** hung under a beam, a **Basket** hooked onto it (right-click the pulley with the basket: any rope
 hanging there winds up and comes back to you, and the basket hangs right under the pulley), and a **Crank Wheel** on
 the side of the basket, so it rides with you. The pulley pays out its own rope as you go down. Build a floor, walls, chests, whatever, onto the
-basket: everything you built that touches it rides along. Right-click the crank to raise, sneak + right-click (empty
-hand) to lower, right-click again to stop. (A crank beside the pulley at the top also works, for a lift you send
+basket: everything you built that touches it rides along. Click the top half of the crank wheel to raise, the bottom half to
+lower, and click again to stop (works with anything in your hand). (A crank beside the pulley at the top also works, for a lift you send
 down empty.)
 
 - **Pulley tier = depth** (wood 24, stone 64, iron 192 blocks). The pulley pays out its own rope as it lowers and
@@ -95,8 +95,9 @@ down empty.)
 ## Rails and carts
 
 Wooden rails (planks + sticks, 16) and stone rails (cobblestone + sticks, 16) work like plain rails with lower top
-speeds: 4 and 6 blocks a second (iron: 8). Wooden carts (5 wooden slabs) and stone carts (5 cobblestone) top out at
-5 and 6.5. A cart goes at the slower of its own and its rail's limit, so an iron minecart on wooden rails does 4.
+speeds: 3.2 and 6 blocks a second. Iron rails are a bit faster than vanilla here: 9.6 (vanilla 8). Wooden carts (5
+wooden slabs) and stone carts (5 cobblestone) top out at 4 and 6.5. A cart goes at the slower of its own and its
+rail's limit, so an iron minecart on wooden rails does 3.2.
 
 ## Stairs as braces
 

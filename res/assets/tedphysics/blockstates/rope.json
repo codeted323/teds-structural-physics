@@ -1,10 +1,49 @@
 {
-  "variants": {
-    "spooled=false": {
-      "model": "tedphysics:block/rope"
-    },
-    "spooled=true": {
-      "model": "tedphysics:block/rope"
-    }
+ "multipart": [
+  {
+   "apply": {
+    "model": "tedphysics:block/rope"
+   }
+  },
+  {
+   "when": {
+    "tied": "true",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "tedphysics:block/rope_knot",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "tied": "true",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "tedphysics:block/rope_knot",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "tied": "true",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "tedphysics:block/rope_knot",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "tied": "true",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "tedphysics:block/rope_knot",
+    "y": 270
+   }
   }
+ ]
 }

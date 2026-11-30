@@ -8,7 +8,7 @@
       "text": "Cheap Tracks"
     },
     "description": {
-      "text": "Wooden and stone rails and carts are cheap but slow: you go at the slower of cart and rail, 4 to 6.5 blocks a second."
+      "text": "Wooden and stone rails and carts are cheap but slow. You go at the slower of cart and rail: 3.2 to 9.6 blocks a second."
     },
     "frame": "task",
     "show_toast": true,

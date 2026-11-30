@@ -1,0 +1,25 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -45 150 -45 45 150 45 minecraft:stone
+setblock 30 170 0 minecraft:stone
+tedphysics m clickedge 30 170 0 east
+setblock 31 170 1 minecraft:stone
+tedphysics m column E1_over_edge 31 171 0 13
+setblock 30 170 0 minecraft:air
+tedphysics m lift -30 175 -30 wood wood wood 0 1
+tedphysics m lift -30 175 -15 wood wood wood 0 1
+sleep 2
+tedphysics m clickcrank -30 173 -29 bottom
+tedphysics m clickcrank -30 173 -14 top
+sleep 4
+tedphysics m crankplot -30 173 -29
+sleep 3
+tedphysics m liftcheck K1_bottom_went_down_then_stopped -30 174 -30
+tedphysics m liftcheck K2_top_at_top_stays -30 174 -15
+tedphysics m column E1_gone_after_tied_block_broken 31 171 0 13
+tedphysics m cart wood_on_wood_exp3.2 -45 151 -40 wood wood
+tedphysics m cart wood_on_iron_exp4 -45 151 -36 wood iron
+tedphysics m cart stone_on_stone_exp6 -45 151 -32 stone stone
+tedphysics m cart iron_on_iron_exp9.6 -45 151 -16 iron iron
+tedphysics m cart iron_on_wood_exp3.2 -45 151 -24 iron wood
+sleep 5

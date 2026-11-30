@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.3
+- Crank wheel: click the top half to go up, the bottom half to go down, again to stop. No sneaking, and it works with
+  anything in your hand (sneak-clicking while holding an item used to place the item instead).
+- Cave-ins: a deep, rolling rumble for a couple of seconds and a cloud of dust that rolls out along the tunnel.
+- Dirt tunnels: 20 seconds of warning (was 10) and 7 blocks of open ceiling (was 6).
+- Rope: click the top of a ledge's edge block to drop rope over the edge in front of you. Rope tied to a side shows a
+  knot, and only stays up while that block does.
+- Rails: wooden rails 3.2 and wooden carts 4 blocks/s (20% slower); iron rails 9.6 (20% faster than vanilla).
+  Darker stone rails; wooden rails redrawn as close-set ties so they don't look like ladders.
+
 ## 0.7.2
 - Rope pays out 10 at a time (or what you carry) straight down to the bottom with each right-click, and can be tied to
   the side of a block, so you can drop it over a cliff edge or down a cenote.

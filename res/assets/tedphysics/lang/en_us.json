@@ -76,7 +76,7 @@
   "tedphysics.tip.pulley": "Reaches %s blocks deep",
   "tedphysics.tip.basket": "Carries up to %s blocks (itself and what you build onto it)",
   "tedphysics.tip.crank": "Moves a lift %s blocks per second",
-  "tedphysics.tip.crank2": "Put it on the side of a basket and ride along. Right-click: up. Sneak + right-click (empty hand): down. Again: stop.",
+  "tedphysics.tip.crank2": "Put it on the side of a basket and ride along. Click the top of the wheel to go up, the bottom to go down, again to stop.",
   "tedphysics.tip.rail": "Top speed %s blocks/s",
   "tedphysics.tip.cart": "Top speed %s blocks/s",
   "tedphysics.lift.off": "Lifts are turned off in the config.",
@@ -118,5 +118,6 @@
   "tedphysics.rope.hud_bottom": "Rope: %s long, reaches the bottom",
   "tedphysics.rope.hud_far": "Rope: %s long, bottom out of sight",
   "tedphysics.pulley.hud": "Pulley: %s rope out, %s to the bottom",
-  "tedphysics.pulley.hud_bottom": "Pulley: %s rope out, reaches the bottom"
+  "tedphysics.pulley.hud_bottom": "Pulley: %s rope out, reaches the bottom",
+  "tedphysics.configuration.ironRailSpeed": "Iron rail top speed (blocks/s)"
 }

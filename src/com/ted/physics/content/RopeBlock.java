@@ -20,15 +20,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class RopeBlock extends Block {
     public static final BooleanProperty SPOOLED = BooleanProperty.create("spooled");
+    /** Tied to the side of a block (the knot shows), rather than hanging from above. */
+    public static final BooleanProperty TIED = BooleanProperty.create("tied");
+    public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 16, 10);
 
     public RopeBlock(Properties p) {
         super(p);
-        registerDefaultState(stateDefinition.any().setValue(SPOOLED, false));
+        registerDefaultState(stateDefinition.any().setValue(SPOOLED, false).setValue(TIED, false).setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(SPOOLED); }
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(SPOOLED, TIED, FACING); }
 
     @Override
     protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) { return SHAPE; }
@@ -39,18 +43,25 @@ public class RopeBlock extends Block {
         return Block.canSupportCenter(level, above, Direction.DOWN);
     }
 
-    /** Tied to the side of a solid block (e.g. over a cliff edge). */
-    public static boolean tiedToSide(LevelReader level, BlockPos pos) {
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            BlockPos n = pos.relative(d);
-            if (level.getBlockState(n).isFaceSturdy(level, n, d.getOpposite())) return true;
-        }
-        return false;
+    private static boolean sturdySide(LevelReader level, BlockPos pos, Direction d) {
+        BlockPos n = pos.relative(d);
+        return level.getBlockState(n).isFaceSturdy(level, n, d.getOpposite());
+    }
+
+    /** The rope state for this cell: hanging from above, or tied to a side (preferring the given side). Null if neither. */
+    public BlockState stateFor(LevelReader level, BlockPos pos, Direction prefer) {
+        if (canHangFrom(level, pos.above())) return defaultBlockState();
+        if (prefer != null && prefer.getAxis().isHorizontal() && sturdySide(level, pos, prefer))
+            return defaultBlockState().setValue(TIED, true).setValue(FACING, prefer);
+        for (Direction d : Direction.Plane.HORIZONTAL)
+            if (sturdySide(level, pos, d)) return defaultBlockState().setValue(TIED, true).setValue(FACING, d);
+        return null;
     }
 
     @Override
     protected boolean canSurvive(BlockState s, LevelReader level, BlockPos pos) {
-        return canHangFrom(level, pos.above()) || tiedToSide(level, pos);
+        if (canHangFrom(level, pos.above())) return true;
+        return s.getValue(TIED) && sturdySide(level, pos, s.getValue(FACING));
     }
 
     @Override

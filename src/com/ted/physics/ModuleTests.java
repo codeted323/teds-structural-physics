@@ -77,6 +77,46 @@ final class ModuleTests {
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
                                 .executes(c -> click(c.getSource(), BlockPosArgument.getBlockPos(c, "pos"), StringArgumentType.getString(c, "face"),
                                         StringArgumentType.getString(c, "item"), IntegerArgumentType.getInteger(c, "count"))))))));
+        // clickedge <pos> <dir>: stand west of the block facing <dir> and right-click its TOP face with 64 rope
+        root.then(Commands.literal("clickedge").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .then(Commands.argument("dir", StringArgumentType.word()).executes(c -> {
+                    ServerLevel level = c.getSource().getLevel();
+                    BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+                    Direction d = Direction.byName(StringArgumentType.getString(c, "dir"));
+                    FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+                    fp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Content.ROPE_ITEM.get(), 64));
+                    fp.moveTo(pos.getX() + 0.5 - d.getStepX(), pos.getY() + 1, pos.getZ() + 0.5 - d.getStepZ(), d.toYRot(), 60);
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+                    var res = fp.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(fp, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+                    BlockState top = level.getBlockState(pos.relative(d));
+                    log("clickedge " + pos.toShortString() + " facing " + d + " -> " + res + ", in hand " + fp.getMainHandItem().getCount()
+                            + ", rope at edge: " + (Content.isRope(top) ? ("tied=" + top.getValue(com.ted.physics.content.RopeBlock.TIED) + " to " + top.getValue(com.ted.physics.content.RopeBlock.FACING)) : "none"));
+                    return 1;
+                }))));
+        // clickcrank <pos> top|bottom : a survival player HOLDING a crank right-clicks that half of the wheel (full vanilla path)
+        root.then(Commands.literal("clickcrank").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .then(Commands.argument("half", StringArgumentType.word()).executes(c -> {
+                    ServerLevel level = c.getSource().getLevel();
+                    BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+                    boolean top = StringArgumentType.getString(c, "half").equals("top");
+                    FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+                    fp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    fp.setShiftKeyDown(false);
+                    ItemStack held = new ItemStack(Content.CRANKS.get(0).get(), 4);
+                    fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+                    fp.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5, 180, 0);
+                    var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(pos.getX() + 0.5, pos.getY() + (top ? 0.8 : 0.2), pos.getZ() + 0.9),
+                            Direction.SOUTH, pos, false);
+                    LiftService.lastMessage = "";
+                    var res = fp.gameMode.useItemOn(fp, level, held, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                    int cranksNear = 0;
+                    for (BlockPos q : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 2)))
+                        if (Content.isCrank(level.getBlockState(q))) cranksNear++;
+                    log("clickcrank " + pos.toShortString() + " " + (top ? "top" : "bottom") + " holding a crank -> " + res + " says " + LiftService.lastMessage
+                            + ", cranks nearby " + cranksNear);
+                    return 1;
+                }))));
         root.then(Commands.literal("recipes").executes(c -> {
             var rm = c.getSource().getServer().getRecipeManager();
             StringBuilder sb = new StringBuilder();

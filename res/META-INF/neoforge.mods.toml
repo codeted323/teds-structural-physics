@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="tedphysics"
-version="0.7.2"
+version="0.7.3"
 displayName="Ted's Structural Physics"
 logoFile="tedphysics_logo.png"
 authors="Ted + Claude"
@@ -34,3 +34,6 @@ type="required"
 versionRange="[1.2.0,2.0.0)"
 ordering="AFTER"
 side="BOTH"
+
+[[mixins]]
+config = "tedphysics.mixins.json"

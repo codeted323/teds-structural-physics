@@ -1,6 +1,7 @@
 package com.ted.physics.content;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -45,19 +46,27 @@ public class RopeItem extends BlockItem {
         BlockPos clicked = ctx.getClickedPos();
         BlockState s = level.getBlockState(clicked);
         BlockPos start;
+        Direction tie = null;
         if ((Content.isRope(s) || Content.isPulley(s)) && !(player != null && player.isShiftKeyDown())) {
             start = bottomOf(level, clicked).below();
+        } else if (ctx.getClickedFace() == Direction.UP && player != null
+                && open(level, clicked.relative(player.getDirection())) && open(level, clicked.relative(player.getDirection()).below())) {
+            // Clicked the top of a block at a drop: the rope goes over the edge in front of you, tied to that block.
+            start = clicked.relative(player.getDirection());
+            tie = player.getDirection().getOpposite();
         } else {
             BlockPlaceContext bpc = new BlockPlaceContext(ctx);
             start = bpc.getClickedPos();
+            tie = ctx.getClickedFace().getOpposite();
             if (!bpc.canPlace()) return InteractionResult.FAIL;
         }
         if (!open(level, start)) {
             if (player != null && !level.isClientSide) player.displayClientMessage(Component.translatable("tedphysics.rope.bottom"), true);
             return InteractionResult.FAIL;
         }
+        BlockState first = ((RopeBlock) getBlock()).stateFor(level, start, tie);
+        if (first == null) return InteractionResult.FAIL;
         BlockState rope = getBlock().defaultBlockState();
-        if (!rope.canSurvive(level, start)) return InteractionResult.FAIL;
         if (level instanceof ServerLevel sl) {
             ItemStack stack = ctx.getItemInHand();
             boolean creative = player != null && player.getAbilities().instabuild;
@@ -65,7 +74,7 @@ public class RopeItem extends BlockItem {
             int placed = 0;
             BlockPos p = start;
             while (placed < budget && open(sl, p)) {
-                sl.setBlock(p, rope, 3);
+                sl.setBlock(p, placed == 0 ? first : rope, 3);
                 placed++;
                 p = p.below();
             }

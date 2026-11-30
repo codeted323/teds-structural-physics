@@ -44,10 +44,10 @@ profile's `config` folder:
 |---|---|---|
 | `enabled` | `true` | Dirt ceilings that players dig out from under need props, or they cave in. |
 | `soilBlocks` | `#minecraft:dirt`, clay, dirt path, farmland | Blocks that make a soft ceiling (`#` = block tag). Sand and gravel already fall on their own. |
-| `maxOpenCeiling` | `6` | Most dirt-ceiling blocks in one unpropped stretch (about 6 blocks of 1-wide tunnel, or 3 of 2-wide). |
+| `maxOpenCeiling` | `7` | Most dirt-ceiling blocks in one unpropped stretch (about 7 blocks of 1-wide tunnel, or 3 of 2-wide). |
 | `maxOpenWidth` | `2` | Widest unpropped dirt ceiling, in blocks. |
 | `propReach` | `2` | How far a prop holds the ceiling around it. |
-| `warningSeconds` | `10` | Roughly how long a failing ceiling dusts and creaks before it goes. |
+| `warningSeconds` | `20` | Roughly how long a failing ceiling dusts and creaks before it goes. |
 | `caveInMinRadius` / `caveInMaxRadius` | `4` / `6` | Size of a cave-in, in blocks out from the weak spot along the tunnel. |
 | `creativeDigs` | `false` | Also watch ceilings dug out in creative mode. |
 
@@ -72,8 +72,9 @@ profile's `config` folder:
 | Setting | Default | What it does |
 |---|---|---|
 | `enabled` | `true` | Wooden/stone rails and carts are slower than iron and can be crafted. Off: vanilla speed, no recipes. |
-| `woodenRailSpeed` / `stoneRailSpeed` | `4` / `6` | Top speed on these rails, blocks per second (iron rails: 8). |
-| `woodenCartSpeed` / `stoneCartSpeed` | `5` / `6.5` | Top speed of these carts on any rail (iron minecart: 8). |
+| `woodenRailSpeed` / `stoneRailSpeed` | `3.2` / `6` | Top speed on these rails, blocks per second. |
+| `ironRailSpeed` | `9.6` | Top speed on vanilla iron (and powered, detector, activator) rails. Vanilla is 8. |
+| `woodenCartSpeed` / `stoneCartSpeed` | `4` / `6.5` | Top speed of these carts on any rail (iron minecart: 8). |
 
 ## Display (`tedphysics-client.toml`)
 

@@ -56,8 +56,19 @@ public class CrankBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState s, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp) LiftService.crank(sl, pos, sp, sp.isShiftKeyDown());
+        // Top half of the wheel: up. Bottom half: down. (Sneaking also means down.) Clicking while it moves stops it.
+        boolean down = player.isShiftKeyDown() || hit.getLocation().y - pos.getY() < 0.5;
+        if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp) LiftService.crank(sl, pos, sp, down);
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    // Holding something (even another crank) and right-clicking the wheel still turns it rather than placing the item.
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState s, Level level, BlockPos pos, Player player,
+                                                                  net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (player.isShiftKeyDown()) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        useWithoutItem(s, level, pos, player, hit);
+        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
