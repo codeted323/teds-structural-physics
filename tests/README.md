@@ -38,3 +38,9 @@ Trees falling on a villager did 1 to 7 hearts (by size and where they hit), knoc
 - `carts.txt`: top speed of each cart on each rail.
 - `all.txt`: all of the above in one world (run once with every module on, once with them off).
 Commands: `/tedphysics m lift|crank|liftcheck|column|grass|cart|recipes`.
+
+## Test Range world
+`tests/range/build.py` writes `range.txt`, the command script that builds "TedPhysics Test Range" (a flat world:
+bedrock, 100 stone, 3 dirt, grass) with every station along one road. Run it on the test server with
+`level-type=minecraft:flat` and the generator settings in build.py's header, then copy the world into saves and set
+`allowCommands` in level.dat.

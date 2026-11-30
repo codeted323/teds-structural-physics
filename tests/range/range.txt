@@ -1,0 +1,132 @@
+forceload add -16 -24 207 96
+forceload add 208 -24 440 96
+sleep 15
+gamerule doDaylightCycle false
+gamerule doWeatherCycle false
+gamerule doMobSpawning false
+gamerule keepInventory true
+gamerule doInsomnia false
+gamerule doPatrolSpawning false
+gamerule doTraderSpawning false
+time set 6000
+weather clear
+difficulty peaceful
+setworldspawn 0 41 -8
+fill -6 40 -7 430 40 -5 minecraft:dirt_path
+setblock 0 41 -11 oak_sign[rotation=0]{front_text:{messages:['"TEDS TEST RANGE"','"Walk east (+X)"','"along the path."','"Stations A-D"']}}
+setblock 2 41 -11 oak_sign[rotation=0]{front_text:{messages:['"Survival for"','"tunnels + fiber."','"/gamemode creative"','"for building."']}}
+setblock 6 41 -4 oak_sign[rotation=8]{front_text:{messages:['"A: DIRT TUNNELS"','"Dig in Survival."','"H = stress view"','"Kit chest here"']}}
+setblock 7 41 -4 chest[facing=north]{Items:[{Slot:0b,id:"minecraft:diamond_shovel",count:1},{Slot:1b,id:"minecraft:diamond_pickaxe",count:1},{Slot:2b,id:"minecraft:oak_log",count:64},{Slot:3b,id:"minecraft:oak_planks",count:64},{Slot:4b,id:"minecraft:cobblestone",count:64},{Slot:5b,id:"minecraft:torch",count:64},{Slot:6b,id:"tedphysics:log_hook",count:1},{Slot:7b,id:"minecraft:oak_log",count:64},{Slot:8b,id:"minecraft:cooked_beef",count:32}]}
+fill 10 41 0 39 52 29 minecraft:dirt
+fill 10 53 0 39 53 29 minecraft:grass_block
+setblock 24 41 -4 oak_sign[rotation=8]{front_text:{messages:['"A1 BIG DIRT HILL"','"Dig any tunnel."','"1-wide: ~6 ok,"','"then it creaks"']}}
+fill 50 41 0 69 48 24 minecraft:dirt
+fill 50 49 0 69 49 24 minecraft:grass_block
+fill 52 41 0 52 42 0 minecraft:air
+fill 57 41 0 58 42 0 minecraft:air
+fill 63 41 0 65 42 0 minecraft:air
+setblock 52 44 -1 oak_wall_sign[facing=north]{front_text:{messages:['"A2: 1 wide"','"dig 10 in:"','"creaks ~7"','""']}}
+setblock 57 44 -1 oak_wall_sign[facing=north]{front_text:{messages:['"A2: 2 wide"','"dig 6 in:"','"creaks ~4"','""']}}
+setblock 64 44 -1 oak_wall_sign[facing=north]{front_text:{messages:['"A2: 3 wide"','"dig 2 in:"','"too wide,"','"caves in"']}}
+fill 80 41 0 110 49 24 minecraft:dirt
+fill 80 50 0 110 50 24 minecraft:grass_block
+fill 82 44 2 94 47 22 minecraft:air
+fill 97 46 2 108 48 22 minecraft:air
+setblock 86 41 -4 oak_sign[rotation=8]{front_text:{messages:['"A3 LEFT"','"hollow above:"','"only 1 dirt"','"over a tunnel"']}}
+setblock 102 41 -4 oak_sign[rotation=8]{front_text:{messages:['"A3 RIGHT"','"hollow above,"','"3 dirt thick"','"over a tunnel"']}}
+fill 120 41 0 139 48 24 minecraft:dirt
+fill 120 43 0 139 43 24 minecraft:stone
+fill 120 49 0 139 49 24 minecraft:grass_block
+setblock 129 41 -4 oak_sign[rotation=8]{front_text:{messages:['"A4 STONE ROOF"','"stone layer at"','"head height:"','"never caves in"']}}
+fill 150 41 0 169 48 24 minecraft:dirt
+fill 150 49 0 169 49 24 minecraft:grass_block
+fill 154 41 0 154 42 16 minecraft:air
+fill 161 41 0 163 42 16 minecraft:air
+setblock 154 41 8 minecraft:torch
+setblock 162 41 8 minecraft:torch
+setblock 156 41 -4 oak_sign[rotation=8]{front_text:{messages:['"A5 CAVE-LIKE"','"made by world,"','"not you: stays."','"Dig wider: its"']}}
+setblock 158 41 -4 oak_sign[rotation=8]{front_text:{messages:['"...watched from"','"then on."','""','""']}}
+fill 180 41 0 199 48 24 minecraft:dirt
+fill 180 49 0 199 49 24 minecraft:grass_block
+setblock 189 41 -4 oak_sign[rotation=8]{front_text:{messages:['"A6 ROOMS"','"dig a 5x5 room:"','"caves in. Again"','"w/ log column:ok"']}}
+fill 210 41 0 217 46 8 minecraft:sand
+fill 219 41 0 226 46 8 minecraft:gravel
+setblock 218 41 -4 oak_sign[rotation=8]{front_text:{messages:['"A7 SAND/GRAVEL"','"drop at once:"','"thats vanilla"','""']}}
+setblock 240 41 -4 oak_sign[rotation=8]{front_text:{messages:['"B: ROPE"','"Kit chest here"','""','""']}}
+setblock 241 41 -4 chest[facing=north]{Items:[{Slot:0b,id:"tedphysics:rope",count:64},{Slot:1b,id:"tedphysics:rope",count:64},{Slot:2b,id:"tedphysics:rope",count:64},{Slot:3b,id:"tedphysics:plant_fiber",count:16},{Slot:4b,id:"minecraft:string",count:16},{Slot:5b,id:"minecraft:shears",count:1}]}
+fill 244 41 0 263 41 19 minecraft:short_grass
+fill 244 41 20 263 41 23 minecraft:fern
+setblock 253 41 -4 oak_sign[rotation=8]{front_text:{messages:['"B1 GRASS FIELD"','"break by hand"','"in Survival:"','"~1/3 drop fiber"']}}
+fill 276 -20 4 288 40 16 minecraft:air
+fill 276 -22 4 288 -20 16 minecraft:water
+fill 271 41 10 281 41 10 minecraft:oak_planks
+fill 271 40 10 275 40 10 minecraft:oak_planks
+setblock 272 41 -4 oak_sign[rotation=8]{front_text:{messages:['"B2 CENOTE"','"60 deep. Rope:"','"under beam end,"','"or edge side"']}}
+setblock 282 41 3 oak_sign[rotation=8]{front_text:{messages:['"Look over edge,"','"right-click the"','"SIDE of edge"','"block w/ rope"']}}
+setblock 300 41 -4 oak_sign[rotation=8]{front_text:{messages:['"C: LIFTS"','"prebuilt: ride"','"Sneak+RClick"','"crank = down"']}}
+setblock 301 41 -4 chest[facing=north]{Items:[{Slot:0b,id:"tedphysics:wooden_pulley",count:4},{Slot:1b,id:"tedphysics:stone_pulley",count:4},{Slot:2b,id:"tedphysics:iron_pulley",count:4},{Slot:3b,id:"tedphysics:wooden_basket",count:4},{Slot:4b,id:"tedphysics:stone_basket",count:4},{Slot:5b,id:"tedphysics:iron_basket",count:4},{Slot:6b,id:"tedphysics:wooden_crank",count:4},{Slot:7b,id:"tedphysics:stone_crank",count:4},{Slot:8b,id:"tedphysics:iron_crank",count:4},{Slot:9b,id:"tedphysics:rope",count:64},{Slot:10b,id:"minecraft:oak_fence",count:64},{Slot:11b,id:"minecraft:oak_fence_gate",count:8},{Slot:12b,id:"minecraft:oak_planks",count:64},{Slot:13b,id:"minecraft:chest",count:4},{Slot:14b,id:"minecraft:lead",count:4},{Slot:15b,id:"minecraft:wheat",count:16}]}
+fill 310 19 8 314 40 12 minecraft:air
+fill 309 41 10 309 43 10 minecraft:oak_log
+fill 315 41 10 315 43 10 minecraft:oak_log
+fill 309 44 10 315 44 10 minecraft:oak_log[axis=x]
+tedphysics m lift 312 44 10 wood wood wood 0 1
+item replace block 311 42 10 container.0 with minecraft:air
+setblock 312 41 -4 oak_sign[rotation=8]{front_text:{messages:['"C1 WOOD LIFT"','"22 deep"','"1.5 blocks/s"','"step on, crank"']}}
+fill 330 -9 8 334 40 12 minecraft:air
+fill 329 41 10 329 43 10 minecraft:oak_log
+fill 335 41 10 335 43 10 minecraft:oak_log
+fill 329 44 10 335 44 10 minecraft:oak_log[axis=x]
+tedphysics m lift 332 44 10 stone stone stone 0 1
+item replace block 331 42 10 container.0 with minecraft:air
+setblock 332 41 -4 oak_sign[rotation=8]{front_text:{messages:['"C2 STONE LIFT"','"50 deep"','"2.5 blocks/s"','"step on, crank"']}}
+fill 350 -49 8 354 40 12 minecraft:air
+fill 349 41 10 349 43 10 minecraft:oak_log
+fill 355 41 10 355 43 10 minecraft:oak_log
+fill 349 44 10 355 44 10 minecraft:oak_log[axis=x]
+tedphysics m lift 352 44 10 iron iron iron 0 1
+item replace block 351 42 10 container.0 with minecraft:air
+setblock 352 41 -4 oak_sign[rotation=8]{front_text:{messages:['"C3 IRON LIFT"','"90 deep"','"4 blocks/s"','"step on, crank"']}}
+fill 370 11 8 374 40 12 minecraft:air
+fill 369 41 10 369 43 10 minecraft:oak_log
+fill 375 41 10 375 43 10 minecraft:oak_log
+fill 369 44 10 375 44 10 minecraft:oak_log[axis=x]
+setblock 372 41 -4 oak_sign[rotation=8]{front_text:{messages:['"C4 BUILD ONE"','"pulley under"','"beam, basket on"','"pulley, crank"']}}
+setblock 374 41 -4 oak_sign[rotation=8]{front_text:{messages:['"...on basket."','"Fence it in."','"Kit chest at C"','""']}}
+fill 389 29 7 395 40 13 minecraft:air
+fill 388 41 10 388 43 10 minecraft:oak_log
+fill 396 41 10 396 43 10 minecraft:oak_log
+fill 388 44 10 396 44 10 minecraft:oak_log[axis=x]
+tedphysics m lift 392 44 10 wood wood wood 0 2
+item replace block 391 42 10 container.0 with minecraft:air
+setblock 392 41 -4 oak_sign[rotation=8]{front_text:{messages:['"C5 TOO HEAVY"','"wood basket +"','"5x5 floor:"','"crank refuses"']}}
+fill 300 41 2 306 41 2 minecraft:oak_fence
+fill 300 41 6 306 41 6 minecraft:oak_fence
+fill 300 41 2 300 41 6 minecraft:oak_fence
+fill 306 41 2 306 41 6 minecraft:oak_fence
+summon minecraft:sheep 302 41 4
+summon minecraft:sheep 303 41 4
+summon minecraft:sheep 304 41 4
+kill @e[type=minecraft:armor_stand]
+setblock 405 41 -4 oak_sign[rotation=8]{front_text:{messages:['"D: RAILS"','"3 tracks south,"','"carts ready."','"Kit chest here"']}}
+setblock 406 41 -4 chest[facing=north]{Items:[{Slot:0b,id:"tedphysics:wooden_rail",count:64},{Slot:1b,id:"tedphysics:stone_rail",count:64},{Slot:2b,id:"minecraft:rail",count:64},{Slot:3b,id:"minecraft:powered_rail",count:16},{Slot:4b,id:"minecraft:redstone_block",count:8},{Slot:5b,id:"tedphysics:wooden_minecart",count:1},{Slot:6b,id:"tedphysics:stone_minecart",count:1},{Slot:7b,id:"minecraft:minecart",count:1}]}
+fill 410 41 0 410 41 2 minecraft:powered_rail[shape=north_south]
+setblock 411 41 1 minecraft:lever[face=floor,facing=south]
+fill 410 41 3 410 41 90 tedphysics:wooden_rail[shape=north_south]
+setblock 410 41 91 minecraft:oak_planks
+setblock 410 41 -2 oak_sign[rotation=8]{front_text:{messages:['"WOOD RAIL 4/s"','"get in, flip"','"the lever,"','"ride south"']}}
+summon tedphysics:wooden_minecart 410.5 41.1 1.5
+fill 414 41 0 414 41 2 minecraft:powered_rail[shape=north_south]
+setblock 415 41 1 minecraft:lever[face=floor,facing=south]
+fill 414 41 3 414 41 90 tedphysics:stone_rail[shape=north_south]
+setblock 414 41 91 minecraft:oak_planks
+setblock 414 41 -2 oak_sign[rotation=8]{front_text:{messages:['"STONE RAIL 6/s"','"get in, flip"','"the lever,"','"ride south"']}}
+summon tedphysics:stone_minecart 414.5 41.1 1.5
+fill 418 41 0 418 41 2 minecraft:powered_rail[shape=north_south]
+setblock 419 41 1 minecraft:lever[face=floor,facing=south]
+fill 418 41 3 418 41 90 minecraft:rail[shape=north_south]
+setblock 418 41 91 minecraft:oak_planks
+setblock 418 41 -2 oak_sign[rotation=8]{front_text:{messages:['"IRON RAIL 8/s"','"get in, flip"','"the lever,"','"ride south"']}}
+summon minecraft:minecart 418.5 41.1 1.5
+forceload remove all
+save-all flush
+sleep 5
