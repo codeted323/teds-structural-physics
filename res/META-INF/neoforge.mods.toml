@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="tedphysics"
-version="0.7.4"
+version="0.7.5"
 displayName="Ted's Structural Physics"
 logoFile="tedphysics_logo.png"
 authors="Ted + Claude"

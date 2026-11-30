@@ -67,6 +67,8 @@ public class CrankBlock extends HorizontalDirectionalBlock {
     @Override
     protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState s, Level level, BlockPos pos, Player player,
                                                                   net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        var swap = PartSwap.trySwap(stack, s, level, pos, player);
+        if (swap != null) return swap;
         if (player.isShiftKeyDown()) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         useWithoutItem(s, level, pos, player, hit);
         return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);

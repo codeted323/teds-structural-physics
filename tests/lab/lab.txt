@@ -1,0 +1,75 @@
+forceload add -16 -32 140 40
+sleep 12
+gamerule doDaylightCycle false
+gamerule doWeatherCycle false
+gamerule doMobSpawning false
+gamerule keepInventory true
+gamerule doInsomnia false
+gamerule doPatrolSpawning false
+gamerule doTraderSpawning false
+gamerule fallDamage false
+time set 6000
+weather clear
+difficulty peaceful
+setworldspawn 0 41 -6
+fill -4 40 -7 120 40 -5 minecraft:dirt_path
+setblock 0 41 -10 oak_sign[rotation=0]{front_text:{messages:['"TEDS LIFT LAB"','"walk east (+X)"','"stations L1-L5"','"fall damage off"']}}
+setblock 2 41 -10 oak_sign[rotation=0]{front_text:{messages:['"/gamemode"','"creative to fly"','"or build fast"','""']}}
+setblock 4 41 -9 chest[facing=south]{Items:[{Slot:0b,id:"tedphysics:wooden_pulley",count:4},{Slot:1b,id:"tedphysics:stone_pulley",count:4},{Slot:2b,id:"tedphysics:iron_pulley",count:4},{Slot:3b,id:"tedphysics:wooden_basket",count:4},{Slot:4b,id:"tedphysics:stone_basket",count:4},{Slot:5b,id:"tedphysics:iron_basket",count:4},{Slot:6b,id:"tedphysics:wooden_crank",count:4},{Slot:7b,id:"tedphysics:stone_crank",count:4},{Slot:8b,id:"tedphysics:iron_crank",count:4},{Slot:9b,id:"tedphysics:rope",count:64},{Slot:10b,id:"tedphysics:rope",count:64},{Slot:11b,id:"minecraft:oak_planks",count:64},{Slot:12b,id:"minecraft:oak_fence",count:64},{Slot:13b,id:"minecraft:oak_fence_gate",count:8},{Slot:14b,id:"minecraft:chest",count:4},{Slot:15b,id:"minecraft:lead",count:4},{Slot:16b,id:"minecraft:wheat",count:16},{Slot:17b,id:"minecraft:oak_log",count:32},{Slot:18b,id:"minecraft:ladder",count:32},{Slot:19b,id:"minecraft:cooked_beef",count:16}]}
+setblock 5 41 -9 oak_sign[rotation=0]{front_text:{messages:['"KIT CHEST"','"every tier of"','"pulley, basket,"','"crank + rope"']}}
+fill 12 11 2 16 40 6 minecraft:air
+fill 11 41 4 11 43 4 minecraft:oak_log
+fill 17 41 4 17 43 4 minecraft:oak_log
+fill 11 44 4 17 44 4 minecraft:oak_log[axis=x]
+tedphysics m lift 14 44 4 wood wood wood 0 1
+item replace block 13 42 4 container.0 with minecraft:air
+fill 19 41 1 23 41 1 minecraft:oak_fence
+fill 19 41 7 23 41 7 minecraft:oak_fence
+fill 19 41 1 19 41 7 minecraft:oak_fence
+fill 23 41 1 23 41 7 minecraft:oak_fence
+summon minecraft:sheep 20 41 4
+summon minecraft:sheep 21 41 4
+summon minecraft:sheep 22 41 4
+setblock 14 41 -4 oak_sign[rotation=8]{front_text:{messages:['"L1 RIDE"','"wood lift, 30"','"deep. Watch the"','"crank highlight"']}}
+setblock 16 41 -4 oak_sign[rotation=8]{front_text:{messages:['"stop mid-way,"','"land, ride up,"','"save+quit while"','"moving"']}}
+setblock 21 41 -4 oak_sign[rotation=8]{front_text:{messages:['"SHEEP PEN"','"lead one on"','"with wheat"','""']}}
+fill 32 11 2 36 40 6 minecraft:air
+fill 31 41 4 31 43 4 minecraft:oak_log
+fill 37 41 4 37 43 4 minecraft:oak_log
+fill 31 44 4 37 44 4 minecraft:oak_log[axis=x]
+tedphysics m lift 34 44 4 wood wood wood 10 1
+item replace block 33 32 4 container.0 with minecraft:air
+setblock 35 30 5 minecraft:oak_fence
+fill 32 31 4 32 40 4 minecraft:ladder[facing=east]
+setblock 34 41 -4 oak_sign[rotation=8]{front_text:{messages:['"L2 FENCE POST"','"carriage rests"','"on a fence 12"','"down. Break it"']}}
+setblock 36 41 -4 oak_sign[rotation=8]{front_text:{messages:['"ladder on the"','"west wall. It"','"should stay on"','"its rope"']}}
+fill 52 -39 2 56 40 6 minecraft:air
+fill 51 41 4 51 43 4 minecraft:oak_log
+fill 57 41 4 57 43 4 minecraft:oak_log
+fill 51 44 4 57 44 4 minecraft:oak_log[axis=x]
+tedphysics m lift 54 44 4 wood wood wood 0 1
+item replace block 53 42 4 container.0 with minecraft:air
+setblock 58 41 -3 chest[facing=north]{Items:[{Slot:0b,id:"tedphysics:stone_basket",count:2},{Slot:1b,id:"tedphysics:iron_basket",count:2},{Slot:2b,id:"tedphysics:stone_pulley",count:2},{Slot:3b,id:"tedphysics:iron_pulley",count:2},{Slot:4b,id:"tedphysics:stone_crank",count:2},{Slot:5b,id:"tedphysics:iron_crank",count:2}]}
+setblock 54 41 -4 oak_sign[rotation=8]{front_text:{messages:['"L3 SWAP PARTS"','"right-click the"','"basket, pulley,"','"crank w/ better"']}}
+setblock 56 41 -4 oak_sign[rotation=8]{front_text:{messages:['"tier: swaps in"','"place. 80 deep:"','"wood pulley"','"stops at 24"']}}
+fill 72 21 2 76 40 6 minecraft:air
+fill 71 41 4 71 43 4 minecraft:oak_log
+fill 77 41 4 77 43 4 minecraft:oak_log
+fill 71 44 4 77 44 4 minecraft:oak_log[axis=x]
+fill 73 21 3 75 21 5 minecraft:oak_planks
+setblock 74 41 -4 oak_sign[rotation=8]{front_text:{messages:['"L4 BUILD ONE"','"pulley under the"','"beam, basket on"','"the pulley"']}}
+setblock 76 41 -4 oak_sign[rotation=8]{front_text:{messages:['"crank on basket"','"floor from its"','"plank. Landing"','"floor at bottom"']}}
+fill 92 21 2 96 40 6 minecraft:air
+fill 91 41 4 91 43 4 minecraft:oak_log
+fill 97 41 4 97 43 4 minecraft:oak_log
+fill 91 44 4 97 44 4 minecraft:oak_log[axis=x]
+tedphysics m lift 94 44 4 wood wood wood 0 1
+item replace block 93 42 4 container.0 with minecraft:air
+setblock 92 41 4 minecraft:spruce_planks
+setblock 96 41 4 minecraft:spruce_planks
+setblock 94 41 -4 oak_sign[rotation=8]{front_text:{messages:['"L5 RE-ATTACH"','"2 spruce planks"','"were added w/o"','"a player. They"']}}
+setblock 96 41 -4 oak_sign[rotation=8]{front_text:{messages:['"should still"','"ride along"','""','""']}}
+kill @e[type=minecraft:armor_stand]
+forceload remove all
+save-all flush
+sleep 5

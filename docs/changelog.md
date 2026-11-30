@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.5
+- Crank wheel: the half you're pointing at lights up (green = up, orange = down), with "Up" or "Down" under the crosshair.
+- Stopping a lift no longer makes the carriage blink: the moving copy stays a moment until the plain blocks are drawn.
+- A resting carriage hangs from its rope: if the thing it was resting on is broken (a fence post, say), it stays put
+  instead of another physics mod (Auto Sable Physics) dropping it. Riders are stood back on it.
+- Swap parts in place: right-click a basket, pulley or crank with a different tier of the same part. Nothing else moves;
+  you get the old part back.
+- Blocks touching the carriage that the mod lost track of (say, put back after a fall) ride along again, as long as
+  they look built (planks, fences...) rather than natural ground.
+- Saving and quitting while riding sets the lift down with you on it first, so you load back in standing on it.
+- Crash Assistant no longer pops up on every normal quit (Sable: Destructive's shutdown note is moved out of
+  crash-reports/ into logs/sable-destructive/).
+
 ## 0.7.4
 - Lifts: riders are set back down on the floor when the carriage stops, lands or reaches the top, so you no longer
   slide off, sink through the floor or get bumped off when you click to stop.

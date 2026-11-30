@@ -1,0 +1,12 @@
+forceload add -16 -32 140 40
+sleep 8
+tedphysics m liftcheck L2_before 34 43 4
+tedphysics m breakas 35 30 5
+sleep 4
+tedphysics m liftcheck L2_after_break 34 43 4
+tedphysics m crank 94 42 5 down
+tedphysics m crank 14 42 5 down
+sleep 16
+tedphysics m liftcheck L5_down 94 43 4
+tedphysics m column L5_spruce_rode 92 40 25
+tedphysics m liftcheck L1_down 14 43 4

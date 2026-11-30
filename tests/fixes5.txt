@@ -1,0 +1,28 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -45 150 -45 45 150 45 minecraft:stone
+tedphysics m lift -30 175 -30 wood wood wood 3 1
+setblock -30 160 -30 minecraft:oak_fence
+tedphysics m lift -30 175 -15 wood wood wood 3 1
+tedphysics m lift -30 175 0 wood wood wood 3 1
+tedphysics m lift -30 175 15 wood wood wood 3 1
+setblock -32 169 15 minecraft:oak_planks
+sleep 2
+tedphysics m crank -30 170 -29 down
+tedphysics m useon -30 170 -15 north tedphysics:stone_basket
+tedphysics m useon -30 174 -15 north tedphysics:iron_pulley
+tedphysics m useon -30 170 -14 south tedphysics:stone_crank
+tedphysics m column S1_after_swaps -30 174 -15 6
+tedphysics m crank -30 170 -14 down
+tedphysics m crank -30 170 1 down
+tedphysics m crank -30 170 16 down
+sleep 3
+tedphysics m leave -29.5 168 0.5
+sleep 8
+tedphysics m liftcheck F1_rests_on_fence -30 174 -30
+tedphysics m breakas -30 160 -30
+sleep 6
+tedphysics m liftcheck F2_after_fence_broken -30 174 -30
+tedphysics m liftcheck S2_swapped_lift_went_down -30 174 -15
+tedphysics m liftcheck G1_extra_plank_lift -30 174 15
+tedphysics m column G2_extra_plank_rode -32 172 15 20

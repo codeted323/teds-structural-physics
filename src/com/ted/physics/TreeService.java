@@ -280,6 +280,7 @@ public final class TreeService {
                 if (s.getLevel() != level) continue;
                 it.remove();
                 if (LiftService.owns(s)) continue;
+                if (LiftService.reclaimIfCarriage(level, s)) continue;
                 Vector3dc pos = s.logicalPose().position();
                 Fell best = null;
                 double bestD = 18 * 18;

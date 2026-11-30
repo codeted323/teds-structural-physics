@@ -117,6 +117,53 @@ final class ModuleTests {
                             + ", cranks nearby " + cranksNear);
                     return 1;
                 }))));
+        // useon <pos> <face> <item id>: a stand-in player right-clicks that face holding one of the item (block first, like a real click)
+        root.then(Commands.literal("useon").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .then(Commands.argument("face", StringArgumentType.word()).then(Commands.argument("item", StringArgumentType.greedyString()).executes(c -> {
+                    ServerLevel level = c.getSource().getLevel();
+                    BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+                    Direction d = Direction.byName(StringArgumentType.getString(c, "face"));
+                    var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(StringArgumentType.getString(c, "item")));
+                    FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+                    fp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    fp.setShiftKeyDown(false);
+                    fp.getInventory().clearContent();
+                    ItemStack held = new ItemStack(item, 1);
+                    fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+                    fp.moveTo(pos.getX() + 0.5 + d.getStepX() * 2, pos.getY() + d.getStepY() * 2, pos.getZ() + 0.5 + d.getStepZ() * 2, 0, 0);
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).relative(d, 0.45).add(0, 0.2, 0), d, pos, false);
+                    var res = fp.gameMode.useItemOn(fp, level, held, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                    StringBuilder inv = new StringBuilder();
+                    for (int i = 0; i < fp.getInventory().getContainerSize(); i++) {
+                        ItemStack it = fp.getInventory().getItem(i);
+                        if (!it.isEmpty()) inv.append(it.getCount()).append("x").append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it.getItem()).getPath()).append(' ');
+                    }
+                    log("useon " + pos.toShortString() + " " + item + " -> " + res + ", now " + level.getBlockState(pos).getBlock()
+                            + ", inventory " + inv);
+                    return 1;
+                })))));
+        // breakas <pos>: a stand-in survival player breaks the block (fires the same events a real player does)
+        root.then(Commands.literal("breakas").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+            ServerLevel level = c.getSource().getLevel();
+            BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+            FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+            fp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            fp.moveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 2.5, 0, 0);
+            String was = level.getBlockState(pos).getBlock().toString();
+            boolean ok = fp.gameMode.destroyBlock(pos);
+            log("breakas " + pos.toShortString() + " " + was + " -> " + ok);
+            return 1;
+        })));
+        // leave <pos>: a stand-in player at pos logs out
+        root.then(Commands.literal("leave").then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.Vec3Argument.vec3()).executes(c -> {
+            ServerLevel level = c.getSource().getLevel();
+            var v = net.minecraft.commands.arguments.coordinates.Vec3Argument.getVec3(c, "pos");
+            FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+            fp.moveTo(v.x, v.y, v.z, 0, 0);
+            LiftService.playerLeaving(fp);
+            log("leave at " + v);
+            return 1;
+        })));
         root.then(Commands.literal("recipes").executes(c -> {
             var rm = c.getSource().getServer().getRecipeManager();
             StringBuilder sb = new StringBuilder();

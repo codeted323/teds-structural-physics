@@ -25,13 +25,18 @@ public final class ClientRopeHud {
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post e) {
-        if (++tick % 4 != 0) return;
+        if (++tick % 2 != 0) return;
         Minecraft mc = Minecraft.getInstance();
         line = null;
         if (mc.level == null || mc.player == null || mc.hitResult == null || mc.hitResult.getType() != HitResult.Type.BLOCK) return;
         BlockPos hit = ((BlockHitResult) mc.hitResult).getBlockPos();
         Level level = mc.level;
         BlockState s = level.getBlockState(hit);
+        if (Content.isCrank(s)) {
+            boolean down = mc.player.isShiftKeyDown() || mc.hitResult.getLocation().y - hit.getY() < 0.5;
+            line = Component.translatable(down ? "tedphysics.crank.hud_down" : "tedphysics.crank.hud_up");
+            return;
+        }
         boolean pulley = Content.isPulley(s);
         if (!pulley && !Content.isRope(s)) return;
         BlockPos top = hit;

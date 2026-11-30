@@ -124,6 +124,11 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
+    public void onLoggedOut(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) {
+        if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) LiftService.playerLeaving(sp);
+    }
+
+    @SubscribeEvent
     public void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e) { LiftService.stopAll(); }
 
     @SubscribeEvent

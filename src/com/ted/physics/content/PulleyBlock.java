@@ -1,6 +1,7 @@
 package com.ted.physics.content;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,4 +23,11 @@ public class PulleyBlock extends Block {
 
     @SuppressWarnings("unused")
     private static final BlockPos UNUSED = BlockPos.ZERO;
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState s, net.minecraft.world.level.Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        var swap = PartSwap.trySwap(stack, s, level, pos, player);
+        return swap != null ? swap : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
 }

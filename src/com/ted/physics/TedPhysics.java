@@ -35,6 +35,7 @@ public class TedPhysics {
         modBus.addListener(TedPhysics::registerPayloads);
         modBus.addListener(TedPhysics::creativeTabs);
         NeoForge.EVENT_BUS.register(new ServerEvents());
+        ShutdownTidy.install();
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) com.ted.physics.client.ClientSetup.init(container);
     }
 

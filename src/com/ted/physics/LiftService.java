@@ -239,7 +239,7 @@ public final class LiftService {
                 if (n.getY() >= pulleyY || outside.contains(k)) continue;
                 BlockState s = level.getBlockState(n);
                 if (s.isAir() || Content.isLiftPart(s.getBlock())) continue;
-                if (!(placed.isPlaced(k) || Content.isBasket(s) || Content.isCrank(s))) continue;
+                if (!(placed.isPlaced(k) || Content.isBasket(s) || Content.isCrank(s) || builtLooking(s))) continue;
                 if (StressEngine.inSubLevelPlot(level, n)) continue;
                 out.add(n);
                 if (out.size() > cap) return null;
@@ -247,6 +247,24 @@ public final class LiftService {
             }
         }
         return out;
+    }
+
+    /**
+     * Blocks touching the carriage that the mod lost track of (say, restored after a fall by another physics mod)
+     * still ride along if they look built rather than natural ground.
+     */
+    private static boolean builtLooking(BlockState s) {
+        if (!s.getFluidState().isEmpty() || s.canBeReplaced()) return false;
+        if (s.is(net.minecraft.tags.BlockTags.DIRT) || s.is(net.minecraft.tags.BlockTags.SAND)
+                || s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || s.is(net.minecraft.tags.BlockTags.BASE_STONE_NETHER)
+                || s.is(net.minecraft.tags.BlockTags.TERRACOTTA) || s.is(net.minecraft.tags.BlockTags.LOGS)
+                || s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(net.minecraft.tags.BlockTags.ICE)
+                || s.is(net.minecraft.tags.BlockTags.SNOW) || s.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)
+                || s.is(net.neoforged.neoforge.common.Tags.Blocks.GRAVELS) || s.is(net.neoforged.neoforge.common.Tags.Blocks.STONES)
+                || s.is(net.neoforged.neoforge.common.Tags.Blocks.COBBLESTONES) || s.is(net.minecraft.world.level.block.Blocks.BEDROCK)
+                || s.is(net.minecraft.world.level.block.Blocks.CLAY) || s.is(net.minecraft.world.level.block.Blocks.OBSIDIAN))
+            return false;
+        return true;
     }
 
     private static boolean passable(BlockState s) {
@@ -274,6 +292,7 @@ public final class LiftService {
     // ---- moving ----
 
     public static void tick(ServerLevel level) {
+        tickRetiring(level);
         Map<BlockPos, Lift> active = ACTIVE.get(level);
         if (active == null || active.isEmpty()) return;
         for (Lift l : new ArrayList<>(active.values())) {
@@ -443,6 +462,161 @@ public final class LiftService {
         }
     }
 
+    private static boolean hangingBasket(ServerLevel level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        if (Content.isCrank(s)) {
+            for (Direction d : Direction.values()) if (Content.isBasket(level.getBlockState(p.relative(d))) && hangingBasket(level, p.relative(d))) return true;
+            return false;
+        }
+        if (!Content.isBasket(s)) return false;
+        BlockState above = level.getBlockState(p.above());
+        return Content.isRope(above) || Content.isPulley(above);
+    }
+
+    /**
+     * Another physics mod just turned part of a resting carriage into a falling object (say its floor was resting on
+     * a fence you broke). A carriage hangs from its rope, so it isn't unsupported: put the blocks straight back.
+     */
+    public static boolean reclaimIfCarriage(ServerLevel level, ServerSubLevel sub) {
+        if (!Config.LIFT_ENABLED.get() || OWNED.contains(sub) || sub.isRemoved()) return false;
+        List<long[]> map = new ArrayList<>();
+        try {
+            Pose3dc pose = sub.logicalPose();
+            var bb = sub.getPlot().getBoundingBox();
+            if ((long) (bb.maxX() - bb.minX() + 1) * (bb.maxY() - bb.minY() + 1) * (bb.maxZ() - bb.minZ() + 1) > 4096) return false;
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            for (int x = bb.minX(); x <= bb.maxX(); x++) for (int y = bb.minY(); y <= bb.maxY(); y++) for (int z = bb.minZ(); z <= bb.maxZ(); z++) {
+                m.set(x, y, z);
+                if (level.getBlockState(m).isAir()) continue;
+                Vec3 w = pose.transformPosition(new Vec3(x + 0.5, y + 0.5, z + 0.5));
+                map.add(new long[]{m.asLong(), BlockPos.containing(w).asLong()});
+            }
+        } catch (Throwable t) {
+            return false;
+        }
+        boolean touches = false;
+        for (long[] e : map) {
+            BlockPos w = BlockPos.of(e[1]);
+            for (Direction d : Direction.values()) if (hangingBasket(level, w.relative(d))) { touches = true; break; }
+            if (touches) break;
+        }
+        if (!touches) return false;
+        for (long[] e : map) {
+            BlockState there = level.getBlockState(BlockPos.of(e[1]));
+            if (!there.isAir() && !there.canBeReplaced()) return false; // somewhere else now; leave it be
+        }
+        var reg = level.registryAccess();
+        PlacedBlocks placed = PlacedBlocks.get(level);
+        List<BlockPos> put = new ArrayList<>();
+        for (long[] e : map) {
+            BlockPos local = BlockPos.of(e[0]), to = BlockPos.of(e[1]);
+            BlockState st = level.getBlockState(local);
+            BlockEntity be = level.getBlockEntity(local);
+            CompoundTag tag = null;
+            if (be != null) {
+                tag = be.saveWithFullMetadata(reg);
+                if (be instanceof Container c) c.clearContent();
+            }
+            level.setBlock(to, st, 2 | 16);
+            if (tag != null) {
+                BlockEntity nb = level.getBlockEntity(to);
+                if (nb != null) try { nb.loadWithComponents(tag, reg); nb.setChanged(); } catch (Throwable ignored) {}
+            }
+            placed.add(to);
+            put.add(to);
+        }
+        OWNED.add(sub);
+        removeSub(level, sub);
+        for (BlockPos b : put) level.sendBlockUpdated(b, level.getBlockState(b), level.getBlockState(b), 3);
+        // Anyone standing on it dropped a little while it was gone: stand them back on top.
+        LongOpenHashSet cells = new LongOpenHashSet();
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (BlockPos b : put) {
+            cells.add(b.asLong());
+            x0 = Math.min(x0, b.getX()); y0 = Math.min(y0, b.getY()); z0 = Math.min(z0, b.getZ());
+            x1 = Math.max(x1, b.getX()); y1 = Math.max(y1, b.getY()); z1 = Math.max(z1, b.getZ());
+        }
+        for (net.minecraft.world.entity.Entity e : level.getEntities((net.minecraft.world.entity.Entity) null,
+                new net.minecraft.world.phys.AABB(x0, y0 - 1, z0, x1 + 1, y1 + 3, z1 + 1), en -> !en.isPassenger() && !en.isSpectator())) {
+            int bx = net.minecraft.util.Mth.floor(e.getX()), bz = net.minecraft.util.Mth.floor(e.getZ());
+            double best = Double.NaN;
+            for (int by = y1; by >= y0; by--) {
+                if (!cells.contains(BlockPos.asLong(bx, by, bz))) continue;
+                BlockPos b = new BlockPos(bx, by, bz);
+                var shape = level.getBlockState(b).getCollisionShape(level, b);
+                if (shape.isEmpty()) continue;
+                double top = by + shape.max(Direction.Axis.Y);
+                if (e.getY() <= top + 0.6 && e.getY() >= top - 2.5) { best = top; break; }
+            }
+            if (Double.isNaN(best)) continue;
+            if (e instanceof ServerPlayer sp) sp.connection.teleport(sp.getX(), best + 0.01, sp.getZ(), sp.getYRot(), sp.getXRot());
+            else e.teleportTo(e.getX(), best + 0.01, e.getZ());
+            e.setDeltaMovement(0, 0, 0);
+            e.resetFallDistance();
+        }
+        TestTools.log("lift carriage kept on its rope: put back " + put.size() + " block(s)");
+        return true;
+    }
+
+    /** Space around the carriage (as it is now) where riders can be. */
+    private static net.minecraft.world.phys.AABB riderBox(Lift l) {
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (BlockPos b : l.blocks) {
+            minX = Math.min(minX, b.getX()); minY = Math.min(minY, b.getY()); minZ = Math.min(minZ, b.getZ());
+            maxX = Math.max(maxX, b.getX()); maxY = Math.max(maxY, b.getY()); maxZ = Math.max(maxZ, b.getZ());
+        }
+        double off = l.offset;
+        return new net.minecraft.world.phys.AABB(minX - 0.5, minY + off - 2, minZ - 0.5, maxX + 1.5, maxY + off + 3, maxZ + 1.5);
+    }
+
+    /** A player leaving (or saving and quitting) while riding: set the lift down now, with them on it, before they're saved. */
+    public static void playerLeaving(ServerPlayer sp) {
+        Map<BlockPos, Lift> act = ACTIVE.get(sp.serverLevel());
+        if (act == null) return;
+        for (Lift l : new ArrayList<>(act.values())) {
+            if (l.blocks.isEmpty() || !riderBox(l).contains(sp.position())) continue;
+            try { finish(l); } catch (Throwable t) { TedPhysics.LOG.error("Lift stop failed", t); }
+            TestTools.log("lift set down because a rider left");
+        }
+    }
+
+    // A lift that just stopped keeps its moving copy for a few ticks, held still, over the plain blocks it was turned
+    // back into, so the client has drawn the new blocks before the moving copy vanishes (no blink).
+    record Retiring(ServerSubLevel sub, Vector3d pos, Quaterniond q, int[] ticks) {}
+    private static final Map<ServerLevel, List<Retiring>> RETIRING = new WeakHashMap<>();
+
+    private static void tickRetiring(ServerLevel level) {
+        List<Retiring> list = RETIRING.get(level);
+        if (list == null || list.isEmpty()) return;
+        for (var it = list.iterator(); it.hasNext(); ) {
+            Retiring r = it.next();
+            boolean done = r.sub.isRemoved() || --r.ticks[0] <= 0;
+            if (!done) {
+                try {
+                    RigidBodyHandle rb = RigidBodyHandle.of(r.sub);
+                    Wake.teleport(rb, r.pos, r.q);
+                    Wake.setVelocity(rb, new Vector3d(), new Vector3d());
+                } catch (Throwable t) { done = true; }
+            }
+            if (done) {
+                it.remove();
+                removeSub(level, r.sub);
+            }
+        }
+    }
+
+    private static void removeSub(ServerLevel level, ServerSubLevel sub) {
+        if (sub.isRemoved()) { OWNED.remove(sub); return; }
+        TreeService.ownRemoval(sub);
+        try {
+            SubLevelContainer.getContainer(level).removeSubLevel(sub, SubLevelRemovalReason.REMOVED);
+        } catch (Throwable t) {
+            TedPhysics.LOG.warn("Lift: could not remove its physics object: {}", t.toString());
+        }
+        OWNED.remove(sub);
+    }
+
     /** Put the carriage back as plain blocks at the last whole block it reached. */
     static void finish(Lift l) {
         ServerLevel level = l.level;
@@ -477,15 +651,8 @@ public final class LiftService {
         record Rider(net.minecraft.world.entity.Entity e, double top) {}
         List<Rider> riders = new ArrayList<>();
         if (!l.blocks.isEmpty()) {
-            int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
-            int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
-            for (BlockPos b : l.blocks) {
-                minX = Math.min(minX, b.getX()); minY = Math.min(minY, b.getY()); minZ = Math.min(minZ, b.getZ());
-                maxX = Math.max(maxX, b.getX()); maxY = Math.max(maxY, b.getY()); maxZ = Math.max(maxZ, b.getZ());
-            }
             double off = l.offset;
-            net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(minX - 0.5, minY + off - 2, minZ - 0.5,
-                    maxX + 1.5, maxY + off + 3, maxZ + 1.5);
+            net.minecraft.world.phys.AABB box = riderBox(l);
             for (net.minecraft.world.entity.Entity e : level.getEntities((net.minecraft.world.entity.Entity) null, box,
                     en -> !en.isPassenger() && !en.isSpectator())) {
                 boolean player = e instanceof net.minecraft.world.entity.player.Player;
@@ -493,12 +660,12 @@ public final class LiftService {
                 if (!Double.isNaN(top)) riders.add(new Rider(e, top - off + k));
             }
         }
-        TreeService.ownRemoval(l.sub);
-        OWNED.remove(l.sub);
-        try {
-            SubLevelContainer.getContainer(level).removeSubLevel(l.sub, SubLevelRemovalReason.REMOVED);
-        } catch (Throwable t) {
-            TedPhysics.LOG.warn("Lift: could not remove its physics object: {}", t.toString());
+        boolean shutdown = stopping || !level.getServer().isRunning();
+        if (l.pos0 != null && !shutdown) {
+            RETIRING.computeIfAbsent(level, x -> new ArrayList<>())
+                    .add(new Retiring(l.sub, new Vector3d(l.pos0).add(0, k, 0), new Quaterniond(l.q0), new int[]{5}));
+        } else {
+            removeSub(level, l.sub);
         }
         PlacedBlocks placed = PlacedBlocks.get(level);
         LongOpenHashSet carriage = new LongOpenHashSet();
@@ -554,12 +721,20 @@ public final class LiftService {
     }
 
     /** Server stopping: set every moving lift down where it is. */
+    private static boolean stopping;
+
     public static void stopAll() {
+        stopping = true;
+        for (var e : RETIRING.entrySet()) {
+            for (Retiring r : e.getValue()) removeSub(e.getKey(), r.sub);
+            e.getValue().clear();
+        }
         for (Map<BlockPos, Lift> m : ACTIVE.values()) {
             for (Lift l : new ArrayList<>(m.values())) {
                 try { finish(l); } catch (Throwable t) { TedPhysics.LOG.error("Lift stop failed", t); }
             }
         }
+        stopping = false;
     }
 
     /** Does this connected build hang from a rope (a basket with rope or a pulley right above it)? */

@@ -1,0 +1,45 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "tedphysics:rope",
+      "required": false
+    },
+    {
+      "id": "tedphysics:wooden_pulley",
+      "required": false
+    },
+    {
+      "id": "tedphysics:wooden_crank",
+      "required": false
+    },
+    {
+      "id": "tedphysics:wooden_basket",
+      "required": false
+    },
+    {
+      "id": "tedphysics:stone_pulley",
+      "required": false
+    },
+    {
+      "id": "tedphysics:stone_crank",
+      "required": false
+    },
+    {
+      "id": "tedphysics:stone_basket",
+      "required": false
+    },
+    {
+      "id": "tedphysics:iron_pulley",
+      "required": false
+    },
+    {
+      "id": "tedphysics:iron_crank",
+      "required": false
+    },
+    {
+      "id": "tedphysics:iron_basket",
+      "required": false
+    }
+  ]
+}
