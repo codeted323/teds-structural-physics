@@ -8,7 +8,7 @@
       "text": "Going Down"
     },
     "description": {
-      "text": "Pulley under a beam, basket on the pulley, crank on the basket. Click the top of the wheel to go up, the bottom to go down."
+      "text": "Pulley under a beam, basket on the pulley (it brings its own floor block), crank on the basket. Click the top of the wheel to go up, the bottom to go down."
     },
     "frame": "task",
     "show_toast": true,

@@ -29,6 +29,27 @@ public class BasketBlock extends Block {
     @Override
     protected VoxelShape getCollisionShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) { return SHAPE; }
 
+    /** What the basket comes with underneath, so there's something to build the carriage floor out from. */
+    public BlockState baseBlock() {
+        return switch (tier) {
+            case WOOD -> net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState();
+            case STONE -> net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState();
+            case IRON -> net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
+        };
+    }
+
+    @Override
+    public void setPlacedBy(net.minecraft.world.level.Level level, BlockPos pos, BlockState state,
+                            net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        BlockPos below = pos.below();
+        BlockState there = sl.getBlockState(below);
+        if (there.isAir() || (there.canBeReplaced() && there.getFluidState().isEmpty())) {
+            sl.setBlock(below, baseBlock(), 3);
+            com.ted.physics.PlacedBlocks.get(sl).add(below);
+        }
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tedphysics.tip.basket", tier.capacity()));

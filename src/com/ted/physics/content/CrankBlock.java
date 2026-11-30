@@ -29,8 +29,9 @@ import java.util.List;
 public class CrankBlock extends HorizontalDirectionalBlock {
     public final Tier tier;
     public static final MapCodec<CrankBlock> CODEC = simpleCodec(p -> new CrankBlock(Tier.WOOD, p));
-    private static final VoxelShape N = Block.box(1, 1, 2, 15, 15, 16), S = Block.box(1, 1, 0, 15, 15, 14),
-            E = Block.box(0, 1, 1, 14, 15, 15), W = Block.box(2, 1, 1, 16, 15, 15);
+    // A thin wheel flat against the basket (the block behind it), so you can still stand in front of it.
+    private static final VoxelShape N = Block.box(1, 1, 11, 15, 15, 16), S = Block.box(1, 1, 0, 15, 15, 5),
+            E = Block.box(0, 1, 1, 5, 15, 15), W = Block.box(11, 1, 1, 16, 15, 15);
 
     public CrankBlock(Tier tier, Properties p) {
         super(p);

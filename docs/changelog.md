@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.4
+- Lifts: riders are set back down on the floor when the carriage stops, lands or reaches the top, so you no longer
+  slide off, sink through the floor or get bumped off when you click to stop.
+- A basket placed in the air comes with a floor block under it (oak planks, cobblestone or smooth stone by tier).
+- Crank sits flush against the side of the basket, with a thinner shape.
+- Rope can hang down into water (it becomes waterlogged), e.g. into a flooded cenote.
+- Lift refusals (too heavy, out of rope, blocked, no pulley or basket) show in chat so the whole message wraps and fits.
+- The rope item icon is the hanging twisted rope again.
+- Crash Assistant no longer reports a "crash" on every quit (it was picking up Sable: Destructive's shutdown log).
+
 ## 0.7.3
 - Crank wheel: click the top half to go up, the bottom half to go down, again to stop. No sneaking, and it works with
   anything in your hand (sneak-clicking while holding an item used to place the item instead).

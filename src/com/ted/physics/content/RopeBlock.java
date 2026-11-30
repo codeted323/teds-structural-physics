@@ -18,21 +18,27 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A hanging rope. Climb it like a vine. It hangs from the block above (a solid underside, another rope, or a pulley)
  * and drops if that goes. SPOOLED rope was paid out by a pulley: it winds back in and drops nothing when broken.
  */
-public class RopeBlock extends Block {
+public class RopeBlock extends Block implements net.minecraft.world.level.block.SimpleWaterloggedBlock {
     public static final BooleanProperty SPOOLED = BooleanProperty.create("spooled");
     /** Tied to the side of a block (the knot shows), rather than hanging from above. */
     public static final BooleanProperty TIED = BooleanProperty.create("tied");
+    public static final BooleanProperty WATERLOGGED = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
     public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING =
             net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 16, 10);
 
     public RopeBlock(Properties p) {
         super(p);
-        registerDefaultState(stateDefinition.any().setValue(SPOOLED, false).setValue(TIED, false).setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(SPOOLED, false).setValue(TIED, false).setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(SPOOLED, TIED, FACING); }
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(SPOOLED, TIED, FACING, WATERLOGGED); }
+
+    @Override
+    protected net.minecraft.world.level.material.FluidState getFluidState(BlockState s) {
+        return s.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource(false) : super.getFluidState(s);
+    }
 
     @Override
     protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) { return SHAPE; }
@@ -66,6 +72,8 @@ public class RopeBlock extends Block {
 
     @Override
     protected BlockState updateShape(BlockState s, Direction dir, BlockState n, LevelAccessor level, BlockPos pos, BlockPos npos) {
+        if (s.getValue(WATERLOGGED))
+            level.scheduleTick(pos, net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.WATER.getTickDelay(level));
         if (dir != Direction.DOWN && !canSurvive(s, level, pos)) level.scheduleTick(pos, this, 1);
         return s;
     }

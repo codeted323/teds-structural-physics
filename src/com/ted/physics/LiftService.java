@@ -91,10 +91,15 @@ public final class LiftService {
         return m != null && m.containsKey(pulley);
     }
 
+    private static final java.util.Set<String> CHAT = java.util.Set.of("tedphysics.lift.off", "tedphysics.lift.no_pulley",
+            "tedphysics.lift.no_pulley_above", "tedphysics.lift.no_basket", "tedphysics.lift.too_heavy", "tedphysics.lift.blocked",
+            "tedphysics.lift.out_of_rope");
+
     private static void say(ServerPlayer p, String key, Object... args) {
         Component c = Component.translatable(key, args);
         lastMessage = key;
-        if (p != null) p.displayClientMessage(c, true);
+        // Longer messages go to chat, where they wrap; quick status stays above the hotbar.
+        if (p != null) p.displayClientMessage(c, !CHAT.contains(key));
         TestTools.log("lift says " + key + " " + java.util.Arrays.toString(args));
     }
 
@@ -369,6 +374,10 @@ public final class LiftService {
 
     /** World height of the carried surface under the entity (as of offset), or NaN if it isn't standing on the carriage. */
     private static double surfaceUnder(Lift l, net.minecraft.world.entity.Entity e, double offset) {
+        return surfaceUnder(l, e, offset, 0.75, 0.4);
+    }
+
+    private static double surfaceUnder(Lift l, net.minecraft.world.entity.Entity e, double offset, double below, double above) {
         double best = Double.NaN;
         double fx = e.getX(), fz = e.getZ();
         int bx = net.minecraft.util.Mth.floor(fx), bz = net.minecraft.util.Mth.floor(fz);
@@ -379,7 +388,7 @@ public final class LiftService {
             for (net.minecraft.world.phys.AABB a : s.getCollisionShape(l.level, BlockPos.ZERO).toAabbs()) {
                 if (fx - bx < a.minX || fx - bx > a.maxX || fz - bz < a.minZ || fz - bz > a.maxZ) continue;
                 double t = by + a.maxY;
-                if (localY >= t - 0.75 && localY <= t + 0.4 && (Double.isNaN(best) || t > best)) best = t;
+                if (localY >= t - below && localY <= t + above && (Double.isNaN(best) || t > best)) best = t;
             }
         }
         return Double.isNaN(best) ? Double.NaN : best + offset;
@@ -463,6 +472,27 @@ public final class LiftService {
             }
             moved.add(new Moved(BlockPos.of(e[1]).above(k), s, tag));
         }
+        // Who's riding (players too): set them back down on the floor once it's plain blocks again, so nobody ends up
+        // inside the floor, under it, or slid off when the carriage stops.
+        record Rider(net.minecraft.world.entity.Entity e, double top) {}
+        List<Rider> riders = new ArrayList<>();
+        if (!l.blocks.isEmpty()) {
+            int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+            int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+            for (BlockPos b : l.blocks) {
+                minX = Math.min(minX, b.getX()); minY = Math.min(minY, b.getY()); minZ = Math.min(minZ, b.getZ());
+                maxX = Math.max(maxX, b.getX()); maxY = Math.max(maxY, b.getY()); maxZ = Math.max(maxZ, b.getZ());
+            }
+            double off = l.offset;
+            net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(minX - 0.5, minY + off - 2, minZ - 0.5,
+                    maxX + 1.5, maxY + off + 3, maxZ + 1.5);
+            for (net.minecraft.world.entity.Entity e : level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                    en -> !en.isPassenger() && !en.isSpectator())) {
+                boolean player = e instanceof net.minecraft.world.entity.player.Player;
+                double top = surfaceUnder(l, e, off, player ? 1.6 : 0.9, player ? 1.2 : 0.5);
+                if (!Double.isNaN(top)) riders.add(new Rider(e, top - off + k));
+            }
+        }
         TreeService.ownRemoval(l.sub);
         OWNED.remove(l.sub);
         try {
@@ -489,6 +519,19 @@ public final class LiftService {
             level.blockUpdated(mv.to, mv.state.getBlock());
             level.sendBlockUpdated(mv.to, mv.state, mv.state, 3);
         }
+        for (Rider r : riders) {
+            net.minecraft.world.entity.Entity e = r.e;
+            double y = r.top + 0.01;
+            if (e instanceof ServerPlayer sp) {
+                sp.connection.teleport(sp.getX(), y, sp.getZ(), sp.getYRot(), sp.getXRot());
+            } else {
+                e.teleportTo(e.getX(), y, e.getZ());
+            }
+            e.setDeltaMovement(e.getDeltaMovement().multiply(0, 0, 0));
+            e.resetFallDistance();
+            e.setOnGround(true);
+        }
+        TestTools.log("lift set down " + riders.size() + " rider(s)");
         // Remember the placed blocks it's resting against, so next trip doesn't take them along.
         BlockPos newBasket = l.basket.above(k);
         LongOpenHashSet outside = new LongOpenHashSet();

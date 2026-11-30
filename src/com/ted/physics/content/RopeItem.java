@@ -25,11 +25,19 @@ public class RopeItem extends BlockItem {
 
     public RopeItem(Block block, Properties p) { super(block, p); }
 
-    /** Room for rope at this cell: air, or something like grass (not water or lava). */
+    /** Room for rope at this cell: air, something like grass, or still water (the rope hangs in it). Not lava. */
     public static boolean open(Level level, BlockPos p) {
         if (level.isOutsideBuildHeight(p)) return false;
         BlockState s = level.getBlockState(p);
-        return s.isAir() || (s.canBeReplaced() && s.getFluidState().isEmpty());
+        if (s.isAir()) return true;
+        if (!s.canBeReplaced()) return false;
+        var f = s.getFluidState();
+        return f.isEmpty() || (f.is(net.minecraft.tags.FluidTags.WATER) && f.isSource());
+    }
+
+    /** The rope state for a cell, waterlogged if it's in water. */
+    public static BlockState inCell(Level level, BlockPos p, BlockState rope) {
+        return rope.setValue(RopeBlock.WATERLOGGED, level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER));
     }
 
     /** The lowest rope (or the pulley) in a hanging chain that includes pos. */
@@ -74,7 +82,7 @@ public class RopeItem extends BlockItem {
             int placed = 0;
             BlockPos p = start;
             while (placed < budget && open(sl, p)) {
-                sl.setBlock(p, placed == 0 ? first : rope, 3);
+                sl.setBlock(p, inCell(sl, p, placed == 0 ? first : rope), 3);
                 placed++;
                 p = p.below();
             }

@@ -1,0 +1,19 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -45 150 -45 45 150 45 minecraft:stone
+setblock 20 180 0 tedphysics:wooden_pulley
+tedphysics m click 20 180 0 north rope 5
+tedphysics m click 20 177 0 north basket 1
+tedphysics m column B1_basket_with_base 20 180 0 8
+fill 0 151 -5 4 155 -1 minecraft:stone hollow
+fill 1 152 -4 3 155 -2 minecraft:water
+setblock 2 165 -3 tedphysics:wooden_pulley
+tedphysics m click 2 165 -3 north rope 15
+tedphysics m column W1_rope_into_water 2 165 -3 15
+tedphysics m lift 10 175 20 stone stone stone 0 1
+sleep 2
+tedphysics m crank 10 173 21 down
+sleep 3
+tedphysics m crankplot 10 173 21
+sleep 6
+tedphysics m liftcheck R1_stopped_rider_on_floor 10 174 20

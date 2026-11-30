@@ -84,7 +84,7 @@
   "tedphysics.lift.no_basket": "Hang a basket on the end of the pulley's rope (%s rope down so far).",
   "tedphysics.lift.at_top": "The lift is at the top.",
   "tedphysics.lift.out_of_rope": "That's as deep as a %2$s pulley reaches (%3$s blocks).",
-  "tedphysics.lift.too_heavy": "Too much for a %s basket: it carries %s blocks. Use a stronger basket or build less onto it.",
+  "tedphysics.lift.too_heavy": "Too heavy: a %s basket carries %s blocks (itself and everything built onto it). Use a stronger basket or build less onto it.",
   "tedphysics.lift.blocked": "Something's in the way.",
   "tedphysics.lift.landed": "Landed.",
   "tedphysics.lift.stopped": "Stopped (%s rope out).",
