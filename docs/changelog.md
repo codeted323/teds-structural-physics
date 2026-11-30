@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.6
+- Stopping a lift no longer sets off a burst of particles and a knock-back. (0.7.5 kept the moving copy over the new
+  blocks for a moment; the overlap made Sable: Destructive fire an impact "shockwave".) The plain blocks are now sent
+  to the client just before the moving copy is removed, in the same tick.
+- A landing floor stays behind again, even one the mod didn't see you place.
+
 ## 0.7.5
 - Crank wheel: the half you're pointing at lights up (green = up, orange = down), with "Up" or "Down" under the crosshair.
 - Stopping a lift no longer makes the carriage blink: the moving copy stays a moment until the plain blocks are drawn.

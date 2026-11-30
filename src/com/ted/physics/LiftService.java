@@ -660,13 +660,6 @@ public final class LiftService {
                 if (!Double.isNaN(top)) riders.add(new Rider(e, top - off + k));
             }
         }
-        boolean shutdown = stopping || !level.getServer().isRunning();
-        if (l.pos0 != null && !shutdown) {
-            RETIRING.computeIfAbsent(level, x -> new ArrayList<>())
-                    .add(new Retiring(l.sub, new Vector3d(l.pos0).add(0, k, 0), new Quaterniond(l.q0), new int[]{5}));
-        } else {
-            removeSub(level, l.sub);
-        }
         PlacedBlocks placed = PlacedBlocks.get(level);
         LongOpenHashSet carriage = new LongOpenHashSet();
         for (Moved mv : moved) {
@@ -686,6 +679,9 @@ public final class LiftService {
             level.blockUpdated(mv.to, mv.state.getBlock());
             level.sendBlockUpdated(mv.to, mv.state, mv.state, 3);
         }
+        // The plain blocks go out to the client first, then the moving copy is removed in the same tick: no physics
+        // step ever sees the two overlapping (that overlap made Sable: Destructive throw a "shockwave").
+        removeSub(level, l.sub);
         for (Rider r : riders) {
             net.minecraft.world.entity.Entity e = r.e;
             double y = r.top + 0.01;
@@ -706,7 +702,7 @@ public final class LiftService {
             BlockPos p = BlockPos.of(c);
             for (Direction d : Direction.values()) {
                 long n = p.relative(d).asLong();
-                if (!carriage.contains(n) && placed.isPlaced(n)) outside.add(n);
+                if (!carriage.contains(n) && (placed.isPlaced(n) || builtLooking(level.getBlockState(BlockPos.of(n))))) outside.add(n);
             }
         }
         Memory mem = Memory.get(level);
