@@ -164,6 +164,11 @@ final class ModuleTests {
             log("leave at " + v);
             return 1;
         })));
+        root.then(Commands.literal("structures").executes(c -> {
+            log("structures skipped " + new java.util.TreeMap<>(StructureRules.SKIPPED));
+            log("structures allowed " + new java.util.TreeMap<>(StructureRules.ALLOWED));
+            return 1;
+        }));
         root.then(Commands.literal("recipes").executes(c -> {
             var rm = c.getSource().getServer().getRecipeManager();
             StringBuilder sb = new StringBuilder();

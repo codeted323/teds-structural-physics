@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.8
+- New [structures] settings: villages (vanilla and Terralith's fortified ones), woodland mansions, Terralith mage
+  towers, trial chambers, ancient cities and ocean monuments never generate; within 1024 blocks of world spawn only
+  mineshafts, strongholds and buried treasure do. Small ruins, outposts, huts and shipwrecks still appear farther out.
+  All of it is in the config, and it only affects land generated from now on.
+
 ## 0.7.7
 - Clicking the crank to stop: the lift hurries into the next whole block (at most about a fifth of a second), so it
   stops when you click instead of drifting on.

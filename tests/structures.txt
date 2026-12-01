@@ -1,0 +1,4 @@
+tedphysics m structures
+forceload add 3000 3000 3150 3150
+sleep 40
+tedphysics m structures

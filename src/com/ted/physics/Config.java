@@ -42,6 +42,10 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue RAILS_ENABLED;
     public static final ModConfigSpec.DoubleValue WOODEN_RAIL_SPEED;
     public static final ModConfigSpec.DoubleValue IRON_RAIL_SPEED;
+    public static final ModConfigSpec.BooleanValue STRUCTURES_ENABLED;
+    public static final ModConfigSpec.IntValue STRUCTURE_SPAWN_RADIUS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> STRUCTURES_NEVER;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> STRUCTURES_NEAR_SPAWN;
     public static final ModConfigSpec.DoubleValue STONE_RAIL_SPEED;
     public static final ModConfigSpec.DoubleValue WOODEN_CART_SPEED;
     public static final ModConfigSpec.DoubleValue STONE_CART_SPEED;
@@ -162,6 +166,27 @@ public final class Config {
                 .defineInRange("woodenCartSpeed", 4.0, 0.5, 12.0);
         STONE_CART_SPEED = b.comment("Top speed of a stone cart on any rail, blocks per second.")
                 .defineInRange("stoneCartSpeed", 6.5, 0.5, 12.0);
+        b.pop();
+
+        b.comment("Which generated structures appear, and where. Only affects land generated from now on:",
+                "places you've already explored keep what they have.",
+                "Names are structure ids; a * at the end matches the start (\"minecraft:village_*\" is every village).",
+                "/locate may still point at a spot where a turned-off structure would have been.").push("structures");
+        STRUCTURES_ENABLED = b.comment("Apply the rules below.").define("enabled", true);
+        STRUCTURE_SPAWN_RADIUS = b.comment("Around world spawn (blocks), only the structures in nearSpawn generate. 0 = no clear zone.")
+                .defineInRange("spawnClearRadius", 1024, 0, 100000);
+        STRUCTURES_NEVER = b.comment("Never generate these anywhere: villages, big castles and loot-heavy structures.")
+                .defineListAllowEmpty("never", java.util.List.of(
+                        "minecraft:village_*", "terralith:fortified_*", "minecraft:mansion", "terralith:mage_*",
+                        "minecraft:trial_chambers", "minecraft:ancient_city", "minecraft:monument"),
+                        () -> "minecraft:", o -> o instanceof String);
+        STRUCTURES_NEAR_SPAWN = b.comment("The only structures allowed inside the clear zone (everything not in 'never' is fine outside it).",
+                        "Nether and End structures are listed so the zone doesn't touch those dimensions.")
+                .defineListAllowEmpty("nearSpawn", java.util.List.of(
+                        "minecraft:mineshaft*", "bettermineshafts:*", "minecraft:stronghold", "minecraft:buried_treasure",
+                        "minecraft:fortress", "minecraft:bastion_remnant", "minecraft:nether_fossil", "minecraft:ruined_portal_nether",
+                        "minecraft:end_city"),
+                        () -> "minecraft:", o -> o instanceof String);
         b.pop();
         COMMON_SPEC = b.build();
 
