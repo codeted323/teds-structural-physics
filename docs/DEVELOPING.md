@@ -99,7 +99,7 @@ Tests are command scripts in `tests/*.txt`, run on a bare dedicated server. Resu
   worlds, `server.properties`, and `mods_full_list.txt`). Unpack it to `~/srv`, install Temurin JDK 21 to
   `~/jdk/jdk-21.0.13.1+2` (or fix the path in `run_once.sh`), and run the NeoForge 21.1.268 installer with
   `--installServer ~/srv` to restore `libraries/`. For `mods_full`, copy the modpack's mods folder and remove the
-  client-only mods (Iris, Sodium and its addons, Xaero's maps, ETF/EMF, sound and music mods, Jade's client bits...).
+  client-only mods (Iris, Sodium and its addons, Xaero's maps, ETF/EMF, sound and music mods...).
   `mods_full_list.txt` shows what was in it.
 - `tests/run_once.sh <file> <seconds>` starts the server, waits for `Done (`, feeds the script (`sleep N` lines
   pause), then stops it. `tests/t.sh <file>` resets `testworld`, copies `tedphysics-test.jar` in, runs, and prints
