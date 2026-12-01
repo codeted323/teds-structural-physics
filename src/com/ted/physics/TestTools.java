@@ -77,7 +77,7 @@ public final class TestTools {
 
     public static void register(CommandDispatcher<CommandSourceStack> d, net.minecraft.commands.CommandBuildContext ctx) {
         d.register(Commands.literal("tedphysics").requires(s -> s.hasPermission(2))
-                .then(ModuleTests.commands())
+                .then(ModuleTests.commands(ctx))
                 .then(Commands.literal("test")
                         .then(Commands.literal("fell")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())

@@ -35,7 +35,7 @@ final class ModuleTests {
 
     static void log(String s) { TestTools.log(s); }
 
-    static LiteralArgumentBuilder<CommandSourceStack> commands() {
+    static LiteralArgumentBuilder<CommandSourceStack> commands(net.minecraft.commands.CommandBuildContext ctx) {
         var root = Commands.literal("m");
         // lift <top pos> <pulley> <crank> <basket> <rope> <floor radius> [chest]
         root.then(Commands.literal("lift").then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -164,6 +164,101 @@ final class ModuleTests {
             log("leave at " + v);
             return 1;
         })));
+        // scan <pos> <r>: list lift parts (and how much rope hangs under each pulley) around a spot
+        root.then(Commands.literal("scan").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .then(Commands.argument("r", IntegerArgumentType.integer(1, 64)).executes(c -> {
+                    ServerLevel level = c.getSource().getLevel();
+                    BlockPos o = BlockPosArgument.getBlockPos(c, "pos");
+                    int r = IntegerArgumentType.getInteger(c, "r");
+                    int ropes = 0;
+                    for (BlockPos p : BlockPos.betweenClosed(o.offset(-r, -r, -r), o.offset(r, r, r))) {
+                        var st = level.getBlockState(p);
+                        String n = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();
+                        if (!n.startsWith("tedphysics:")) continue;
+                        if (n.equals("tedphysics:rope")) { ropes++; continue; }
+                        StringBuilder sb = new StringBuilder("scan " + n + " at " + p.toShortString() + " " + st);
+                        if (n.endsWith("_pulley")) {
+                            int k = 0; BlockPos q = p.below();
+                            while (k < 400 && com.ted.physics.content.Content.isRope(level.getBlockState(q))) { k++; q = q.below(); }
+                            sb.append(" | rope below ").append(k).append(", then ").append(level.getBlockState(q).getBlock());
+                            int air = 0; BlockPos a = q;
+                            while (air < 400 && (level.getBlockState(a).isAir() || level.getBlockState(a).canBeReplaced())) { air++; a = a.below(); }
+                            sb.append(" | open below that ").append(air).append(" to ").append(level.getBlockState(a).getBlock()).append(" at y ").append(a.getY());
+                        }
+                        sb.append(" | placed ").append(PlacedBlocks.get(level).isPlaced(p.asLong()));
+                        log(sb.toString());
+                    }
+                    log("scan rope cells " + ropes);
+                    return 1;
+                }))));
+        // build <from> <to> <block>: fill as if a player placed every block (marked placed)
+        root.then(Commands.literal("build").then(Commands.argument("from", BlockPosArgument.blockPos())
+                .then(Commands.argument("to", BlockPosArgument.blockPos()).then(Commands.argument("block", net.minecraft.commands.arguments.blocks.BlockStateArgument.block(ctx))
+                        .executes(c -> {
+                            ServerLevel level = c.getSource().getLevel();
+                            BlockPos a = BlockPosArgument.getBlockPos(c, "from"), b = BlockPosArgument.getBlockPos(c, "to");
+                            var st = net.minecraft.commands.arguments.blocks.BlockStateArgument.getBlock(c, "block").getState();
+                            int n = 0;
+                            for (BlockPos p : BlockPos.betweenClosed(a, b)) {
+                                level.setBlock(p, st, 3);
+                                PlacedBlocks.get(level).add(p.immutable());
+                                StressEngine.markDirty(level, p.immutable());
+                                n++;
+                            }
+                            log("build " + n + " x " + st.getBlock());
+                            return 1;
+                        })))));
+        // stressat <label> <pos>: stress percent the mod has for that block (-1 = not tracked)
+        root.then(Commands.literal("stressat").then(Commands.argument("label", StringArgumentType.word())
+                .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+                    ServerLevel level = c.getSource().getLevel();
+                    BlockPos p = BlockPosArgument.getBlockPos(c, "pos");
+                    log("stressat " + StringArgumentType.getString(c, "label") + " " + p.toShortString() + " " + level.getBlockState(p).getBlock()
+                            + " stress " + StressEngine.stressAt(level, p));
+                    return 1;
+                }))));
+        // trunkbuild <pos>: a stand-in player right-clicks the loose trunk nearest pos with a block (settles it)
+        root.then(Commands.literal("trunkbuild").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+            ServerLevel level = c.getSource().getLevel();
+            BlockPos o = BlockPosArgument.getBlockPos(c, "pos");
+            var cont = dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(level);
+            dev.ryanhcode.sable.sublevel.ServerSubLevel best = null; double bd = 40 * 40;
+            for (var s0 : cont.getAllSubLevels()) {
+                if (!(s0 instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel ss) || ss.isRemoved()) continue;
+                var p0 = ss.logicalPose().position();
+                double d = o.distToCenterSqr(p0.x(), p0.y(), p0.z());
+                if (d < bd) { bd = d; best = ss; }
+            }
+            if (best == null) { log("trunkbuild: no physics object near " + o.toShortString()); return 1; }
+            var bb = best.getPlot().getBoundingBox();
+            BlockPos hit = null;
+            for (int x = bb.minX(); x <= bb.maxX() && hit == null; x++) for (int y = bb.minY(); y <= bb.maxY() && hit == null; y++) for (int z = bb.minZ(); z <= bb.maxZ() && hit == null; z++) {
+                BlockPos p0 = new BlockPos(x, y, z);
+                if (level.getBlockState(p0).is(net.minecraft.tags.BlockTags.LOGS)) hit = p0;
+            }
+            var q = best.logicalPose().orientation();
+            log("trunkbuild: object at " + best.logicalPose().position() + " q=" + q + " trunk=" + TreeService.isLooseTrunk(best) + " v=" + best.latestLinearVelocity.length());
+            if (hit == null) return 1;
+            FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+            boolean used = TrunkSettle.tryBuildOn(level, fp, hit);
+            log("trunkbuild: used=" + used + " removed=" + best.isRemoved());
+            return 1;
+        })));
+        // tie <a> <b> rope|chain: string a tether between two blocks
+        root.then(Commands.literal("tie").then(Commands.argument("a", BlockPosArgument.blockPos())
+                .then(Commands.argument("b", BlockPosArgument.blockPos()).then(Commands.argument("kind", StringArgumentType.word()).executes(c -> {
+                    ServerLevel level = c.getSource().getLevel();
+                    BlockPos a = BlockPosArgument.getBlockPos(c, "a"), b = BlockPosArgument.getBlockPos(c, "b");
+                    int k = StringArgumentType.getString(c, "kind").equals("chain") ? Tethers.CHAIN : Tethers.ROPE;
+                    Tethers.tie(level, a, b, k);
+                    log("tie " + a.toShortString() + " - " + b.toShortString() + " " + (k == Tethers.CHAIN ? "chain" : "rope") + " length " + Tethers.length(a, b));
+                    return 1;
+                })))));
+        root.then(Commands.literal("tethers").executes(c -> {
+            for (var t : Tethers.all(c.getSource().getLevel()))
+                log("tether " + BlockPos.of(t.a).toShortString() + " - " + BlockPos.of(t.b).toShortString() + " kind " + t.kind + " load " + t.load + "%");
+            return 1;
+        }));
         root.then(Commands.literal("structures").executes(c -> {
             log("structures skipped " + new java.util.TreeMap<>(StructureRules.SKIPPED));
             log("structures allowed " + new java.util.TreeMap<>(StructureRules.ALLOWED));

@@ -103,6 +103,7 @@ public class ServerEvents {
         StressEngine.tick(level);
         SoilRoofs.tick(level);
         LiftService.tick(level);
+        Tethers.tick(level);
         TreeService.tick(level);
         HookService.tick(level);
         Runaway.tick(level);
@@ -120,6 +121,33 @@ public class ServerEvents {
                 Notches.startMining(sp, e.getPos(), e.getFace());
         } else if (action == net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.ABORT) {
             Notches.abortMining(sp, e.getPos());
+        }
+    }
+
+    @SubscribeEvent
+    public void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+        if (!(e.getLevel() instanceof ServerLevel sl) || !(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
+        // Sneak + right-click with rope or chain (or an empty hand on a tied block): string a tether.
+        if (sp.isShiftKeyDown() && e.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && !StressEngine.inSubLevelPlot(sl, e.getPos())) {
+            var clicked = sl.getBlockState(e.getPos());
+            boolean ropeOnRope = Tethers.kindOf(e.getItemStack()) == Tethers.ROPE
+                    && (com.ted.physics.content.Content.isRope(clicked) || com.ted.physics.content.Content.isPulley(clicked));
+            if (!ropeOnRope && Tethers.onSneakUse(sl, sp, e.getPos(), e.getItemStack())) {
+                e.setCanceled(true);
+                e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+                return;
+            }
+        }
+        if (!Config.TRUNK_SETTLE.get()) return;
+        var item = e.getItemStack().getItem();
+        boolean building = item instanceof net.minecraft.world.item.BlockItem
+                || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(TedPhysics.MODID)
+                && !(item instanceof com.ted.physics.LogHookItem);
+        if (!building || !StressEngine.inSubLevelPlot(sl, e.getPos())) return;
+        if (TrunkSettle.tryBuildOn(sl, sp, e.getPos())) {
+            e.setCanceled(true);
+            e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
         }
     }
 
@@ -148,7 +176,12 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer sp) Hints.once(sp, "field_guide");
+        if (e.getEntity() instanceof ServerPlayer sp) { Hints.once(sp, "field_guide"); Tethers.syncTo(sp); }
+    }
+
+    @SubscribeEvent
+    public void onDimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) { Tethers.forget(sp); Tethers.syncTo(sp); }
     }
 
     @SubscribeEvent

@@ -222,28 +222,59 @@ public final class LiftService {
     }
 
     /** The basket plus connected player-built blocks below the pulley. Null if more than cap. */
+    /**
+     * The carriage: the basket and what's built onto it. Below the basket's level anything connected counts (the
+     * floor and what hangs under it). At or above the basket's level a block only counts if it stands on the carriage
+     * (railings, walls, a roof on those walls), is a crank, or is a small attached thing like a torch. That keeps a
+     * bridge deck or ledge the basket happens to touch from being pulled along with it.
+     */
     static List<BlockPos> gather(ServerLevel level, BlockPos basket, int pulleyY, int cap, LongOpenHashSet outside) {
         PlacedBlocks placed = PlacedBlocks.get(level);
+        int by = basket.getY();
         List<BlockPos> out = new ArrayList<>();
+        LongOpenHashSet in = new LongOpenHashSet();
         LongOpenHashSet seen = new LongOpenHashSet();
+        LongOpenHashSet waiting = new LongOpenHashSet(); // at/above basket level, not (yet) standing on the carriage
         LongArrayFIFOQueue q = new LongArrayFIFOQueue();
-        seen.add(basket.asLong());
-        q.enqueue(basket.asLong());
+        in.add(basket.asLong());
         out.add(basket);
-        while (!q.isEmpty()) {
-            BlockPos p = BlockPos.of(q.dequeueLong());
-            for (Direction d : Direction.values()) {
-                BlockPos n = p.relative(d);
-                long k = n.asLong();
-                if (!seen.add(k)) continue;
-                if (n.getY() >= pulleyY || outside.contains(k)) continue;
-                BlockState s = level.getBlockState(n);
-                if (s.isAir() || Content.isLiftPart(s.getBlock())) continue;
-                if (!(placed.isPlaced(k) || Content.isBasket(s) || Content.isCrank(s) || builtLooking(s))) continue;
-                if (StressEngine.inSubLevelPlot(level, n)) continue;
-                out.add(n);
-                if (out.size() > cap) return null;
-                q.enqueue(k);
+        q.enqueue(basket.asLong());
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            while (!q.isEmpty()) {
+                BlockPos p = BlockPos.of(q.dequeueLong());
+                for (Direction d : Direction.values()) {
+                    BlockPos n = p.relative(d);
+                    long k = n.asLong();
+                    if (in.contains(k)) continue;
+                    if (!waiting.contains(k) && !seen.add(k)) continue;
+                    if (n.getY() >= pulleyY || outside.contains(k)) continue;
+                    BlockState s = level.getBlockState(n);
+                    if (s.isAir() || Content.isLiftPart(s.getBlock())) continue;
+                    if (!(placed.isPlaced(k) || Content.isBasket(s) || Content.isCrank(s) || builtLooking(s))) continue;
+                    if (StressEngine.inSubLevelPlot(level, n)) continue;
+                    if (n.getY() >= by && !Content.isCrank(s) && !in.contains(n.below().asLong())
+                            && !s.getCollisionShape(level, n).isEmpty()) {
+                        waiting.add(k);
+                        continue;
+                    }
+                    waiting.remove(k);
+                    in.add(k);
+                    out.add(n);
+                    if (out.size() > cap) return null;
+                    q.enqueue(k);
+                }
+            }
+            // Something newly added may now hold up a block that was waiting.
+            for (var it = waiting.iterator(); it.hasNext(); ) {
+                long k = it.nextLong();
+                if (in.contains(BlockPos.of(k).below().asLong())) {
+                    for (Direction d : Direction.values()) {
+                        long nb = BlockPos.of(k).relative(d).asLong();
+                        if (in.contains(nb)) { q.enqueue(nb); grew = true; break; }
+                    }
+                }
             }
         }
         return out;
@@ -736,6 +767,27 @@ public final class LiftService {
     }
 
     /** Does this connected build hang from a rope (a basket with rope or a pulley right above it)? */
+    /**
+     * Within a connected structure, the parts that are lift carriages hanging on rope: they're held by the rope, so
+     * the structural check leaves them out (and the structure the pulley hangs from is judged on its own).
+     */
+    public static LongOpenHashSet hangingCarriages(ServerLevel level, it.unimi.dsi.fastutil.longs.LongSet comp) {
+        LongOpenHashSet all = new LongOpenHashSet();
+        for (var it = comp.iterator(); it.hasNext(); ) {
+            BlockPos p = BlockPos.of(it.nextLong());
+            if (!Content.isBasket(level.getBlockState(p)) || all.contains(p.asLong())) continue;
+            BlockPos q = p.above();
+            int n = 0;
+            while (n < 400 && Content.isRope(level.getBlockState(q))) { q = q.above(); n++; }
+            if (!Content.isPulley(level.getBlockState(q))) continue;
+            LongOpenHashSet outside = Memory.get(level).outside.getOrDefault(p.asLong(), new LongOpenHashSet());
+            List<BlockPos> c = gather(level, p, q.getY(), 4096, outside);
+            if (c == null) continue;
+            for (BlockPos b : c) all.add(b.asLong());
+        }
+        return all;
+    }
+
     public static boolean hangs(ServerLevel level, it.unimi.dsi.fastutil.longs.LongSet comp) {
         for (var it = comp.iterator(); it.hasNext(); ) {
             BlockPos p = BlockPos.of(it.nextLong());

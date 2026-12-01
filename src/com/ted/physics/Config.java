@@ -21,6 +21,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue TREE_BREAKUP;
     public static final ModConfigSpec.IntValue MAX_LOOSE_TRUNKS;
     public static final ModConfigSpec.IntValue TREE_SETTLE_SECONDS;
+    public static final ModConfigSpec.BooleanValue TRUNK_SETTLE;
     public static final ModConfigSpec.IntValue TREE_MAX_SECONDS;
 
     public static final ModConfigSpec.BooleanValue ROOF_ENABLED;
@@ -43,6 +44,10 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue WOODEN_RAIL_SPEED;
     public static final ModConfigSpec.DoubleValue IRON_RAIL_SPEED;
     public static final ModConfigSpec.BooleanValue STRUCTURES_ENABLED;
+    public static final ModConfigSpec.BooleanValue TETHERS_ENABLED;
+    public static final ModConfigSpec.IntValue ROPE_HOLDS;
+    public static final ModConfigSpec.IntValue CHAIN_HOLDS;
+    public static final ModConfigSpec.IntValue TETHER_MAX_LENGTH;
     public static final ModConfigSpec.IntValue STRUCTURE_SPAWN_RADIUS;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> STRUCTURES_NEVER;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> STRUCTURES_NEAR_SPAWN;
@@ -94,6 +99,10 @@ public final class Config {
         MAX_LOOSE_TRUNKS = b.comment("Most loose tree trunks kept in loaded areas. Past this, the oldest ones more than",
                         "32 blocks from every player break into items. 0 = no limit.")
                 .defineInRange("maxLooseTrunks", 64, 0, 10000);
+        TRUNK_SETTLE = b.comment("Right-click a fallen trunk that's lying still with a block (or rope, pulley...) to build on it: it settles",
+                        "into place as ordinary logs, turned square to the world, so what you build on it stands the right way up.",
+                        "It has to be lying within about 18 degrees of square. Once settled it can't be dragged with the log hook.")
+                .define("settleToBuild", true);
         TREE_SETTLE_SECONDS = b.comment("Seconds a fallen tree must lie still before breaking into items.")
                 .defineInRange("settleSeconds", 15, 0, 300);
         TREE_MAX_SECONDS = b.comment("Break the tree into items after this many seconds even if it is still moving.")
@@ -166,6 +175,17 @@ public final class Config {
                 .defineInRange("woodenCartSpeed", 4.0, 0.5, 12.0);
         STONE_CART_SPEED = b.comment("Top speed of a stone cart on any rail, blocks per second.")
                 .defineInRange("stoneCartSpeed", 6.5, 0.5, 12.0);
+        b.pop();
+
+        b.comment("Ropes and chains strung between two blocks to hold up a span: sneak + right-click the first block",
+                "holding rope or chain, then sneak + right-click the second. Sneak + right-click an end with an empty hand to untie.").push("tethers");
+        TETHERS_ENABLED = b.comment("Allow tying spans up with rope and chain.").define("enabled", true);
+        ROPE_HOLDS = b.comment("How many blocks a rope can hold up before it snaps.")
+                .defineInRange("ropeHolds", 24, 1, 10000);
+        CHAIN_HOLDS = b.comment("How many blocks a chain can hold up before it snaps.")
+                .defineInRange("chainHolds", 96, 1, 10000);
+        TETHER_MAX_LENGTH = b.comment("Longest rope or chain you can string, in blocks (it also takes that many items).")
+                .defineInRange("maxLength", 48, 2, 256);
         b.pop();
 
         b.comment("Which generated structures appear, and where. Only affects land generated from now on:",

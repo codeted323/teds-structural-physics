@@ -47,6 +47,10 @@ public class TedPhysics {
                 ctx.enqueueWork(() -> com.ted.physics.client.ClientHints.show(payload.key())));
         r.playToClient(com.ted.physics.net.NotchPayload.TYPE, com.ted.physics.net.NotchPayload.CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> com.ted.physics.client.ClientNotches.apply(payload)));
+        r.playToClient(com.ted.physics.net.TetherPayload.TYPE, com.ted.physics.net.TetherPayload.CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> com.ted.physics.client.ClientTethers.apply(payload)));
+        r.playToClient(com.ted.physics.net.TetherPendingPayload.TYPE, com.ted.physics.net.TetherPendingPayload.CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> com.ted.physics.client.ClientTethers.pending(payload)));
         r.playToClient(com.ted.physics.net.HookPayload.TYPE, com.ted.physics.net.HookPayload.CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> com.ted.physics.client.ClientHooks.apply(payload)));
     }

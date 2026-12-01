@@ -123,5 +123,19 @@
   "tedphysics.lift.swapped": "Swapped in: %s",
   "tedphysics.lift.swap_moving": "Stop the lift first, then swap the part.",
   "tedphysics.crank.hud_up": "▲ Up",
-  "tedphysics.crank.hud_down": "▼ Down"
+  "tedphysics.crank.hud_down": "▼ Down",
+  "tedphysics.trunk.settled": "The log settles into place. Now build on it.",
+  "tedphysics.trunk.tilted": "This log is lying too crooked to build on. Straighten it with the log hook first.",
+  "tedphysics.trunk.moving": "Wait for the log to stop moving.",
+  "tedphysics.tether.start_rope": "Rope tied on. Sneak + right-click the block to tie it to.",
+  "tedphysics.tether.start_chain": "Chain fixed on. Sneak + right-click the block to fix it to.",
+  "tedphysics.tether.cancel": "Cancelled.",
+  "tedphysics.tether.too_long": "Too far: that needs %s, and the most you can string is %s.",
+  "tedphysics.tether.not_enough": "Anchor point too far: that needs %s, you have %s.",
+  "tedphysics.tether.blocked": "Something's in the way between the two ends.",
+  "tedphysics.tether.tied": "Tied (%s used).",
+  "tedphysics.tether.untied": "Untied.",
+  "tedphysics.tether.hud": "%s needed, %s left after",
+  "tedphysics.tether.hud_short": "Anchor point too far! Needs %s, you have %s",
+  "tedphysics.tether.hud_long": "Too long: %s (most is %s)"
 }

@@ -40,6 +40,7 @@ public final class StressEffects {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.tedphysics");
 
     private static boolean heatmap = false;
+    public static boolean heatmapOn() { return heatmap; }
     private static boolean initialized = false;
     private static int tick = 0;
     private static long lastCreak = 0;

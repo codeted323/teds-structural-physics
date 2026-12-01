@@ -143,18 +143,21 @@ public final class StressEngine {
         }
         handled.addAll(comp);
         if (comp.isEmpty() || tooBig) return;
-        // A carriage hanging on a lift rope is held by the rope, not by its own reach.
-        if (LiftService.hangs(level, comp)) {
+        // A carriage hanging on a lift rope is held by the rope, not by its own reach. Take it out of the structure
+        // (stress 0) and judge what's left, such as the bridge the pulley hangs from, on its own.
+        LongOpenHashSet carriage = LiftService.hangingCarriages(level, comp);
+        if (!carriage.isEmpty()) {
             LongArrayList sp = new LongArrayList();
             it.unimi.dsi.fastutil.bytes.ByteArrayList sc = new it.unimi.dsi.fastutil.bytes.ByteArrayList();
-            for (LongIterator it = comp.iterator(); it.hasNext(); ) {
+            for (LongIterator it = carriage.iterator(); it.hasNext(); ) {
                 long p = it.nextLong();
+                if (!comp.remove(p)) continue;
                 removeStress(st, p);
                 putStress(st, p, (byte) 0);
                 sp.add(p); sc.add((byte) 0);
             }
             broadcast(level, seed, new long[0], sp.toLongArray(), sc.toByteArray());
-            return;
+            if (comp.isEmpty()) return;
         }
 
         // 2. Repeatedly remove whatever is over its limit (and whatever loses its path to support as a result).
@@ -171,8 +174,33 @@ public final class StressEngine {
             if (isBrace(level.getBlockState(BlockPos.of(p)))) braces.add(p);
         }
         boolean wholeSpan = Config.COLLAPSE_WHOLE_SPAN.get();
+        List<Tethers.Tether> tethers = Config.TETHERS_ENABLED.get() ? new ArrayList<>(Tethers.touching(level, comp)) : new ArrayList<>();
+        Long2IntOpenHashMap origin = new Long2IntOpenHashMap();
         for (int iter = 0; iter < 8; iter++) {
-            dist = distances(level, placed, comp, fall, braces);
+            origin.clear();
+            dist = distances(level, placed, comp, fall, braces, tethers, origin);
+            // A rope or chain carrying more than it can hold snaps first; then the span is judged again without it.
+            if (!tethers.isEmpty()) {
+                int[] load = new int[tethers.size()];
+                for (LongIterator it = comp.iterator(); it.hasNext(); ) {
+                    long p = it.nextLong();
+                    if (fall.contains(p)) continue;
+                    int o = origin.getOrDefault(p, -1);
+                    if (o >= 0) load[o]++;
+                }
+                boolean snapped = false;
+                for (int i = tethers.size() - 1; i >= 0; i--) {
+                    Tethers.Tether t = tethers.get(i);
+                    int holds = Math.max(1, Tethers.capacity(t.kind));
+                    Tethers.setLoad(level, t, Math.round(load[i] * 100f / holds));
+                    if (load[i] > holds) {
+                        Tethers.snap(level, t);
+                        tethers.remove(i);
+                        snapped = true;
+                    }
+                }
+                if (snapped) { iter--; if (tethers.size() > 64) break; continue; }
+            }
             LongArrayList fails = new LongArrayList();
             for (LongIterator it = comp.iterator(); it.hasNext(); ) {
                 long p = it.nextLong();
@@ -232,7 +260,9 @@ public final class StressEngine {
     }
 
     /** 0-1 BFS: cost 0 to go up (stacked load), cost 1 sideways or hanging down. */
-    private static Long2IntOpenHashMap distances(ServerLevel level, PlacedBlocks placed, LongSet comp, LongSet excluded, LongSet braces) {
+    private static Long2IntOpenHashMap distances(ServerLevel level, PlacedBlocks placed, LongSet comp, LongSet excluded, LongSet braces,
+            List<Tethers.Tether> tethers, Long2IntOpenHashMap origin) {
+        origin.defaultReturnValue(-1);
         Long2IntOpenHashMap dist = new Long2IntOpenHashMap();
         dist.defaultReturnValue(UNREACHED);
         int hangCost = Config.HANGING_COST.get();
@@ -260,6 +290,24 @@ public final class StressEngine {
                 }
             }
         }
+        // A rope or chain whose other end is fixed outside this structure holds its end up like a column would.
+        it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<it.unimi.dsi.fastutil.ints.IntArrayList> tetherAt = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        for (int i = 0; i < tethers.size(); i++) {
+            Tethers.Tether t = tethers.get(i);
+            boolean ina = comp.contains(t.a) && !excluded.contains(t.a), inb = comp.contains(t.b) && !excluded.contains(t.b);
+            if (ina && inb) {
+                tetherAt.computeIfAbsent(t.a, k -> new it.unimi.dsi.fastutil.ints.IntArrayList()).add(i);
+                tetherAt.computeIfAbsent(t.b, k -> new it.unimi.dsi.fastutil.ints.IntArrayList()).add(i);
+                continue;
+            }
+            long end = ina ? t.a : inb ? t.b : Long.MIN_VALUE;
+            if (end == Long.MIN_VALUE || !Tethers.fixedEnd(level, t.other(end))) continue;
+            if (dist.get(end) > 0) {
+                dist.put(end, 0);
+                origin.put(end, i);
+                zero.add(end);
+            }
+        }
         // Dial-style BFS over integer levels.
         List<LongArrayList> buckets = new ArrayList<>();
         buckets.add(zero);
@@ -276,6 +324,7 @@ public final class StressEngine {
                     int nd = d == Direction.UP ? lvl : (d == Direction.DOWN ? lvl + hangCost : lvl + 1);
                     if (nd < dist.get(n)) {
                         dist.put(n, nd);
+                        origin.put(n, origin.get(p));
                         while (buckets.size() <= nd) buckets.add(new LongArrayList());
                         buckets.get(nd).add(n);
                     }
@@ -288,6 +337,20 @@ public final class StressEngine {
                         if (!comp.contains(n) || excluded.contains(n)) continue;
                         if (lvl < dist.get(n)) {
                             dist.put(n, lvl);
+                            origin.put(n, origin.get(p));
+                            buckets.get(lvl).add(n);
+                        }
+                    }
+                }
+                // Both ends of a tether in this structure: the lower part hangs from the higher at no extra strain.
+                var ts = tetherAt.get(p);
+                if (ts != null) {
+                    for (int ti = 0; ti < ts.size(); ti++) {
+                        Tethers.Tether t = tethers.get(ts.getInt(ti));
+                        long n = t.other(p);
+                        if (lvl < dist.get(n)) {
+                            dist.put(n, lvl);
+                            origin.put(n, ts.getInt(ti));
                             buckets.get(lvl).add(n);
                         }
                     }

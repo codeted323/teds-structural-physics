@@ -480,6 +480,8 @@ public final class TreeService {
     }
 
     /** Only wood (logs, maybe a leaf or two): a felled trunk or a piece of one. */
+    public static boolean isLooseTrunk(ServerSubLevel s) { return isTrunk(s); }
+
     private static boolean isTrunk(ServerSubLevel s) {
         try {
             var plot = s.getPlot();

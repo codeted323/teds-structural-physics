@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.9
+- Lifts hanging from a bridge: the carriage no longer swallows the bridge deck it touches (a basket in a notch, or
+  railings next to the deck). Above the basket's level only what stands on the carriage rides along.
+- A pulley on a bridge no longer makes the whole bridge show (and count as) "no stress": only the hanging carriage is
+  held by the rope; the bridge is judged as usual.
+- Fallen trunks: right-click a trunk that's lying still with a block, rope or lift part to build on it. It settles into
+  place as ordinary logs, turned square to the world, so torches, pulleys and baskets stand the right way up. (It has to
+  lie within about 18 degrees of square; settled logs count as solid ground.)
+- Rope and chain tethers: sneak + right-click a block holding rope or chain, then sneak + right-click a second block.
+  It takes one item per block of length; while aiming, a line under the crosshair says how much you need and have.
+  A tether holds its span up from the other end, up to 24 blocks for rope and 96 for chain (config), then snaps.
+  In stress view tethers are tinted green to red by load. Sneak + right-click an end with an empty hand to untie;
+  breaking an end drops it.
+
 ## 0.7.8
 - New [structures] settings: villages (vanilla and Terralith's fortified ones), woodland mansions, Terralith mage
   towers, trial chambers, ancient cities and ocean monuments never generate; within 1024 blocks of world spawn only
