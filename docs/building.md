@@ -29,4 +29,4 @@ Bump `version=` in `res/META-INF/neoforge.mods.toml` and `Implementation-Version
 to match.
 
 `SABLE_COMPANION` must point at `sable-companion-common-1.21.1-1.6.0.jar`. It's inside the Sable jar at
-`META-INF/jarjar/`: unzip it out, for example into `./lib/` (git ignores nothing there, but don't commit Sable's jars).
+`META-INF/jarjar/`: unzip it out, for example into `./lib/`. `lib/` is git-ignored, so the Sable jars never get committed.
