@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+- Floating ignores the thin film of spreading water some pools have on top (cenotes especially): a carriage floats in
+  the real top layer of water, and that film no longer counts as "under water", so cranking up from afloat lifts it
+  normally instead of popping it up a block. Only water at least half a block deep counts.
+- When a carriage settles afloat it wipes that film off its deck, so the deck is dry and level with the water.
+
 ## 0.8.0
 - Carriages float. Lowered into water, a carriage stops with its floor in the top layer of water: a raft you can swim
   up to and climb onto. Cranking down again says it won't go any lower.

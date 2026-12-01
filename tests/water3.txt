@@ -1,0 +1,59 @@
+forceload add -48 -48 48 60
+sleep 3
+fill -45 150 -45 45 150 60 minecraft:stone
+fill -6 151 30 6 175 39 minecraft:stone
+fill -6 151 49 6 175 58 minecraft:stone
+fill -14 151 40 14 160 48 minecraft:stone
+fill -13 152 41 13 160 47 minecraft:water
+setblock 7 161 44 minecraft:water
+tedphysics m build -1 176 37 1 176 51 minecraft:stone_bricks
+sleep 3
+tedphysics m build 0 175 44 0 175 44 tedphysics:iron_pulley
+tedphysics m useon 0 175 44 down tedphysics:iron_basket
+tedphysics m build 0 174 45 0 174 45 tedphysics:iron_crank[facing=south]
+tedphysics m build -1 173 43 1 173 45 minecraft:oak_planks
+fill -10 151 -6 -1 175 6 minecraft:stone
+fill 9 151 -6 18 175 6 minecraft:stone
+fill 29 151 -6 38 175 6 minecraft:stone
+fill 20 151 -3 28 160 3 minecraft:stone
+fill 21 152 -2 27 160 2 minecraft:water
+tedphysics m build 17 176 -1 31 176 1 minecraft:stone_bricks
+sleep 3
+tedphysics m build 24 175 0 24 175 0 tedphysics:iron_pulley
+tedphysics m build 24 156 0 24 174 0 tedphysics:rope[spooled=true]
+tedphysics m build 24 155 0 24 155 0 tedphysics:iron_basket
+tedphysics m build 23 154 -1 25 154 1 minecraft:cobblestone
+tedphysics m build 24 155 1 24 155 1 tedphysics:iron_crank[facing=south]
+sleep 6
+tedphysics m column A_film_before 1 161 44 1
+tedphysics m column A_film_before0 0 161 43 1
+tedphysics m crank 0 174 45 down
+sleep 12
+tedphysics m column A_after_lower 0 163 44 5
+tedphysics m column A_deck_film 1 161 43 1
+tedphysics m crank 0 161 45 down
+sleep 2
+fill -2 161 42 2 161 46 minecraft:water[level=7] replace air
+tedphysics m crank 0 161 45 up
+sleep 6
+tedphysics m column A_up_through_film 0 175 44 3
+tedphysics m crank 24 155 1 up
+sleep 8
+tedphysics m column B_after_up 24 163 0 6
+fill -40 151 -25 -30 160 -15 minecraft:stone
+fill -39 152 -24 -31 160 -16 minecraft:water
+fill -39 151 -21 -38 176 -19 minecraft:stone
+fill -37 176 -20 -35 176 -20 minecraft:stone
+sleep 3
+tedphysics m build -35 175 -20 -35 175 -20 tedphysics:iron_pulley
+tedphysics m build -35 163 -20 -35 174 -20 tedphysics:rope[spooled=true]
+tedphysics m build -35 162 -20 -35 162 -20 tedphysics:iron_basket
+tedphysics m build -36 161 -21 -34 161 -19 minecraft:cobblestone
+tedphysics m build -35 162 -19 -35 162 -19 tedphysics:iron_crank[facing=south]
+sleep 4
+fill -37 161 -22 -33 161 -18 minecraft:water[level=7] replace air
+tedphysics m crank -35 162 -19 down
+sleep 4
+
+tedphysics m column C_col -35 163 -20 5
+tedphysics m column C_deck_film -34 161 -18 1

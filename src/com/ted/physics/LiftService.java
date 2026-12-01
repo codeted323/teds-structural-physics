@@ -343,8 +343,29 @@ public final class LiftService {
         return fy == Integer.MAX_VALUE ? basket.getY() : fy;
     }
 
+    /**
+     * Water deep enough to float on or be under: a source, or flowing water at least half a block deep. The thin film
+     * of spreading water you get on top of a pool (a "bump" from a source above the surface) doesn't count.
+     */
     private static boolean water(ServerLevel level, BlockPos p) {
-        return level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER);
+        var f = level.getFluidState(p);
+        return f.is(net.minecraft.tags.FluidTags.WATER) && (f.isSource() || f.getAmount() >= 4);
+    }
+
+    /** Settled afloat: wipe the thin film of spreading water off the deck (and the ring round it) so it's dry. */
+    private static void dryDeck(ServerLevel level, List<BlockPos> blocks, int floorY, int k) {
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (BlockPos b : blocks) {
+            if (b.getY() != floorY) continue;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                m.set(b.getX() + dx, b.getY() + k + 1, b.getZ() + dz);
+                BlockState s = level.getBlockState(m);
+                var f = s.getFluidState();
+                if (s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && f.is(net.minecraft.tags.FluidTags.WATER)
+                        && !f.isSource() && f.getAmount() < 4)
+                    level.setBlock(m, Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
     }
 
     /** Moved k blocks, is any floor block in water? */
@@ -450,9 +471,13 @@ public final class LiftService {
         if (l.stop) { finish(l); return; }
         if (Config.LIFT_FLOAT.get() && l.step != 0) {
             // Lowered into water: the floor has just reached the top layer of water. Stop there, floating.
-            if (l.dir < 0 && floorInWater(level, l.blocks, l.floorY, l.step)) { l.why = "tedphysics.lift.afloat"; finish(l); return; }
+            if (l.dir < 0 && floorInWater(level, l.blocks, l.floorY, l.step)) {
+                l.why = "tedphysics.lift.afloat"; finish(l); dryDeck(level, l.blocks, l.floorY, l.step); return;
+            }
             // Came up from under water: stop once the floor is at the surface (nothing but air above it).
-            if (l.dir > 0 && l.toSurface && !waterAbove(level, l.blocks, l.own, l.floorY, l.step)) { l.why = "tedphysics.lift.afloat"; finish(l); return; }
+            if (l.dir > 0 && l.toSurface && !waterAbove(level, l.blocks, l.own, l.floorY, l.step)) {
+                l.why = "tedphysics.lift.afloat"; finish(l); dryDeck(level, l.blocks, l.floorY, l.step); return;
+            }
         }
         int next = l.step + l.dir;
         int ropeAfter = l.ropeLen - next;
