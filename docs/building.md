@@ -13,34 +13,20 @@ NeoForge install already has.
 
 ## Layout
 
-```
-src/com/ted/physics/          Java source
-  StressEngine.java           span limits, collapse, stress levels
-  Materials.java              per-material reach
-  PlacedBlocks.java           remembers which blocks players placed
-  TreeService.java            tree felling, tipping and breakup
-  Notches.java                lumberjack notch cuts (saved per world)
-  HookService.java            Log Hook tether and dragging
-  LogHookItem.java            the Log Hook item
-  ImpactDamage.java           damage from moving physics objects
-  Runaway.java                speed limits for physics objects
-  Config.java                 all settings
-  client/                     heatmap, wedges, rope, hints, keys
-  net/                        client/server packets
-res/                          mods.toml, textures, language, recipe, Field Guide
-MANIFEST.MF                   jar manifest
-build.sh                      compile + package
-builds/<version>/             finished jars
-```
+See the code map in [DEVELOPING.md](DEVELOPING.md). In short: `src/` Java source, `res/` mods.toml, assets and data,
+`MANIFEST.MF`, `build.sh`, `builds/<version>/` finished jars, `tests/` headless test scripts.
 
 ## Build
 
 Edit the paths at the top of `build.sh`, then run:
 
 ```
-./build.sh 0.3.7
+./build.sh 0.8.1
 ```
 
 It compiles, packages `out/tedphysics-<version>.jar`, and copies it to `builds/<version>/`.
 Bump `version=` in `res/META-INF/neoforge.mods.toml` and `Implementation-Version` in `MANIFEST.MF`
 to match.
+
+`SABLE_COMPANION` must point at `sable-companion-common-1.21.1-1.6.0.jar`. It's inside the Sable jar at
+`META-INF/jarjar/`: unzip it out, for example into `./lib/` (git ignores nothing there, but don't commit Sable's jars).

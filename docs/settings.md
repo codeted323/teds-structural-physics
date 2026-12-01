@@ -35,6 +35,7 @@ profile's `config` folder:
 | `tipStrength` | `1.0` | How hard felled trees are pushed over. |
 | `breakIntoItems` | `false` | A fallen tree breaks into items once it settles. Off: it stays a log you can drag; the canopy's saplings and sticks drop when it shatters. |
 | `maxLooseTrunks` | `64` | Most loose trunks kept in loaded areas; past it the oldest ones 32+ blocks from every player break into logs. 0 = no limit. |
+| `settleToBuild` | `true` | Right-click a still fallen trunk with a block to settle it into world logs you can build on. |
 | `settleSeconds` | `15` | Seconds a fallen tree must lie still before it breaks up. |
 | `maxSeconds` | `90` | Breaks the tree up after this long even if it's still moving. |
 
@@ -66,6 +67,7 @@ profile's `config` folder:
 | `woodenPulleyDepth` / `stonePulleyDepth` / `ironPulleyDepth` | `24` / `64` / `192` | How deep each pulley reaches (blocks of rope). |
 | `woodenCrankSpeed` / `stoneCrankSpeed` / `ironCrankSpeed` | `1.5` / `2.5` / `4.0` | Lift speed, blocks per second. |
 | `woodenBasketCapacity` / `stoneBasketCapacity` / `ironBasketCapacity` | `16` / `48` / `128` | Most blocks a basket carries, itself included. |
+| `floatOnWater` | `true` | Carriages lowered into water float with their floor at the waterline; sunk ones rise to the surface when cranked up. |
 
 ### `[rails]`
 
@@ -75,6 +77,26 @@ profile's `config` folder:
 | `woodenRailSpeed` / `stoneRailSpeed` | `3.2` / `6` | Top speed on these rails, blocks per second. |
 | `ironRailSpeed` | `9.6` | Top speed on vanilla iron (and powered, detector, activator) rails. Vanilla is 8. |
 | `woodenCartSpeed` / `stoneCartSpeed` | `4` / `6.5` | Top speed of these carts on any rail (iron minecart: 8). |
+
+### `[tethers]`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | Sneak + right-click two blocks with rope or chain to string a supporting line. |
+| `ropeHolds` | `24` | Blocks a rope can hold up before it snaps. |
+| `chainHolds` | `96` | Blocks a chain can hold up before it snaps. |
+| `maxLength` | `48` | Longest line, in blocks (it also uses that many items). |
+
+### `[structures]`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | Apply the structure rules. |
+| `spawnClearRadius` | `1024` | Within this many blocks of world spawn, only `nearSpawn` structures generate. `0` = no clear zone. |
+| `never` | villages, Terralith fortified/mage, mansion, trial chambers, ancient city, monument | Never generate these. A `*` at the end matches the start of an id (`minecraft:village_*`). |
+| `nearSpawn` | mineshafts, YUNG's mineshafts, stronghold, buried treasure, Nether and End structures | The only structures allowed in the clear zone. |
+
+Only affects newly generated land.
 
 ## Display (`tedphysics-client.toml`)
 

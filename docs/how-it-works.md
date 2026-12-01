@@ -91,6 +91,36 @@ down empty.)
   doesn't need span support.
 - While it moves, the carriage is one physics object; you, mobs and dropped items ride on it. Blocks above the pulley
   never come along, and a lift left touching a station's floor won't take the station on its next trip.
+- **What counts as the carriage:** everything connected to the basket at or below its level, plus anything above it
+  that stands on the carriage (walls, a chest, a railing), plus the crank. A bridge or landing the carriage just touches
+  stays behind.
+- **Looking at a crank wheel** lights up the half you'd turn: green for up, orange for down.
+- **Swapping tiers:** right-click a pulley, crank or basket with a different tier of the same part. It swaps in
+  place, and the old part comes back to you.
+
+### Floating
+
+Lower a carriage into water and it stops as soon as its floor reaches the top layer of water. The deck sits at the
+waterline, so you can swim up to it and climb on. It also wipes any thin film of spreading water off the deck. Cranking
+down again just says it won't go any lower. Blocks hanging below the floor go under water.
+
+A carriage that's under water (sunk before this existed, or built down there) rises to the surface when you crank it
+up, then stops. Crank again to lift it out. Only water at least half a block deep counts, so the thin film some pools
+have on top doesn't make it think it's submerged. Setting: `[lift] floatOnWater`.
+
+## Tethers (rope and chain spans)
+
+Hold rope or chain, **sneak + right-click** the first block, then **sneak + right-click** the second block. A line
+is strung between them. It takes one item per block of length (rounded up), up to 48, and needs a clear path.
+**Sneak + right-click** either end with an empty hand to untie it and get the items back.
+
+If one end is properly supported (it has a reach left over), the other end counts as supported too, so you can hang
+a bridge deck from a cliff or a tower. A **rope** holds up to **24** blocks hanging off it, a **chain** **96**. Load
+is worked out per line. Over the limit, the line snaps with a sound, and whatever it held is judged again (usually it
+falls). If a block an end is tied to is broken, the line drops.
+
+Lines draw as sagging ribbons. Look at one to see its load under the crosshair. With the heatmap on they go green →
+yellow → red by load, like blocks do.
 
 ## Rails and carts
 
@@ -118,6 +148,13 @@ it starts slowly, speeds up, and swings down until a log hits something solid. O
 just break; only trunks and solid blocks stop it. It lands with a thud. From then on it's a normal physics object you can drag with the Log Hook or chop up for logs. The canopy's
 saplings and sticks drop when it shatters. (With `breakIntoItems` on, a tree that has lain still for 15 seconds
 breaks apart into the items you'd normally get instead.)
+
+### Building on a fallen trunk
+
+A fallen trunk lying still is a loose physics object, and you can't build on those. Right-click it with any block
+(or rope, a pulley...) and it **settles**: it turns into ordinary logs at the nearest straight angle (lying along X or
+Z, or standing up), so it can be the start of a bridge or a lift beam. If it's tipped more than about 18 degrees off
+straight, it says so and stays loose. Setting: `[trees] settleToBuild`.
 
 ### Lumberjack notching
 
@@ -179,3 +216,22 @@ launching trees into the sky or players across the map:
 Press **J** for the Field Guide, an advancement tree that unlocks pages as you discover things
 (your first beam, braces, timber, the Log Hook, and so on). Small toast pop-ups give one-time hints
 the first time something relevant happens.
+
+## Structure rules
+
+The mod filters which generated structures appear. This only applies to land generated from now on; areas you've
+already explored keep what they have.
+
+- **Never anywhere (default):** villages, Terralith fortified villages and mage towers, woodland mansions, trial
+  chambers, ancient cities, ocean monuments.
+- **Within 1024 blocks of world spawn**, only "natural" ones: mineshafts (vanilla and YUNG's), strongholds, buried
+  treasure. Nether and End structures aren't affected.
+- Everything else generates normally further out.
+
+`/locate` can still point at where a filtered structure would have gone. All lists are in `[structures]`.
+
+## Crash Assistant and Sable: Destructive
+
+Sable: Destructive writes a small snapshot into `crash-reports/` every time the game shuts down. Crash Assistant
+treats any new file there as a crash, so it popped up on every normal quit. On shutdown, this mod waits for that
+snapshot and moves it to `logs/sable-destructive/`. Nothing is deleted.

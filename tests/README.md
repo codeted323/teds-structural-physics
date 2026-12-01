@@ -44,3 +44,15 @@ Commands: `/tedphysics m lift|crank|liftcheck|column|grass|cart|recipes`.
 bedrock, 100 stone, 3 dirt, grass) with every station along one road. Run it on the test server with
 `level-type=minecraft:flat` and the generator settings in build.py's header, then copy the world into saves and set
 `allowCommands` in level.dat.
+
+## Later modules (0.7.x to 0.8.x)
+- `cenote4.txt`: lifts down a deep shaft past a bridge (the carriage mustn't take the bridge; the pulley mustn't zero its stress).
+- `tether.txt`: a 21-gap deck with no lines collapses; with rope and chain lines it holds, showing load %; breaking an anchor drops it.
+- `trunk2.txt`: felled trunks settled into world logs with the right axis.
+- `structures.txt`: structure rules (never and spawn-zone lists).
+- `water.txt`, `water3.txt`: floating carriages. Lowered into a pool, a carriage floats with its floor at the
+  surface and won't sink further. A sunk carriage rises to the surface, then lifts out. A thin water film is ignored
+  and wiped off the deck. The crank survives under water.
+
+## Last results (0.8.1)
+All of the above pass, along with `cenote4.txt`. The full modpack boots with 0.8.1.
