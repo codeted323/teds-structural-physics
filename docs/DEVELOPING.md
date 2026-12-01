@@ -94,6 +94,13 @@ Tests are command scripts in `tests/*.txt`, run on a bare dedicated server. Resu
 - Server: NeoForge 21.1.268, `eula=true`, an operator console. `mods_base` = Sable 1.2.2, Auto Sable Physics 0.3.7,
   Sable: Destructive 1.7.2 and the test jar. A second set (`mods_full`) has the whole modpack minus client-only mods,
   for compatibility boots.
+- **Rebuilding the server in a new session:** Ted's instance folder has
+  `_upload_kit/dev/tedphysics-testserver-kit.tgz` (scripts, configs, `mods_base`, the Lift Lab / Test Range / TedCheck
+  worlds, `server.properties`, and `mods_full_list.txt`). Unpack it to `~/srv`, install Temurin JDK 21 to
+  `~/jdk/jdk-21.0.13.1+2` (or fix the path in `run_once.sh`), and run the NeoForge 21.1.268 installer with
+  `--installServer ~/srv` to restore `libraries/`. For `mods_full`, copy the modpack's mods folder and remove the
+  client-only mods (Iris, Sodium and its addons, Xaero's maps, ETF/EMF, sound and music mods, Jade's client bits...).
+  `mods_full_list.txt` shows what was in it.
 - `tests/run_once.sh <file> <seconds>` starts the server, waits for `Done (`, feeds the script (`sleep N` lines
   pause), then stops it. `tests/t.sh <file>` resets `testworld`, copies `tedphysics-test.jar` in, runs, and prints
   the `TEDTEST` lines. Keep runs under ~170 s.
