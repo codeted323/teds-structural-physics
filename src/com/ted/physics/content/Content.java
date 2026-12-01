@@ -51,9 +51,9 @@ public final class Content {
 
     private static BlockBehaviour.Properties tierProps(Tier t) {
         return switch (t) {
-            case WOOD -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion();
-            case STONE -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.5f).sound(SoundType.STONE).noOcclusion();
-            case IRON -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0f).sound(SoundType.METAL).noOcclusion();
+            case WOOD -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion().forceSolidOn();
+            case STONE -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.5f).sound(SoundType.STONE).noOcclusion().forceSolidOn();
+            case IRON -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0f).sound(SoundType.METAL).noOcclusion().forceSolidOn();
         };
     }
 

@@ -87,6 +87,8 @@
   "tedphysics.lift.too_heavy": "Too heavy: a %s basket carries %s blocks (itself and everything built onto it). Use a stronger basket or build less onto it.",
   "tedphysics.lift.blocked": "Something's in the way.",
   "tedphysics.lift.landed": "Landed.",
+  "tedphysics.lift.afloat": "Floating.",
+  "tedphysics.lift.wont_sink": "It's floating: it won't go any lower.",
   "tedphysics.lift.stopped": "Stopped (%s rope out).",
   "tedphysics.lift.raising": "Raising... %s rope out",
   "tedphysics.lift.lowering": "Lowering... %s rope out",

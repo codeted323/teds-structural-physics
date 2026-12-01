@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+- Carriages float. Lowered into water, a carriage stops with its floor in the top layer of water: a raft you can swim
+  up to and climb onto. Cranking down again says it won't go any lower.
+- A carriage that's under water rises to the surface when you crank it up, then stops; crank again to lift it out.
+- Cranks, pulleys and baskets no longer get washed away by water (a sunk crank used to pop off and float away).
+- Rope paid out into water is waterlogged, and carriage blocks set down in water (fences, slabs...) are waterlogged.
+- Config: `[lift] floatOnWater` (on).
+
 ## 0.7.9
 - Lifts hanging from a bridge: the carriage no longer swallows the bridge deck it touches (a basket in a notch, or
   railings next to the deck). Above the basket's level only what stands on the carriage rides along.

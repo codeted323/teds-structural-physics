@@ -37,6 +37,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue ROPE_ENABLED;
     public static final ModConfigSpec.DoubleValue FIBER_CHANCE;
     public static final ModConfigSpec.BooleanValue LIFT_ENABLED;
+    public static final ModConfigSpec.BooleanValue LIFT_FLOAT;
     public static final ModConfigSpec.IntValue[] PULLEY_DEPTH = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.DoubleValue[] CRANK_SPEED = new ModConfigSpec.DoubleValue[3];
     public static final ModConfigSpec.IntValue[] BASKET_CAPACITY = new ModConfigSpec.IntValue[3];
@@ -143,6 +144,9 @@ public final class Config {
         LIFT_ENABLED = b.comment("Pulleys, cranks and baskets: build a carriage on a basket and crank it up and down a rope.",
                         "Pulley tier = how deep, crank tier = how fast, basket tier = how many blocks it carries. Needs rope on.")
                 .define("enabled", true);
+        LIFT_FLOAT = b.comment("A carriage lowered into water floats: it stops with its floor in the top layer of water, so you can",
+                        "climb onto it from the water. One that's under water rises to the surface when you crank it up.")
+                .define("floatOnWater", true);
         String[] tn = {"wooden", "stone", "iron"};
         int[] depth = {24, 64, 192};
         double[] speed = {1.5, 2.5, 4.0};

@@ -71,6 +71,9 @@ public final class LiftService {
         int step = 0, target = 0;             // whole blocks moved (signed)
         double offset = 0;
         boolean stop;
+        boolean toSurface;                    // started under water going up: stop when the floor reaches the surface
+        int floorY;                           // the carriage's floor layer (start position)
+        LongOpenHashSet own = new LongOpenHashSet();
         String why;
         int ticks;
         Lift(ServerLevel level, BlockPos pulley, BlockPos crank, BlockPos basket, Tier pt, Tier ct, int ropeLen,
@@ -192,6 +195,14 @@ public final class LiftService {
         List<BlockPos> blocks = gather(level, basket, pulley.getY(), cap, outside);
         if (blocks == null) { say(player, "tedphysics.lift.too_heavy", basketBlock.tier.title(), cap); return; }
         if (!clear(level, blocks, dir, basket)) { say(player, "tedphysics.lift.blocked"); return; }
+        LongOpenHashSet ownCells = new LongOpenHashSet();
+        for (BlockPos b : blocks) ownCells.add(b.asLong());
+        int floorY = floorY(blocks, basket);
+        boolean surfaceUp = false;
+        if (Config.LIFT_FLOAT.get()) {
+            if (dir < 0 && restingAfloat(level, blocks, ownCells, floorY)) { say(player, "tedphysics.lift.wont_sink"); return; }
+            if (dir > 0) surfaceUp = waterAbove(level, blocks, ownCells, floorY, 0);
+        }
 
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -215,6 +226,9 @@ public final class LiftService {
         for (BlockPos b : blocks) placed.remove(b);
         Lift lift = new Lift(level, pulley, crankPos.immutable(), basket, pt, crank.tier, rope, sub, blocks, dir);
         lift.states.putAll(before);
+        lift.floorY = floorY;
+        lift.own = ownCells;
+        lift.toSurface = surfaceUp;
         lift.operator = player;
         active.put(pulley, lift);
         level.playSound(null, crankPos, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6f, 0.6f);
@@ -320,6 +334,53 @@ public final class LiftService {
         return clearAt(level, blocks, dir, own);
     }
 
+    // ---- floating ----
+
+    /** The floor layer: the lowest carried layer from just under the basket up (what hangs further below can go under water). */
+    static int floorY(List<BlockPos> blocks, BlockPos basket) {
+        int fy = Integer.MAX_VALUE;
+        for (BlockPos b : blocks) if (b.getY() >= basket.getY() - 1) fy = Math.min(fy, b.getY());
+        return fy == Integer.MAX_VALUE ? basket.getY() : fy;
+    }
+
+    private static boolean water(ServerLevel level, BlockPos p) {
+        return level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER);
+    }
+
+    /** Moved k blocks, is any floor block in water? */
+    private static boolean floorInWater(ServerLevel level, List<BlockPos> blocks, int floorY, int k) {
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (BlockPos b : blocks) {
+            if (b.getY() != floorY) continue;
+            if (water(level, m.set(b.getX(), b.getY() + k, b.getZ()))) return true;
+        }
+        return false;
+    }
+
+    /** Moved k blocks, is there water right on top of the floor (where the carriage itself isn't)? */
+    private static boolean waterAbove(ServerLevel level, List<BlockPos> blocks, LongOpenHashSet own, int floorY, int k) {
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (BlockPos b : blocks) {
+            if (b.getY() != floorY || own.contains(BlockPos.asLong(b.getX(), b.getY() + 1, b.getZ()))) continue;
+            if (water(level, m.set(b.getX(), b.getY() + k + 1, b.getZ()))) return true;
+        }
+        return false;
+    }
+
+    /** Sitting in the water now: water right under the floor and level with it alongside. */
+    private static boolean restingAfloat(ServerLevel level, List<BlockPos> blocks, LongOpenHashSet own, int floorY) {
+        boolean under = false, beside = false;
+        for (BlockPos b : blocks) {
+            if (b.getY() != floorY) continue;
+            if (!own.contains(b.below().asLong()) && water(level, b.below())) under = true;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos n = b.relative(d);
+                if (!own.contains(n.asLong()) && water(level, n)) beside = true;
+            }
+        }
+        return under && beside;
+    }
+
     // ---- moving ----
 
     public static void tick(ServerLevel level) {
@@ -379,13 +440,20 @@ public final class LiftService {
                 // Paying out: rope fills the cell the basket just left.
                 BlockPos r = l.basket.above(l.step + 1);
                 if (level.getBlockState(r).canBeReplaced())
-                    level.setBlock(r, Content.ROPE.get().defaultBlockState().setValue(RopeBlock.SPOOLED, true), 3);
+                    level.setBlock(r, Content.ROPE.get().defaultBlockState().setValue(RopeBlock.SPOOLED, true)
+                            .setValue(RopeBlock.WATERLOGGED, level.getFluidState(r).isSourceOfType(net.minecraft.world.level.material.Fluids.WATER)), 3);
             }
             int left = l.ropeLen - l.step;
             if (l.operator != null && l.ticks % 2 == 0)
                 l.operator.displayClientMessage(Component.translatable(l.dir > 0 ? "tedphysics.lift.raising" : "tedphysics.lift.lowering", left), true);
         }
         if (l.stop) { finish(l); return; }
+        if (Config.LIFT_FLOAT.get() && l.step != 0) {
+            // Lowered into water: the floor has just reached the top layer of water. Stop there, floating.
+            if (l.dir < 0 && floorInWater(level, l.blocks, l.floorY, l.step)) { l.why = "tedphysics.lift.afloat"; finish(l); return; }
+            // Came up from under water: stop once the floor is at the surface (nothing but air above it).
+            if (l.dir > 0 && l.toSurface && !waterAbove(level, l.blocks, l.own, l.floorY, l.step)) { l.why = "tedphysics.lift.afloat"; finish(l); return; }
+        }
         int next = l.step + l.dir;
         int ropeAfter = l.ropeLen - next;
         if (l.dir > 0 && ropeAfter < 0) { l.why = "tedphysics.lift.at_top"; finish(l); return; }
@@ -697,8 +765,13 @@ public final class LiftService {
         LongOpenHashSet carriage = new LongOpenHashSet();
         for (Moved mv : moved) {
             BlockState there = level.getBlockState(mv.to);
-            if (!there.isAir() && !(there.getBlock() instanceof RopeBlock)) level.destroyBlock(mv.to, true);
-            level.setBlock(mv.to, mv.state, 2 | 16);
+            boolean wet = there.getFluidState().isSourceOfType(net.minecraft.world.level.material.Fluids.WATER);
+            if (!there.isAir() && !(there.getBlock() instanceof RopeBlock) && !(there.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock))
+                level.destroyBlock(mv.to, true);
+            BlockState put = mv.state;
+            if (put.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED))
+                put = put.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, wet);
+            level.setBlock(mv.to, put, 2 | 16);
             if (mv.tag != null) {
                 BlockEntity nb = level.getBlockEntity(mv.to);
                 if (nb != null) {
