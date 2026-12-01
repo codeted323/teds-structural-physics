@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.7
+- Clicking the crank to stop: the lift hurries into the next whole block (at most about a fifth of a second), so it
+  stops when you click instead of drifting on.
+
 ## 0.7.6
 - Stopping a lift no longer sets off a burst of particles and a knock-back. (0.7.5 kept the moving copy over the new
   blocks for a moment; the overlap made Sable: Destructive fire an impact "shockwave".) The plain blocks are now sent

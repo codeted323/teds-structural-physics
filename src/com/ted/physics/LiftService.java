@@ -327,13 +327,15 @@ public final class LiftService {
             startStep(l);
         }
         double v = l.crankTier.speed() / 20.0;
+        // Asked to stop: hurry into the next whole block (about a fifth of a second at most) so it stops when you click.
+        if (l.stop) v = Math.max(v * 4, 0.25);
         double before = l.offset;
         if (l.offset < l.target) l.offset = Math.min(l.target, l.offset + v);
         else if (l.offset > l.target) l.offset = Math.max(l.target, l.offset - v);
         boolean moving = l.offset != before;
         Wake.teleport(rb, new Vector3d(l.pos0).add(0, l.offset, 0), l.q0);
         carryRiders(l, before);
-        Wake.setVelocity(rb, new Vector3d(0, moving ? Math.signum(l.offset - before) * l.crankTier.speed() : 0, 0), new Vector3d());
+        Wake.setVelocity(rb, new Vector3d(0, moving ? Math.signum(l.offset - before) * v * 20 : 0, 0), new Vector3d());
 
         if (moving && l.ticks % 8 == 0) {
             level.playSound(null, l.basket.above(l.step), crankSound(l.crankTier), SoundSource.BLOCKS, 0.35f, 0.7f + level.random.nextFloat() * 0.2f);
