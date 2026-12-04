@@ -110,6 +110,6 @@ Only affects newly generated land.
 | Key | Action |
 |---|---|
 | **H** | Toggle the stress heatmap |
-| **J** | Open the Field Guide |
+| (none) | Open the Field Guide (no key by default; bind one in Controls) |
 
 Both can be rebound under Options → Controls.

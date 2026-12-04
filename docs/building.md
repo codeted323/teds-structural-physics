@@ -21,7 +21,7 @@ See the code map in [DEVELOPING.md](DEVELOPING.md). In short: `src/` Java source
 Edit the paths at the top of `build.sh`, then run:
 
 ```
-./build.sh 0.8.1
+./build.sh 0.8.2
 ```
 
 It compiles, packages `out/tedphysics-<version>.jar`, and copies it to `builds/<version>/`.
@@ -30,3 +30,12 @@ to match.
 
 `SABLE_COMPANION` must point at `sable-companion-common-1.21.1-1.6.0.jar`. It's inside the Sable jar at
 `META-INF/jarjar/`: unzip it out, for example into `./lib/`. `lib/` is git-ignored, so the Sable jars never get committed.
+
+On Windows (Git Bash) the script uses an argument file and Windows paths, since the command line would be too long.
+If `$LIBS` holds other Forge versions too (a CurseForge install does), set `SERVER_LIBS` to a NeoForge 21.1.268
+server's `libraries/` folder: the build then uses exactly that set plus the client jars and LWJGL from `$LIBS`.
+`JAVAC` and `JAR` choose the JDK tools if they aren't on the PATH. For example:
+
+```
+SERVER_LIBS=../server/libraries JAVAC="/c/Program Files/Java/jdk-24/bin/javac" JAR="/c/Program Files/Java/jdk-24/bin/jar" ./build.sh 0.8.2
+```

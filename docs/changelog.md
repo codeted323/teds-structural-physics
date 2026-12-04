@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2
+- The Field Guide no longer has a key by default, so J is free (the Backwoods journal uses it and has a Field Guide
+  button). Bind one under Controls, "Ted's Structural Physics", if you want it back.
+
 ## 0.8.1
 - Floating ignores the thin film of spreading water some pools have on top (cenotes especially): a carriage floats in
   the real top layer of water, and that film no longer counts as "under water", so cranking up from afloat lifts it

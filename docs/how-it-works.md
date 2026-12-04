@@ -213,7 +213,7 @@ launching trees into the sky or players across the map:
 
 ## Field Guide and hints
 
-Press **J** for the Field Guide, an advancement tree that unlocks pages as you discover things
+Open the Field Guide (bind a key for it in Controls, or use the button in the Backwoods journal), an advancement tree that unlocks pages as you discover things
 (your first beam, braces, timber, the Log Hook, and so on). Small toast pop-ups give one-time hints
 the first time something relevant happens.
 

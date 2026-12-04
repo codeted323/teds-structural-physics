@@ -3,7 +3,7 @@
 A Minecraft mod that makes building, digging, hauling and tree-cutting feel physical. It's built on top of the
 [Sable](https://www.curseforge.com/minecraft/mc-mods/sable) physics engine and made for the "Vanilla Physics" modpack.
 
-Mod id `tedphysics` · current version **0.8.1** · Minecraft **1.21.1** · **NeoForge**
+Mod id `tedphysics` · current version **0.8.2** · Minecraft **1.21.1** · **NeoForge**
 
 ## What it does
 
@@ -39,7 +39,7 @@ Mod id `tedphysics` · current version **0.8.1** · Minecraft **1.21.1** · **Ne
 - **Falling things hurt.** Moving physics objects damage what they hit, based on speed.
 - **Structure rules.** No villages or big castles, and only "natural" structures (mineshafts and the like) within
   1024 blocks of spawn. All of it can be changed in the config.
-- **Field Guide (J).** An in-game guide that unlocks as you go.
+- **Field Guide** (no key by default; bind one in Controls). An in-game guide that unlocks as you go.
 - **Quiet quits.** Moves Sable: Destructive's shutdown snapshot out of `crash-reports/`, so Crash Assistant stops
   popping up every time you close the game.
 
@@ -69,7 +69,7 @@ It has to be installed on **both** the server and every player's client, and eve
 2. Move any older `tedphysics-*.jar` out, then drop the new jar in.
 3. Launch.
 
-Jars for each version are in [`builds/`](builds/) (for example `builds/0.8.1/tedphysics-0.8.1.jar`).
+Jars for each version are in [`builds/`](builds/) (for example `builds/0.8.2/tedphysics-0.8.2.jar`).
 
 ## Documentation
 

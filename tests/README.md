@@ -54,5 +54,5 @@ bedrock, 100 stone, 3 dirt, grass) with every station along one road. Run it on 
   surface and won't sink further. A sunk carriage rises to the surface, then lifts out. A thin water film is ignored
   and wiped off the deck. The crank survives under water.
 
-## Last results (0.8.1)
-All of the above pass, along with `cenote4.txt`. The full modpack boots with 0.8.1.
+## Last results (0.8.2)
+All of the above pass, along with `cenote4.txt`. The full modpack boots with 0.8.1. 0.8.2 only changes the Field Guide key default and the hint text.

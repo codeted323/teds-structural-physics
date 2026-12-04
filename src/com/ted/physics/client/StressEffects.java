@@ -36,8 +36,9 @@ public final class StressEffects {
     public static final KeyMapping STRESS_VIEW = new KeyMapping("key.tedphysics.stress_view",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.tedphysics");
 
+    /** No key by default (J belongs to the Backwoods journal, which has a Field Guide button); bind one in Controls. */
     public static final KeyMapping FIELD_GUIDE = new KeyMapping("key.tedphysics.field_guide",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.tedphysics");
+            InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.tedphysics");
 
     private static boolean heatmap = false;
     public static boolean heatmapOn() { return heatmap; }

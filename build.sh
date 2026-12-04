@@ -12,12 +12,34 @@ VER="${1:?usage: ./build.sh <version>}"
 cd "$(dirname "$0")"
 
 NF="$LIBS/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-client.jar"
-CP="$NF:$(find "$LIBS" -name '*.jar' | sort | tr '\n' ':')$SABLE:$SABLE_COMPANION"
+JAVAC="${JAVAC:-javac}"
+# Optional: SERVER_LIBS=<a NeoForge 21.1.268 server's libraries/ folder> uses exactly that set plus the patched client
+# jars, for when $LIBS also holds other Forge versions (as a CurseForge install does).
+libs() {
+  echo "$NF"
+  if [ -n "${SERVER_LIBS:-}" ]; then
+    find "$LIBS/net/minecraft/client" -name 'client-1.21.1-*-srg.jar'
+    find "$LIBS/org/lwjgl" -path '*/3.3.3/*' -name '*.jar' -not -name '*natives*'
+    find "$SERVER_LIBS" -name '*.jar' -not -path '*/net/minecraft/server/*' -not -name 'neoforge-21.1.268-server.jar' | sort
+  else
+    find "$LIBS" -name '*.jar' | sort
+  fi
+  echo "$SABLE"; echo "$SABLE_COMPANION"
+}
+# Windows (Git Bash): Windows paths, ';' between jars, and an argument file (the command line is too long otherwise)
+if command -v cygpath >/dev/null; then win() { cygpath -m "$1"; }; SEP=';'; else win() { printf '%s' "$1"; }; SEP=':'; fi
 
 rm -rf out && mkdir out
-javac -nowarn --release 21 -proc:none -cp "$CP" -d out $(find src -name '*.java')
+{
+  printf -- '-cp\n"'
+  libs | while read -r j; do printf '%s%s' "$(win "$j")" "$SEP"; done
+  printf '"\n'
+  find src -name '*.java' | while read -r f; do printf '"%s"\n' "$(win "$f")"; done
+} > javac-args.txt
+"$JAVAC" -nowarn --release 21 -proc:none -encoding UTF-8 -d out @javac-args.txt
+rm -f javac-args.txt
 cp -r res/. out/
-(cd out && jar cfm "tedphysics-$VER.jar" ../MANIFEST.MF .)
+(cd out && "${JAR:-jar}" cfm "tedphysics-$VER.jar" ../MANIFEST.MF .)
 
 mkdir -p "builds/$VER"
 mv "out/tedphysics-$VER.jar" "builds/$VER/"

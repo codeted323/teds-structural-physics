@@ -13,7 +13,7 @@
   "tedphysics.log_hook.tip2": "Sneak + right-click a block to read its stress",
   "tedphysics.log_hook.hooked": "Hooked! Keep holding right-click to drag. Let go to release.",
   "tedphysics.hint.field_guide.title": "Field Guide",
-  "tedphysics.hint.field_guide.text": "Press J for things to try and how to do them.",
+  "tedphysics.hint.field_guide.text": "Things to try and how to do them. Open it from the Field Guide button in your journal, or bind a key in Controls.",
   "tedphysics.hint.first_build.title": "Builds need support",
   "tedphysics.hint.first_build.text": "Press H to see stress. Craft a Log Hook for details.",
   "tedphysics.hint.log_hook.title": "Log Hook",
