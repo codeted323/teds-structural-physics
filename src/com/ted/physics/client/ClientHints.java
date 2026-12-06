@@ -12,7 +12,9 @@ public final class ClientHints {
 
     public static void show(String key) {
         Minecraft mc = Minecraft.getInstance();
-        SystemToast.add(mc.getToasts(), ID,
+        // multiline() wraps the text and sizes the toast to the wrapped lines; add() sized it to the whole
+        // message on one line, so a long hint made a toast wider than the screen that ran off to the left.
+        SystemToast.multiline(mc, ID,
                 Component.translatable("tedphysics.hint." + key + ".title"),
                 Component.translatable("tedphysics.hint." + key + ".text"));
     }
