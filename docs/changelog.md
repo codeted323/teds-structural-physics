@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3
+- Hint pop-ups (the Field Guide tip on world open, and the others) no longer run off the left edge of the screen: long
+  tips now wrap onto several lines inside a normal-width box.
+
 ## 0.8.2
 - The Field Guide no longer has a key by default, so J is free (the Backwoods journal uses it and has a Field Guide
   button). Bind one under Controls, "Ted's Structural Physics", if you want it back.
