@@ -1,0 +1,12 @@
+sleep 20
+forceload add -48 -48 48 48
+sleep 3
+fill -45 150 -45 45 150 45 minecraft:stone
+fill -3 151 -3 3 165 3 minecraft:stone
+fill -3 151 20 3 151 24 minecraft:stone
+fill -3 152 20 3 175 20 minecraft:stone
+sleep 2
+tedphysics m grapple 0 165 3
+sleep 1
+tedphysics m zip 0 175 19 0 152 19 400
+tedphysics m zip 0 180 40 0 180 44 5

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.1
+
+- **Grapple Hook** (iron, rope, stick): right-click toward a block up to 24 away (`grappleReach`); it pays rope out
+  from there, like rope over a ledge or down a wall, up to 40 (`grappleMaxRope`) from the rope in your pack. 64 uses.
+- **Zip Handle** (3 iron, 2 rope): hold it beside a rope line that slopes down and right-click; you ride to the low end
+  at `zipSpeed` 10 blocks a second. Sneak to let go. Flat lines refuse. Rope or treated rope lines, not chain.
+- Tests: `tests/grapple_zip.txt` (ledge of 15: 15 rope placed; zip rides to the low end; a flat line is refused).
+- Not built: Create winch adapter.
+
 ## 0.9.0 (partial B5: treated rope only)
 
 - **Treated Rope:** 4 rope and a honeycomb make 4. A rope line (sneak + right-click two blocks) made of it holds

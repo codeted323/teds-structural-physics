@@ -140,5 +140,10 @@
   "tedphysics.tether.hud": "%s needed, %s left after",
   "tedphysics.tether.hud_short": "Anchor point too far! Needs %s, you have %s",
   "tedphysics.tether.hud_long": "Too long: %s (most is %s)",
-  "item.tedphysics.treated_rope": "Treated Rope"
+  "item.tedphysics.treated_rope": "Treated Rope",
+  "item.tedphysics.grapple_hook": "Grapple Hook",
+  "item.tedphysics.zip_handle": "Zip Handle",
+  "tedphysics.grapple.miss": "Nothing to hook within reach.",
+  "tedphysics.grapple.norope": "You need rope in your pack.",
+  "tedphysics.zip.noline": "No rope line sloping downhill within reach."
 }
