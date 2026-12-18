@@ -38,6 +38,8 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue FIBER_CHANCE;
     public static final ModConfigSpec.BooleanValue LIFT_ENABLED;
     public static final ModConfigSpec.BooleanValue LIFT_FLOAT;
+    public static final ModConfigSpec.BooleanValue WINCH_ENABLED, WINCH_REVERSE;
+    public static final ModConfigSpec.DoubleValue WINCH_MIN_RPM, WINCH_FULL_RPM;
     public static final ModConfigSpec.IntValue[] PULLEY_DEPTH = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.DoubleValue[] CRANK_SPEED = new ModConfigSpec.DoubleValue[3];
     public static final ModConfigSpec.IntValue[] BASKET_CAPACITY = new ModConfigSpec.IntValue[3];
@@ -190,6 +192,12 @@ public final class Config {
                 .defineInRange("ropeHolds", 24, 1, 10000);
         CHAIN_HOLDS = b.comment("How many blocks a chain can hold up before it snaps.")
                 .defineInRange("chainHolds", 96, 1, 10000);
+        WINCH_ENABLED = b.comment("The winch adapter (needs Create): a spinning Create shaft into it turns the crank beside it, so a lift runs on its own.")
+                .define("winchEnabled", true);
+        WINCH_REVERSE = b.comment("Swap which way of spinning raises the lift.").define("winchReverse", false);
+        WINCH_MIN_RPM = b.comment("The adapter ignores a shaft turning slower than this (rpm).").defineInRange("winchMinRpm", 4.0, 0.0, 256.0);
+        WINCH_FULL_RPM = b.comment("At this shaft speed (rpm) or faster the lift moves at the crank's own speed; slower turns it slower.")
+                .defineInRange("winchFullRpm", 64.0, 1.0, 256.0);
         GRAPPLE_ENABLED = b.comment("The grapple hook: throw it at a block and it pays rope out from there.").define("grappleEnabled", true);
         GRAPPLE_REACH = b.comment("How far the grapple hook can throw, in blocks.").defineInRange("grappleReach", 24, 4, 64);
         GRAPPLE_MAX_ROPE = b.comment("Most rope one throw pays out.").defineInRange("grappleMaxRope", 40, 10, 128);

@@ -71,6 +71,8 @@ public final class LiftService {
         int step = 0, target = 0;             // whole blocks moved (signed)
         double offset = 0;
         boolean stop;
+        boolean byAdapter;                    // started by a Create winch adapter, which may also stop it
+        double speedFactor = 1;               // 1 = the crank's own speed; a slower shaft turns it slower
         boolean toSurface;                    // started under water going up: stop when the floor reaches the surface
         int floorY;                           // the carriage's floor layer (start position)
         LongOpenHashSet own = new LongOpenHashSet();
@@ -137,6 +139,57 @@ public final class LiftService {
             }
             return m;
         }
+    }
+
+    // ---- the Create winch adapter ----
+
+    private static final Map<Long, Long> WINCH_RETRY = new HashMap<>();
+
+    private static Lift liftOfCrank(ServerLevel level, BlockPos crank) {
+        Map<BlockPos, Lift> act = ACTIVE.get(level);
+        if (act != null) for (Lift l : act.values()) if (l.crank.equals(crank) && !l.sub.isRemoved()) return l;
+        return null;
+    }
+
+    /** Last lift this adapter's crank ran, for tests. */
+    public static String winchState = "";
+
+    /**
+     * A Create winch adapter at {@code adapter} feels a shaft turning at {@code rpm} (signed). It turns the crank beside it
+     * (a crank next to a pulley, not one riding a basket): positive raises, negative lowers, faster is quicker up to the
+     * crank's own speed, and slowing below the minimum stops it. Called every tick the adapter exists; cheap when idle.
+     */
+    public static void driveFromAdapter(ServerLevel level, BlockPos adapter, float rpm) {
+        if (!Config.WINCH_ENABLED.get() || !Config.LIFT_ENABLED.get()) return;
+        BlockPos crank = null;
+        for (Direction d : Direction.values()) {
+            BlockPos n = adapter.relative(d);
+            if (level.getBlockState(n).getBlock() instanceof CrankBlock && !StressEngine.inSubLevelPlot(level, n)) { crank = n.immutable(); break; }
+        }
+        if (crank == null) return;
+        Lift running = liftOfCrank(level, crank);
+        float speed = Math.abs(rpm);
+        if (speed < Config.WINCH_MIN_RPM.get()) {
+            if (running != null && running.byAdapter && !running.stop) { running.stop = true; running.why = "tedphysics.lift.stopped"; winchState = "stopped (shaft slow)"; }
+            return;
+        }
+        boolean down = (rpm > 0) == Config.WINCH_REVERSE.get();
+        double factor = Math.min(1.0, speed / Config.WINCH_FULL_RPM.get());
+        if (running != null) {
+            if (!running.byAdapter) return;                       // somebody is running it by hand
+            running.speedFactor = factor;
+            if ((running.dir < 0) != down && !running.stop) { running.stop = true; running.why = "tedphysics.lift.stopped"; winchState = "stopped (shaft reversed)"; }
+            return;
+        }
+        long now = level.getGameTime();
+        Long retry = WINCH_RETRY.get(adapter.asLong());
+        if (retry != null && now < retry) return;
+        crank(level, crank, null, down);
+        Lift started = liftOfCrank(level, crank);
+        if (started == null) { WINCH_RETRY.put(adapter.asLong(), now + 40); winchState = "could not start: " + lastMessage; return; }
+        started.byAdapter = true;
+        started.speedFactor = factor;
+        winchState = (down ? "lowering" : "raising") + " at factor " + String.format("%.2f", factor);
     }
 
     // ---- turning the crank ----
@@ -439,7 +492,7 @@ public final class LiftService {
             l.target = l.dir;
             startStep(l);
         }
-        double v = l.crankTier.speed() / 20.0;
+        double v = l.crankTier.speed() / 20.0 * l.speedFactor;
         // Asked to stop: hurry into the next whole block (about a fifth of a second at most) so it stops when you click.
         if (l.stop) v = Math.max(v * 4, 0.25);
         double before = l.offset;

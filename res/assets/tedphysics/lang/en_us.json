@@ -145,5 +145,8 @@
   "item.tedphysics.zip_handle": "Zip Handle",
   "tedphysics.grapple.miss": "Nothing to hook within reach.",
   "tedphysics.grapple.norope": "You need rope in your pack.",
-  "tedphysics.zip.noline": "No rope line sloping downhill within reach."
+  "tedphysics.zip.noline": "No rope line sloping downhill within reach.",
+  "block.tedphysics.winch_adapter": "Winch Adapter",
+  "tedphysics.tip.winch": "Needs Create. Put it against a crank wheel beside a pulley and feed a spinning shaft into either end.",
+  "tedphysics.tip.winch2": "Spin one way to raise, the other to lower; faster turns the lift faster, up to the crank's own speed."
 }
