@@ -153,6 +153,8 @@ public final class LiftService {
 
     /** Last lift this adapter's crank ran, for tests. */
     public static String winchState = "";
+    private static final Map<Long, String> WINCH_LAST = new HashMap<>();
+    private static void winch(BlockPos at, String s) { winchState = s; if (!s.equals(WINCH_LAST.put(at.asLong(), s))) TestTools.log("winch at " + at.toShortString() + " " + s); }
 
     /**
      * A Create winch adapter at {@code adapter} feels a shaft turning at {@code rpm} (signed). It turns the crank beside it
@@ -170,7 +172,7 @@ public final class LiftService {
         Lift running = liftOfCrank(level, crank);
         float speed = Math.abs(rpm);
         if (speed < Config.WINCH_MIN_RPM.get()) {
-            if (running != null && running.byAdapter && !running.stop) { running.stop = true; running.why = "tedphysics.lift.stopped"; winchState = "stopped (shaft slow)"; }
+            if (running != null && running.byAdapter && !running.stop) { running.stop = true; running.why = "tedphysics.lift.stopped"; winch(adapter, "stopped (shaft slow)"); }
             return;
         }
         boolean down = (rpm > 0) == Config.WINCH_REVERSE.get();
@@ -178,7 +180,7 @@ public final class LiftService {
         if (running != null) {
             if (!running.byAdapter) return;                       // somebody is running it by hand
             running.speedFactor = factor;
-            if ((running.dir < 0) != down && !running.stop) { running.stop = true; running.why = "tedphysics.lift.stopped"; winchState = "stopped (shaft reversed)"; }
+            if ((running.dir < 0) != down && !running.stop) { running.stop = true; running.why = "tedphysics.lift.stopped"; winch(adapter, "stopped (shaft reversed)"); }
             return;
         }
         long now = level.getGameTime();
@@ -186,10 +188,10 @@ public final class LiftService {
         if (retry != null && now < retry) return;
         crank(level, crank, null, down);
         Lift started = liftOfCrank(level, crank);
-        if (started == null) { WINCH_RETRY.put(adapter.asLong(), now + 40); winchState = "could not start: " + lastMessage; return; }
+        if (started == null) { WINCH_RETRY.put(adapter.asLong(), now + 40); winch(adapter, "could not start: " + lastMessage); return; }
         started.byAdapter = true;
         started.speedFactor = factor;
-        winchState = (down ? "lowering" : "raising") + " at factor " + String.format("%.2f", factor);
+        winch(adapter, (down ? "lowering" : "raising") + " at factor " + String.format("%.2f", factor));
     }
 
     // ---- turning the crank ----

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.2
+
+- **Winch Adapter (needs Create, optional):** iron and a Create cogwheel make it. Put it against a crank wheel that sits
+  beside a pulley (the fixed crank, not one riding a basket) and feed a Create shaft into either end of its axis. A
+  turning shaft runs the lift: one way raises, the other lowers, faster turns it faster (full crank speed at
+  `winchFullRpm` 64, nothing below `winchMinRpm` 4), and stopping the shaft stops the lift. A lift started by hand is left
+  alone. Switches: `winchEnabled`, `winchReverse`.
+- Without Create nothing changes: the adapter is not registered and no Create class is loaded.
+- Building needs the Create jar and its bundled libraries (`CREATE_LIBS`, default `../create-libs`) on the classpath.
+- Tests: `tests/winch.txt` (needs the Create jar; a creative motor drives lifts both ways and stops them), and `tests/lift.txt`
+  with no Create loaded.
+- Not done: stress cost for the adapter, a turning animation, goggle readout.
+
 ## 0.9.1
 
 - **Grapple Hook** (iron, rope, stick): right-click toward a block up to 24 away (`grappleReach`); it pays rope out

@@ -29,7 +29,9 @@ public final class CreateCompat {
             () -> new WinchAdapterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredItem<BlockItem> ADAPTER_ITEM = ITEMS.registerSimpleBlockItem("winch_adapter", ADAPTER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WinchAdapterBlockEntity>> ADAPTER_BE = BLOCK_ENTITIES.register("winch_adapter",
-            () -> BlockEntityType.Builder.of((pos, state) -> new WinchAdapterBlockEntity(ADAPTER_BE.get(), pos, state), ADAPTER.get()).build(null));
+            () -> BlockEntityType.Builder.of((pos, state) -> new WinchAdapterBlockEntity(type(), pos, state), ADAPTER.get()).build(null));
+
+    private static BlockEntityType<WinchAdapterBlockEntity> type() { return ADAPTER_BE.get(); }
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);

@@ -1,0 +1,50 @@
+forceload add -48 -48 48 48
+sleep 3
+fill -45 150 -45 45 150 45 minecraft:stone
+fill -45 151 -45 45 230 45 minecraft:air
+# a lift hung from a pulley with the crank beside it (the fixed way), basket 3 down, and the adapter beside the crank
+setblock 30 200 -30 minecraft:stone
+setblock 30 199 -30 tedphysics:wooden_pulley
+setblock 31 199 -30 tedphysics:wooden_crank
+setblock 30 198 -30 tedphysics:rope
+setblock 30 197 -30 tedphysics:rope
+setblock 30 196 -30 tedphysics:rope
+setblock 30 195 -30 tedphysics:wooden_basket
+setblock 32 199 -30 tedphysics:winch_adapter[axis=x]
+sleep 2
+# nothing spinning: nothing moves
+tedphysics m liftcheck W0_still_at_rest 30 194 -30
+sleep 2
+# a motor on the far end of the adapter's axis
+setblock 33 199 -30 create:creative_motor[facing=west]
+sleep 40
+tedphysics m liftcheck W1_motor_one_way 30 194 -30
+# the other way round
+setblock 33 199 -30 minecraft:air
+setblock 33 199 -30 create:creative_motor[facing=west]
+sleep 1
+setblock 33 199 -30 minecraft:air
+sleep 25
+tedphysics m liftcheck W2_after_stop 30 194 -30
+
+# direction check: the same kind of rig, motor at the south end facing north, and at the north end facing south
+setblock -30 200 -30 minecraft:stone
+setblock -30 199 -30 tedphysics:wooden_pulley
+setblock -29 199 -30 tedphysics:wooden_crank
+setblock -30 198 -30 tedphysics:rope
+setblock -30 197 -30 tedphysics:rope
+setblock -30 196 -30 tedphysics:rope
+setblock -30 195 -30 tedphysics:wooden_basket
+setblock -29 199 -29 tedphysics:winch_adapter[axis=z]
+setblock -29 199 -28 create:creative_motor[facing=north]
+setblock -20 200 -30 minecraft:stone
+setblock -20 199 -30 tedphysics:wooden_pulley
+setblock -19 199 -30 tedphysics:wooden_crank
+setblock -20 198 -30 tedphysics:rope
+setblock -20 197 -30 tedphysics:rope
+setblock -20 196 -30 tedphysics:rope
+setblock -20 195 -30 tedphysics:wooden_basket
+setblock -19 199 -31 tedphysics:winch_adapter[axis=z]
+setblock -19 199 -32 create:creative_motor[facing=south]
+sleep 12
+tedphysics m liftcheck W3_dirs -30 194 -30
