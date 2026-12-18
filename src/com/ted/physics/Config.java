@@ -46,7 +46,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue IRON_RAIL_SPEED;
     public static final ModConfigSpec.BooleanValue STRUCTURES_ENABLED;
     public static final ModConfigSpec.BooleanValue TETHERS_ENABLED;
-    public static final ModConfigSpec.IntValue ROPE_HOLDS;
+    public static final ModConfigSpec.IntValue ROPE_HOLDS, TREATED_HOLDS;
     public static final ModConfigSpec.IntValue CHAIN_HOLDS;
     public static final ModConfigSpec.IntValue TETHER_MAX_LENGTH;
     public static final ModConfigSpec.IntValue STRUCTURE_SPAWN_RADIUS;
@@ -188,6 +188,8 @@ public final class Config {
                 .defineInRange("ropeHolds", 24, 1, 10000);
         CHAIN_HOLDS = b.comment("How many blocks a chain can hold up before it snaps.")
                 .defineInRange("chainHolds", 96, 1, 10000);
+        TREATED_HOLDS = b.comment("How many blocks a treated (waxed) rope can hold up before it snaps.")
+                .defineInRange("treatedRopeHolds", 40, 1, 10000);
         TETHER_MAX_LENGTH = b.comment("Longest rope or chain you can string, in blocks (it also takes that many items).")
                 .defineInRange("maxLength", 48, 2, 256);
         b.pop();

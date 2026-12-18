@@ -249,9 +249,10 @@ final class ModuleTests {
                 .then(Commands.argument("b", BlockPosArgument.blockPos()).then(Commands.argument("kind", StringArgumentType.word()).executes(c -> {
                     ServerLevel level = c.getSource().getLevel();
                     BlockPos a = BlockPosArgument.getBlockPos(c, "a"), b = BlockPosArgument.getBlockPos(c, "b");
-                    int k = StringArgumentType.getString(c, "kind").equals("chain") ? Tethers.CHAIN : Tethers.ROPE;
+                    String kn = StringArgumentType.getString(c, "kind");
+                    int k = kn.equals("chain") ? Tethers.CHAIN : kn.equals("treated") ? Tethers.TREATED : Tethers.ROPE;
                     Tethers.tie(level, a, b, k);
-                    log("tie " + a.toShortString() + " - " + b.toShortString() + " " + (k == Tethers.CHAIN ? "chain" : "rope") + " length " + Tethers.length(a, b));
+                    log("tie " + a.toShortString() + " - " + b.toShortString() + " " + kn + " length " + Tethers.length(a, b));
                     return 1;
                 })))));
         root.then(Commands.literal("tethers").executes(c -> {

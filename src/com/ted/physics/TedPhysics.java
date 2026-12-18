@@ -68,6 +68,7 @@ public class TedPhysics {
                     .displayItems((params, out) -> {
                         out.accept(LOG_HOOK.get());
                         out.accept(com.ted.physics.content.Content.PLANT_FIBER.get());
+                        out.accept(com.ted.physics.content.Content.TREATED_ROPE.get());
                         out.accept(com.ted.physics.content.Content.ROPE_ITEM.get());
                         for (var i : com.ted.physics.content.Content.LIFT_ITEMS) out.accept(i.get());
                         out.accept(com.ted.physics.content.Content.WOODEN_RAIL_ITEM.get());

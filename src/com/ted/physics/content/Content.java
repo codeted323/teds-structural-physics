@@ -37,6 +37,8 @@ public final class Content {
     }
 
     // ---- rope ----
+    /** Waxed rope for tethers (tethers.treatedRopeHolds). Not placeable: it only ties spans. */
+    public static final DeferredItem<Item> TREATED_ROPE = ITEMS.registerSimpleItem("treated_rope");
     public static final DeferredItem<Item> PLANT_FIBER = ITEMS.registerSimpleItem("plant_fiber");
     public static final DeferredBlock<RopeBlock> ROPE = BLOCKS.register("rope", () -> new RopeBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.3f).sound(SoundType.WOOL)

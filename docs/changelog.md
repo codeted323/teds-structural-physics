@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (partial B5: treated rope only)
+
+- **Treated Rope:** 4 rope and a honeycomb make 4. A rope line (sneak + right-click two blocks) made of it holds
+  40 blocks instead of 24 (`tethers.treatedRopeHolds`). Not placeable as a hanging rope. Test: `tests/tether_treated.txt`
+  (same deck: 55% and 48% load with treated rope, 92% and 79% with plain).
+- Not yet built from B5: grapple hook, zip line, winch adapter.
+
 ## 0.8.3
 - Hint pop-ups (the Field Guide tip on world open, and the others) no longer run off the left edge of the screen: long
   tips now wrap onto several lines inside a normal-width box.

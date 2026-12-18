@@ -139,5 +139,6 @@
   "tedphysics.tether.untied": "Untied.",
   "tedphysics.tether.hud": "%s needed, %s left after",
   "tedphysics.tether.hud_short": "Anchor point too far! Needs %s, you have %s",
-  "tedphysics.tether.hud_long": "Too long: %s (most is %s)"
+  "tedphysics.tether.hud_long": "Too long: %s (most is %s)",
+  "item.tedphysics.treated_rope": "Treated Rope"
 }
