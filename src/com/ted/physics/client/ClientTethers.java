@@ -61,7 +61,7 @@ public final class ClientTethers {
         boolean heat = StressEffects.heatmapOn();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
-        for (int kind = 0; kind < 2; kind++) {
+        for (int kind = 0; kind < 3; kind++) {
             VertexConsumer vc = bs.getBuffer(RenderType.entityCutoutNoCull(kind == Tethers.CHAIN ? CHAIN_TEX : ROPE_TEX));
             for (int i = 0; i < A.length; i++) {
                 if (KIND[i] != kind) continue;

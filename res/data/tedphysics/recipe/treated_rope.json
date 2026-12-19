@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tedphysics:rope"
+    },
+    {
+      "item": "tedphysics:rope"
+    },
+    {
+      "item": "tedphysics:rope"
+    },
+    {
+      "item": "tedphysics:rope"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    }
+  ],
+  "result": {
+    "id": "tedphysics:treated_rope",
+    "count": 4
+  }
+}

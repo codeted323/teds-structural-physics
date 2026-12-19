@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="tedphysics"
-version="0.8.3"
+version="0.9.2"
 displayName="Ted's Structural Physics"
 logoFile="tedphysics_logo.png"
 authors="Ted + Claude"
@@ -32,6 +32,13 @@ side="BOTH"
 modId="sable"
 type="required"
 versionRange="[1.2.0,2.0.0)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.tedphysics]]
+modId="create"
+type="optional"
+versionRange="[6.0.0,)"
 ordering="AFTER"
 side="BOTH"
 

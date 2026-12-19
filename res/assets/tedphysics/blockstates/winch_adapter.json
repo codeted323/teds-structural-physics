@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "tedphysics:block/winch_adapter"
+    },
+    "axis=x": {
+      "model": "tedphysics:block/winch_adapter",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "tedphysics:block/winch_adapter",
+      "x": 90
+    }
+  }
+}

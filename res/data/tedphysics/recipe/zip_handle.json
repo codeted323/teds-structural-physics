@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "R R"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "tedphysics:rope"
+    }
+  },
+  "result": {
+    "id": "tedphysics:zip_handle",
+    "count": 1
+  }
+}

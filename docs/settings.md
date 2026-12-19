@@ -113,3 +113,12 @@ Only affects newly generated land.
 | (none) | Open the Field Guide (no key by default; bind one in Controls) |
 
 Both can be rebound under Options → Controls.
+
+## Winch adapter (0.9.2, needs Create)
+
+| Key | Default | What it does |
+|---|---|---|
+| `winchEnabled` | `true` | A spinning shaft into a winch adapter turns the crank beside it. |
+| `winchReverse` | `false` | Swap which way of spinning raises the lift. |
+| `winchMinRpm` | `4.0` | Slower shafts are ignored. |
+| `winchFullRpm` | `64.0` | At or above this the lift runs at the crank's own speed; below it, proportionally slower. |

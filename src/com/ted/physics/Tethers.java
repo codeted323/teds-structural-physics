@@ -37,7 +37,7 @@ import java.util.UUID;
 public final class Tethers {
     private Tethers() {}
 
-    public static final int ROPE = 0, CHAIN = 1;
+    public static final int ROPE = 0, CHAIN = 1, TREATED = 2;
 
     public static final class Tether {
         public final long a, b;
@@ -86,11 +86,17 @@ public final class Tethers {
     public static int kindOf(ItemStack s) {
         if (s.is(Items.CHAIN)) return CHAIN;
         if (s.is(Content.ROPE_ITEM.get())) return ROPE;
+        if (s.is(Content.TREATED_ROPE.get())) return TREATED;
         return -1;
     }
 
+    /** The item a tether of this kind is made of (and gives back). */
+    public static net.minecraft.world.item.Item itemFor(int kind) {
+        return kind == CHAIN ? Items.CHAIN : kind == TREATED ? Content.TREATED_ROPE.get() : Content.ROPE_ITEM.get();
+    }
+
     public static int capacity(int kind) {
-        return kind == CHAIN ? Config.CHAIN_HOLDS.get() : Config.ROPE_HOLDS.get();
+        return kind == CHAIN ? Config.CHAIN_HOLDS.get() : kind == TREATED ? Config.TREATED_HOLDS.get() : Config.ROPE_HOLDS.get();
     }
 
     /** Where the line meets the block: the middle of the block's surface facing the other end. */
@@ -173,7 +179,7 @@ public final class Tethers {
             if (t.a != pos.asLong() && t.b != pos.asLong()) continue;
             it.remove();
             any = true;
-            ItemStack back = new ItemStack(t.kind == CHAIN ? Items.CHAIN : Content.ROPE_ITEM.get(), t.length());
+            ItemStack back = new ItemStack(itemFor(t.kind), t.length());
             if (!player.getAbilities().instabuild && !player.getInventory().add(back)) player.drop(back, false);
             StressEngine.markDirty(level, BlockPos.of(t.a));
             StressEngine.markDirty(level, BlockPos.of(t.b));
@@ -238,7 +244,7 @@ public final class Tethers {
         // Most of a snapped line is lost; a few bits drop.
         int back = Math.max(1, t.length() / 3);
         level.addFreshEntity(new ItemEntity(level, pb.x, pb.y, pb.z,
-                new ItemStack(t.kind == CHAIN ? Items.CHAIN : Content.ROPE_ITEM.get(), back)));
+                new ItemStack(itemFor(t.kind), back)));
         TestTools.log("tether snapped " + BlockPos.of(t.a).toShortString() + " - " + BlockPos.of(t.b).toShortString() + " load " + t.load + "%");
         sync(level);
     }
@@ -246,7 +252,7 @@ public final class Tethers {
     private static void dropWhole(ServerLevel level, Tether t) {
         Vec3 p = Vec3.atCenterOf(BlockPos.of(t.a)).add(Vec3.atCenterOf(BlockPos.of(t.b))).scale(0.5);
         level.addFreshEntity(new ItemEntity(level, p.x, p.y, p.z,
-                new ItemStack(t.kind == CHAIN ? Items.CHAIN : Content.ROPE_ITEM.get(), t.length())));
+                new ItemStack(itemFor(t.kind), t.length())));
     }
 
     private static long lastSync = 0;

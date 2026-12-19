@@ -6,6 +6,7 @@ set -euo pipefail
 LIBS="${LIBS:-$HOME/curseforge/minecraft/Install/libraries}"
 SABLE="${SABLE:-$HOME/curseforge/minecraft/Instances/Vanilla Physics/mods/sable-neoforge-1.21.1-1.2.2.jar}"
 SABLE_COMPANION="${SABLE_COMPANION:-./lib/sable-companion-common-1.21.1-1.6.0.jar}"
+CREATE_LIBS="${CREATE_LIBS:-$(dirname "$0")/../create-libs}"
 # -----------------------------------
 
 VER="${1:?usage: ./build.sh <version>}"
@@ -25,6 +26,9 @@ libs() {
     find "$LIBS" -name '*.jar' | sort
   fi
   echo "$SABLE"; echo "$SABLE_COMPANION"
+  # Create and the libraries it carries (extract META-INF/jarjar/*.jar from its jar): only compile-time, tedphysics still runs without Create
+  [ -d "$CREATE_LIBS" ] || { echo "No Create jars in $CREATE_LIBS (see docs/DEVELOPING.md)" >&2; exit 1; }
+  find "$CREATE_LIBS" -name '*.jar' | sort
 }
 # Windows (Git Bash): Windows paths, ';' between jars, and an argument file (the command line is too long otherwise)
 if command -v cygpath >/dev/null; then win() { cygpath -m "$1"; }; SEP=';'; else win() { printf '%s' "$1"; }; SEP=':'; fi

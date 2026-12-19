@@ -29,14 +29,22 @@ public class TedPhysics {
     public TedPhysics(IEventBus modBus, ModContainer container) {
         ITEMS.register(modBus);
         com.ted.physics.content.Content.register(modBus);
+        if (createLoaded()) com.ted.physics.create.CreateCompat.register(modBus);   // only then is any class that mentions Create loaded
         TABS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
         modBus.addListener(TedPhysics::registerPayloads);
         modBus.addListener(TedPhysics::creativeTabs);
         NeoForge.EVENT_BUS.register(new ServerEvents());
+        NeoForge.EVENT_BUS.register(new com.ted.physics.Zip.Events());
         ShutdownTidy.install();
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) com.ted.physics.client.ClientSetup.init(container);
+    }
+
+    /** Is Create installed? Everything that touches Create lives in com.ted.physics.create and is only reached when this is true. */
+    public static boolean createLoaded() {
+        var ml = net.neoforged.fml.ModList.get();
+        return ml != null && ml.isLoaded("create");
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
@@ -68,12 +76,16 @@ public class TedPhysics {
                     .displayItems((params, out) -> {
                         out.accept(LOG_HOOK.get());
                         out.accept(com.ted.physics.content.Content.PLANT_FIBER.get());
+                        out.accept(com.ted.physics.content.Content.TREATED_ROPE.get());
+                        out.accept(com.ted.physics.content.Content.GRAPPLE.get());
+                        out.accept(com.ted.physics.content.Content.ZIP_HANDLE.get());
                         out.accept(com.ted.physics.content.Content.ROPE_ITEM.get());
                         for (var i : com.ted.physics.content.Content.LIFT_ITEMS) out.accept(i.get());
                         out.accept(com.ted.physics.content.Content.WOODEN_RAIL_ITEM.get());
                         out.accept(com.ted.physics.content.Content.STONE_RAIL_ITEM.get());
                         out.accept(com.ted.physics.content.Content.WOODEN_CART_ITEM.get());
                         out.accept(com.ted.physics.content.Content.STONE_CART_ITEM.get());
+                        if (createLoaded()) com.ted.physics.create.CreateCompat.tab(out);
                     }).build());
 
 }

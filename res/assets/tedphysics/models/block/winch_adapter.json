@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "tedphysics:block/winch_adapter_end",
+    "side": "tedphysics:block/winch_adapter_side"
+  }
+}
