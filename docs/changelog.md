@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.3
+
+- **Readable settings screen.** Mods > Ted's Structural Physics > Config has been there since 0.1.0, but 22 of the newer
+  settings (tethers, grapple and zip, winch, structures, loose trunks, `settleToBuild`) showed as raw key names.
+  Every setting now has a plain label, including `fellingMode` ("Tree felling": VANILLA, FALL_AWAY, LUMBERJACK). Hover
+  text is the setting's comment. `tools/gen_config_lang.py` adds labels for any new setting.
+- Nothing is read only at startup except recipes: the switches that add or remove recipes (`rope.enabled`,
+  `lift.enabled`, `rails.enabled`, ...) need a restart. `structures.*` only affects chunks generated afterward. Everything
+  else (tree felling, spans, impacts, tunnels, lift and rail speeds, tether limits) takes effect as soon as you press Done.
+  Edits are saved to the toml then.
+
 ## 0.9.2
 
 - **Winch Adapter (needs Create, optional):** iron and a Create cogwheel make it. Put it against a crank wheel that sits
