@@ -6,6 +6,9 @@ profile's `config` folder:
 - `tedphysics-common.toml`: gameplay. In multiplayer, the host's file is the one that counts.
 - `tedphysics-client.toml`: what you see. Each player sets their own.
 
+The in-game screen lists every setting below with a plain label (hover for the full text). Recipe switches need a restart,
+structure settings only affect new chunks; the rest apply as soon as you press Done.
+
 ## Gameplay (`tedphysics-common.toml`)
 
 ### `[span]`
