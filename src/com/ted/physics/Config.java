@@ -48,8 +48,8 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue IRON_RAIL_SPEED;
     public static final ModConfigSpec.BooleanValue STRUCTURES_ENABLED;
     public static final ModConfigSpec.BooleanValue TETHERS_ENABLED;
-    public static final ModConfigSpec.IntValue ROPE_HOLDS, TREATED_HOLDS, GRAPPLE_REACH, GRAPPLE_MAX_ROPE;
-    public static final ModConfigSpec.BooleanValue GRAPPLE_ENABLED, ZIP_ENABLED;
+    public static final ModConfigSpec.IntValue ROPE_HOLDS, TREATED_HOLDS;
+    public static final ModConfigSpec.BooleanValue ZIP_ENABLED;
     public static final ModConfigSpec.DoubleValue ZIP_SPEED, ZIP_GRAB;
     public static final ModConfigSpec.IntValue CHAIN_HOLDS;
     public static final ModConfigSpec.IntValue TETHER_MAX_LENGTH;
@@ -198,9 +198,6 @@ public final class Config {
         WINCH_MIN_RPM = b.comment("The adapter ignores a shaft turning slower than this (rpm).").defineInRange("winchMinRpm", 4.0, 0.0, 256.0);
         WINCH_FULL_RPM = b.comment("At this shaft speed (rpm) or faster the lift moves at the crank's own speed; slower turns it slower.")
                 .defineInRange("winchFullRpm", 64.0, 1.0, 256.0);
-        GRAPPLE_ENABLED = b.comment("The grapple hook: throw it at a block and it pays rope out from there.").define("grappleEnabled", true);
-        GRAPPLE_REACH = b.comment("How far the grapple hook can throw, in blocks.").defineInRange("grappleReach", 24, 4, 64);
-        GRAPPLE_MAX_ROPE = b.comment("Most rope one throw pays out.").defineInRange("grappleMaxRope", 40, 10, 128);
         ZIP_ENABLED = b.comment("The zip handle: ride a rope line downhill.").define("zipEnabled", true);
         ZIP_SPEED = b.comment("Zip line speed, blocks per second.").defineInRange("zipSpeed", 10.0, 2.0, 30.0);
         ZIP_GRAB = b.comment("How close to a rope line you must be (blocks) to grab it with the handle.").defineInRange("zipGrab", 3.0, 1.0, 6.0);

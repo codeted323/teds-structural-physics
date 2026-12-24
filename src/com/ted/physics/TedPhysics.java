@@ -77,7 +77,6 @@ public class TedPhysics {
                         out.accept(LOG_HOOK.get());
                         out.accept(com.ted.physics.content.Content.PLANT_FIBER.get());
                         out.accept(com.ted.physics.content.Content.TREATED_ROPE.get());
-                        out.accept(com.ted.physics.content.Content.GRAPPLE.get());
                         out.accept(com.ted.physics.content.Content.ZIP_HANDLE.get());
                         out.accept(com.ted.physics.content.Content.ROPE_ITEM.get());
                         for (var i : com.ted.physics.content.Content.LIFT_ITEMS) out.accept(i.get());

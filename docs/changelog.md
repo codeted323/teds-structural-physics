@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.4
+
+- **The Grapple Hook is gone** (item, recipe and its three settings; Ted, Dec 24). Zip lines, rope and the rest are as
+  before. One already in a world or a chest disappears when the world loads. Backwoods 0.7.62 or later goes with this.
+
 ## 0.9.3
 
 - **Readable settings screen.** Mods > Ted's Structural Physics > Config has been there since 0.1.0, but 22 of the newer

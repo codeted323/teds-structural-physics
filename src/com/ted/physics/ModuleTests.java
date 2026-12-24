@@ -255,23 +255,6 @@ final class ModuleTests {
                     log("tie " + a.toShortString() + " - " + b.toShortString() + " " + kn + " length " + Tethers.length(a, b));
                     return 1;
                 })))));
-        // grapple <x y z>: throw at the top of that block with 30 rope in the fake player's pack
-        root.then(Commands.literal("grapple").then(Commands.argument("at", BlockPosArgument.blockPos()).executes(c -> {
-            ServerLevel level = c.getSource().getLevel();
-            BlockPos at = BlockPosArgument.getBlockPos(c, "at");
-            var p = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
-            p.getInventory().clearContent();
-            p.getInventory().add(new net.minecraft.world.item.ItemStack(Content.ROPE_ITEM.get(), 30));
-            p.setPos(at.getX() + 0.5, at.getY() - 14, at.getZ() + 2.5);
-            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at).add(0, 0.5, 0), net.minecraft.core.Direction.UP, at, false);
-            int n = com.ted.physics.content.GrappleItem.throwAt(level, p, hit);
-            int left = 0;
-            for (var s : p.getInventory().items) if (s.is(Content.ROPE_ITEM.get())) left += s.getCount();
-            int ropes = 0;
-            for (int y = at.getY() + 1; y > at.getY() - 40; y--) for (int dz = -2; dz <= 3; dz++) if (Content.isRope(level.getBlockState(new BlockPos(at.getX(), y, at.getZ() + dz)))) ropes++;
-            log("grapple placed " + n + " rope, pack left " + left + ", rope blocks in the world " + ropes);
-            return 1;
-        })));
         // zip <a> <b> <steps>: tie rope a-b, hang a fake player at a and ride that many ticks
         root.then(Commands.literal("zip").then(Commands.argument("a", BlockPosArgument.blockPos()).then(Commands.argument("b", BlockPosArgument.blockPos())
                 .then(Commands.argument("steps", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 2000)).executes(c -> {
